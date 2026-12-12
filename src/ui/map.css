@@ -271,3 +271,22 @@
   vector-effect:non-scaling-stroke;
 }
 .map .city-label { fill:#f2f9f9; stroke:#091e2c; stroke-width:2.8px; }
+
+.map .map-graticule { stroke:#9ed5e7; stroke-opacity:.17; }
+.atlas-crosses, .atlas-equator {
+  stroke:#c4f1f6;
+  stroke-width:.9px;
+  stroke-opacity:.48;
+  vector-effect:non-scaling-stroke;
+}
+.atlas-equator { stroke-dasharray:6 6; stroke-opacity:.31; }
+.map .map-ocean-label {
+  font-family:Georgia,serif;
+  font-style:italic;
+  fill:#cef3ff;
+  opacity:.7;
+  paint-order:stroke;
+  stroke:#062238;
+  stroke-width:2px;
+  vector-effect:non-scaling-stroke;
+}

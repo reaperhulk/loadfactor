@@ -8,7 +8,15 @@ import terrain from '../earth.webp'
 import { MAP_LAT_MAX, BORDERS_PATH, ISLETS_PATH, WORLD_PATH, WORLD_PATH_FINE } from '../../../data/worldmap.gen'
 import type { GlobeGeometry } from '../../globeGeometry'
 import { GLOBE_R, globeGraticule, globeLandPath, globeLinesPath, globeProjectFull, type GlobeView } from '../globe'
-import { H, W, graticulePath } from '../projection'
+import { H, W, graticulePath, x, y } from '../projection'
+
+// Small registration crosses make the 30° × 20° grid readable even on
+// broken terrain. Bake them into a single path alongside the graticule.
+const crosses = Array.from({ length: 11 }, (_, i) =>
+  Array.from({ length: 6 }, (_, j) =>
+    `M${x(i * 30 - 150) - 1.5} ${y(j * 20 - 40)}h3m-1.5 -1.5v3`,
+  ).join(''),
+).join('')
 
 export function useGlobeGeography({
   isGlobe,
@@ -113,7 +121,6 @@ export function MapBackdrop({
           A sea of exactly W x H left both unpainted, and the globe sat in
           a black rectangle narrower than the window. */}
       <rect x={-W} y={-H} width={W * 3} height={H * 3} className={isGlobe ? 'map-sea space' : 'map-sea map-ocean'} />
-      {!isGlobe && <path d={graticulePath()} className="graticule map-graticule" />}
       {isGlobe ? (
         <>
           <defs>
@@ -184,6 +191,11 @@ export function MapBackdrop({
           <path d={uiScale >= 1.8 ? WORLD_PATH_FINE : WORLD_PATH} className="map-land atlas-land" />
           <image href={terrain} x={0} y={(MAP_LAT_MAX - 90) * W / 360} width={W} height={W / 2}
             opacity=".82" pointerEvents="none" aria-hidden="true" />
+          <g pointerEvents="none" aria-hidden="true">
+            <path d={graticulePath()} className="graticule map-graticule" />
+            <path d={crosses} className="atlas-crosses" />
+            <path d={`M0 ${y(0)}H${W}`} className="atlas-equator" />
+          </g>
           {/* Country borders come from a separate mesh, so they are the
               borders themselves and never a second copy of the coast. */}
           {uiScale >= 1.35 && <path d={BORDERS_PATH} className="map-border" />}
