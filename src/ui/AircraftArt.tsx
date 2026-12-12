@@ -41,11 +41,11 @@ export const AircraftArt = memo(function AircraftArt({ type }: { type: string })
     <svg viewBox="0 0 280 96" role="img" aria-label={`${t.name} aircraft illustration`}>
       <defs>
         <linearGradient id={`${id}-metal`} x1="0" y1="0" x2="0" y2="1" gradientUnits="objectBoundingBox">
-          <stop offset="0" stopColor="#f7faf5" /><stop offset=".48" stopColor="#dce7e5" />
-          <stop offset=".58" stopColor="#b4c7cb" /><stop offset="1" stopColor="#718f9b" />
+          <stop offset="0" stopColor="#fff9da" /><stop offset=".48" stopColor="#f3f9fa" />
+          <stop offset=".58" stopColor="#a3bfc9" /><stop offset="1" stopColor="#406178" />
         </linearGradient>
         <linearGradient id={`${id}-wing`} x1="0" y1="0" x2=".7" y2="1">
-          <stop stopColor="#dee8e8" /><stop offset="1" stopColor="#658695" />
+          <stop stopColor="#fff2ca" /><stop offset="1" stopColor="#456c86" />
         </linearGradient>
         <clipPath id={`${id}-body`}><path d={body} /></clipPath>
         <clipPath id={`${id}-tail`}><path d={tail} /></clipPath>
