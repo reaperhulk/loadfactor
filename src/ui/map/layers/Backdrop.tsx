@@ -64,6 +64,11 @@ export type GlobeGeography = ReturnType<typeof useGlobeGeography>
 export function MapDefs() {
   return (
     <defs>
+      <radialGradient id="transferLight">
+        <stop offset=".22" stopColor="var(--livery,var(--accent))" stopOpacity=".65" />
+        <stop offset=".7" stopColor="var(--livery,var(--accent))" stopOpacity=".2" />
+        <stop offset="1" stopColor="var(--livery,var(--accent))" stopOpacity="0" />
+      </radialGradient>
       {/* Ocean depth: the abyssal plain is darker than the shelves, so the
           continents sit ON something instead of floating in flat black. */}
       {/* Pinned to the world, not to the rect that carries it: the sea

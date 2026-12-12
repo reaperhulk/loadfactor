@@ -89,6 +89,7 @@ export function CityMarkers({
             role="button"
             tabIndex={c.id === tabStop ? 0 : -1}
             data-city={c.id}
+            data-hq={c.id === player.hq || undefined}
             aria-label={`${c.name} (${c.id}), ${status}${isTarget ? ', a route can open here' : ''}${load >= 1 ? ', airport full' : ''}`}
             aria-pressed={selected === c.id}
           >

@@ -1291,7 +1291,7 @@ test('the globe matches the flat map: glow, borders, and fine detail at rest', a
 // any container that is not exactly the viewBox's shape has visible area
 // outside it. The globe's viewBox is a fixed 960x352 — nothing like a window —
 // so a sea rect of exactly that size left the globe in a black letterbox.
-test('the globe sits on sea all the way to the edge of the frame', async ({ page }) => {
+test('the globe sky covers every edge of the frame', async ({ page }) => {
   await page.setViewportSize({ width: 1600, height: 900 })
   await startGame(page)
   await page.getByTestId('map-projection').click()
@@ -1301,6 +1301,9 @@ test('the globe sits on sea all the way to the edge of the frame', async ({ page
   const painted = await page.evaluate(() => {
     const svg = document.querySelector('svg.map')!
     const r = svg.getBoundingClientRect()
+    const sky = document.querySelector('.map-layer.orbital-sky')!
+    const bounds = sky.getBoundingClientRect()
+    const background = getComputedStyle(sky).backgroundImage
     // Just inside each edge, away from the map's own control cluster.
     const probes: Array<[number, number]> = [
       [0.5, 0.02],
@@ -1310,10 +1313,15 @@ test('the globe sits on sea all the way to the edge of the frame', async ({ page
     ]
     return probes.map(([fx, fy]) => {
       const el = document.elementFromPoint(r.left + r.width * fx, r.top + r.height * fy)
-      return el instanceof SVGElement ? el.getAttribute('class') : `non-svg:${el?.tagName}`
+      const x = r.left + r.width * fx, y = r.top + r.height * fy
+      return {
+        inside: x >= bounds.left && x < bounds.right && y >= bounds.top && y < bounds.bottom,
+        interactive: el === svg,
+        stars: background.includes('url(') && background.includes('gradient('),
+      }
     })
   })
-  for (const hit of painted) expect(hit, `frame edge showed "${hit}" instead of ocean`).toContain('map-sea')
+  for (const hit of painted) expect(hit).toEqual({ inside:true, interactive:true, stars:true })
 })
 
 // Nothing about the map changes while it moves, and nothing on it needs an
