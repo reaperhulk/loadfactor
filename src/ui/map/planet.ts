@@ -1,5 +1,7 @@
 // Loaded only for the globe. One full-screen triangle, one texture, no
 // animation loop. The camera and the route overlay share an orthographic view.
+import lightsUrl from './lights.webp'
+
 const vertex = `#version 300 es
 out vec2 disc;
 void main() {
@@ -12,6 +14,7 @@ precision highp float;
 in vec2 disc;
 out vec4 color;
 uniform sampler2D earth;
+uniform sampler2D lights;
 uniform vec3 viewAngle;
 void main() {
   float r2 = dot(disc,disc);
@@ -30,12 +33,14 @@ void main() {
   float glint = ocean * pow(max(0., dot(halfVector, normal)), 42.);
   float air = pow(1. - z, 3.);
   vec3 night = base * vec3(.14, .24, .38) + vec3(.005,.015,.045);
+  float glow = texture(lights, uv).r;
+  night += vec3(1.2, .69, .24) * glow;
   vec3 lit = base * (.72 + .65 * max(incidence, 0.)) + glint * vec3(.28, .31, .28);
   vec3 sky = vec3(.25,.64,1.) * air * (.28 + .76 * day);
   color = vec4(mix(night, lit, day) + sky, 1.);
 }`
 
-export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement) {
+export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement, repaint: () => void) {
   const gl = canvas.getContext('webgl2', { antialias:false, depth:false, powerPreference:'low-power' })
   if (!gl || gl.getParameter(gl.MAX_TEXTURE_SIZE) < image.naturalWidth) return
   const program = gl.createProgram()
@@ -65,6 +70,22 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement)
     gl.deleteProgram(program)
     return
   }
+  // A black texel makes the optional light layer safe to stream in after
+  // first paint. It is independent of the terrain and the simulation.
+  const lights = gl.createTexture()
+  gl.activeTexture(gl.TEXTURE1)
+  gl.bindTexture(gl.TEXTURE_2D, lights)
+  gl.uniform1i(gl.getUniformLocation(program, 'lights'), 1)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(1))
+  const mask = new Image()
+  mask.onload = () => {
+    if (gl.isContextLost()) return
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, mask)
+    repaint()
+  }
+  mask.src = lightsUrl
   return {
     draw(lon: number, lat: number, size: number) {
       if (canvas.width !== size || canvas.height !== size) {
@@ -77,6 +98,8 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement)
       gl.drawArrays(gl.TRIANGLES, 0, 3)
     },
     dispose() {
+      mask.onload = null
+      gl.deleteTexture(lights)
       gl.deleteTexture(texture)
       gl.deleteProgram(program)
     },

@@ -29,12 +29,13 @@ export const Planet = memo(function Planet({ globe, scale, rotating }: {
     function lost(event: Event) {
       event.preventDefault()
       delete canvas.dataset.ready
+      renderer?.dispose()
       renderer = undefined
     }
     function load() {
       Promise.all([import('../planet'), image.decode()]).then(([module]) => {
         if (!live) return
-        renderer = module.createPlanet(canvas, image)
+        renderer = module.createPlanet(canvas, image, () => draw.current())
         draw.current = () => {
           if (!renderer) return
           const { globe, size } = pose.current
