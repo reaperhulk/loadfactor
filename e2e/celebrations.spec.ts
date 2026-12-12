@@ -70,9 +70,15 @@ for (const width of [1440, 390]) test(`celebrations ${width}px: route skip and d
 })
 
 test('celebrations can be permanently disabled and obey reduced motion', async ({ page }) => {
+  // Hold the two-second dismissal timer while WebKit checks clickability.
+  // The separate delivery test exercises timed dismissal.
+  const now = Date.now()
+  await page.clock.install({ time: now - 60_000 })
   await start(page)
+  await page.clock.pauseAt(now)
   await route(page)
   await page.getByRole('button', { name: 'Don’t show these again' }).click()
+  await page.clock.resume()
   await expect(page.getByTestId('celebration')).toHaveCount(0)
   expect(await page.evaluate(() => JSON.parse(localStorage.getItem('loadfactor:display:v1')!).celebrations)).toBe(false)
   await route(page, 'MIA')
