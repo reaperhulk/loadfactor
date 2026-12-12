@@ -95,3 +95,22 @@
 @media(max-width:360px) {
   .map-owner-key { display:none; }
 }
+
+/* The poster shares the existing card height. Keep the copy on solid ink. */
+.menu .first-career {
+  background:linear-gradient(90deg,#122c39 56%,transparent 74%),
+    url('./departure.svg') right center / 44% auto no-repeat #122c39;
+}
+.first-career > div { max-width:58%; }
+.first-career button { margin-left:auto; align-self:flex-end; box-shadow:0 2px 8px #071b2a55; }
+@media(max-width:760px) {
+  .menu .first-career {
+    flex-direction:column;
+    align-items:stretch;
+    background:linear-gradient(0deg,transparent 100px,#122c39 137px),
+      url('./departure.svg') right bottom / 240px auto no-repeat #122c39;
+    padding-bottom:26px;
+  }
+  .first-career > div { max-width:none; margin-bottom:88px; }
+  .first-career button { align-self:flex-start; margin-left:0; }
+}

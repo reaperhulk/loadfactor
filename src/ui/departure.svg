@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 240">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#195574"/><stop offset=".55" stop-color="#74b7be"/><stop offset=".79" stop-color="#ffd191"/>
+    </linearGradient>
+    <linearGradient id="metal" x2="0" y2="1">
+      <stop stop-color="#fff9dc"/><stop offset=".5" stop-color="#fff1cb"/><stop offset=".52" stop-color="#90b8bf"/><stop offset="1" stop-color="#26536b"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#sky)" d="M0 0H420V240H0Z"/>
+  <circle cx="310" cy="125" r="87" fill="#ffdb93"/>
+  <path fill="#fff5cf" opacity=".66" d="M112 58l153-3 41 3zM297 39l105-5 30 5zM204 126l210-5 28 5zM64 152l170-6 90 6z"/>
+  <path fill="#d68760" d="M0 200l156-33 37 6 70-25 22 6 74-17 61-21v124H0Z"/>
+  <path fill="#416174" d="M0 195l105-17 114 10 136-31 65-4v87H0Z"/>
+  <path fill="#16384b" d="M0 226l212-31 97 4 111-28v69H0Z"/>
+  <g transform="translate(104 114) rotate(-15)">
+    <path stroke="#fff6dc" opacity=".7" stroke-width="2" d="M-148 15H93M-148 22H112"/>
+    <path fill="#24465a" d="M141 2L74-53H57L98 2Z"/>
+    <path fill="#bc4d32" d="M7 2L-7-43H7L51 0Z"/>
+    <path fill="#ffda84" d="M-4-33H17L24-26H-2Z"/>
+    <path fill="url(#metal)" d="M0 0L48-10H220Q237-10 245-1Q266 8 235 12H53Z"/>
+    <path fill="#bb4c36" d="M0 0H245L37 5Z"/>
+    <path stroke="#16384b" stroke-width="3" stroke-dasharray="3 4" d="M52-3H218"/>
+    <path fill="#16384b" d="M226-7L237-6 244-2H226Z"/>
+    <path fill="#aacbd2" d="M8 2L-21 16H-6L42 3Z"/>
+    <path fill="#25485c" d="M154 4L80 51H58L106 5Z"/>
+    <path fill="#7196a2" d="M154 4L80 51H71L140 4Z"/>
+    <path fill="url(#metal)" d="M91 20l27-3v13l-27-2ZM65 36l24-2v11l-24-2Z"/>
+    <g fill="#10283a"><ellipse cx="118" cy="23.5" rx="3" ry="6.5"/><ellipse cx="89" cy="39.5" rx="2.5" ry="5.5"/></g>
+  </g>
+</svg>
