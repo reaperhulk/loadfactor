@@ -129,3 +129,15 @@
   .menu .airline-setup { position:relative; padding-left:260px; }
   .menu .paint-preview { position:absolute; inset:0 auto 0 2%; width:28%; display:grid; align-items:center; }
 }
+
+.business-market { --destination:url('./business.svg'); --sky:#34657a; }
+.leisure-market { --destination:url('./leisure.svg'); --sky:#af6755; }
+.game-shell .brief-grid :is(.business-market,.leisure-market) {
+  background:linear-gradient(90deg,var(--panel) 42%,transparent 77%),
+    linear-gradient(0deg,var(--panel),transparent 28px) top right / 100% 96px no-repeat,
+    var(--destination) top right / auto 96px no-repeat,
+    linear-gradient(var(--sky),var(--panel)) top / 100% 96px no-repeat var(--panel);
+}
+.brief-grid :is(.business-market,.leisure-market) :is(h3,p,.eyebrow) {
+  text-shadow:0 1px 3px #071921,0 0 5px #071921;
+}
