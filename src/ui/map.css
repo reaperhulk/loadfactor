@@ -314,3 +314,22 @@
     radial-gradient(ellipse at 34% 35%,#16355a80,transparent 30%),
     linear-gradient(155deg,#040916 30%,#10203d 46%,#191e39 49%,#0b192e 56%,#030712 70%);
 }
+
+/* A dark edge holds narrow arcs against both snow and ocean glare. */
+.route-edge {
+  fill:none;
+  pointer-events:none;
+  stroke:#031729;
+  stroke-opacity:.67;
+  stroke-width:calc((var(--cap-w) + 2.3) * 1px);
+  vector-effect:non-scaling-stroke;
+}
+.route-edge.highlighted, .route-group:hover .route-edge {
+  stroke:#042331;
+  stroke-opacity:.96;
+  stroke-width:7px;
+}
+.route-player { stroke-linecap:round; }
+.route-group .route-player:where(:not([data-losing],.route-selected,.route-contested,.route-result-up,.route-result-down,.lens-good,.lens-mid,.lens-bad,.lens-none)) {
+  stroke:var(--livery,var(--accent));
+}

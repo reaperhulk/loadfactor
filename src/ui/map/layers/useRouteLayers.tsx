@@ -173,10 +173,13 @@ export function useRouteLayers({
       const isAcquired = acquiredRouteIds?.has(r.id) ?? false
       const contested = rivalPairs.has(pairKey(r.from, r.to))
       const trend = quarterResult?.byRoute.get(r.id)
+      const highlighted = r.id === selectedRouteId || flowRouteIds?.includes(r.id)
+      const muted = !highlighted && (selectedRouteId !== undefined || flowRouteIds?.length || (cityFocus !== null && r.from !== cityFocus && r.to !== cityFocus))
       const d = routePathFor(r.from, r.to)
       if (d === '') return null
       return (
         <g key={r.id} className="route-group"
+            style={{ '--cap-w': capWidth(player, r, false, state.turn) } as React.CSSProperties}
             onClick={(e) => {
               e.stopPropagation() // an arc click must not select a nearby city
               if (suppressClickRef.current) {
@@ -186,14 +189,16 @@ export function useRouteLayers({
               onRouteClick?.(r.id)
             }}
         >
+          {/* Follow the cached arc with a narrow ink edge. Keep the wide
+              transparent input target separate from both visible strokes. */}
+          {!muted && <path d={d} className={highlighted ? 'route-edge highlighted' : 'route-edge'} />}
           <path
             d={d}
             pathLength={1}
             data-acquired={isAcquired || undefined}
-            className={`route-player ${haulClass(km)}${r.id === selectedRouteId || flowRouteIds?.includes(r.id) ? ' route-selected' : flowRouteIds?.length ? ' route-context' : cityFocus !== null && r.from !== cityFocus && r.to !== cityFocus ? ' route-context' : ''}${isNew ? ' route-new' : ''}${isAcquired ? ' route-acquired' : ''}${contested ? ' route-contested' : ''}${lensClass(r)}${trend === 'up' ? ' route-result-up' : trend === 'down' ? ' route-result-down' : ''}`}
+            className={`route-player ${haulClass(km)}${highlighted ? ' route-selected' : muted ? ' route-context' : ''}${isNew ? ' route-new' : ''}${isAcquired ? ' route-acquired' : ''}${contested ? ' route-contested' : ''}${lensClass(r)}${trend === 'up' ? ' route-result-up' : trend === 'down' ? ' route-result-down' : ''}`}
             style={
               {
-                '--cap-w': capWidth(player, r, false, state.turn),
                 // Two more facts ride the same line: how full it flies (opacity
                 // — a limp route is literally fainter) and whether it earns (a
                 // losing arc goes red). Width was already seats/wk, so an arc
