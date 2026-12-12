@@ -141,3 +141,10 @@
 .brief-grid :is(.business-market,.leisure-market) :is(h3,p,.eyebrow) {
   text-shadow:0 1px 3px #071921,0 0 5px #071921;
 }
+
+.sparkline .spark-area { fill:var(--accent); fill-opacity:.17; stroke:none; }
+.spark-profit .spark-area { fill:var(--pos); }
+.sparkline path { stroke-linejoin:round; }
+.sparkline .spark-end { stroke:var(--panel); stroke-width:1; }
+.race-chart .race-leader { stroke-width:1; opacity:.75; stroke-dasharray:2 1; }
+.race-chart .race-point { fill:#0e1522; stroke-width:2; }

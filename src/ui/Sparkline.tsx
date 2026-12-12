@@ -82,14 +82,17 @@ export function Sparkline({ points, width = 120, height = 28, className, min, ma
   if (points.length < 2) return <span className="dim">—</span>
   const svgH = height + SPARK_LABEL_BAND
   const g = sparkGeometry(points, width, svgH, min, max)
+  const baseline = g.zeroY ?? g.bottom
   const summary = sparkSummary(points, format, label)
   return (
     <svg width={width} height={svgH} viewBox={`0 0 ${width} ${svgH}`} className={className ?? 'sparkline'} role="img" aria-label={summary} data-testid="sparkline">
       <title>{summary}</title>
-      {g.ticks.map((x, i) => <line key={i} className="spark-tick" x1={x} x2={x} y1={g.bottom + 1} y2={svgH} />)}
+      <path className="spark-area" d={`${g.d}V${baseline}H${g.first.x}Z`} />
+      {/* One path even for a multi-decade history. */}
+      <path className="spark-tick" d={g.ticks.map((x) => `M${x} ${g.bottom + 1}V${svgH}`).join('')} />
       {g.zeroY !== null && <line className="spark-zero" x1={0} x2={width} y1={g.zeroY} y2={g.zeroY} />}
       <path d={g.d} fill="none" />
-      <circle className="spark-end" cx={g.last.x} cy={g.last.y} r={1.8} />
+      <circle className="spark-end" cx={g.last.x} cy={g.last.y} r={2.3} />
       <text className="spark-label" x={0} y={10} textAnchor="start">{format(points[0]!)}</text>
       <text className="spark-label spark-label-last" x={width} y={10} textAnchor="end">{format(points[points.length - 1]!)}</text>
     </svg>
@@ -231,6 +234,12 @@ export function RaceChart({
             s.points.length >= 2 ? (
               <g key={s.label}>
                 <path d={line(s.points)} fill="none" className={`race-line ${s.className}`} />
+                <line
+                  x1={xFor(s.points.length - 1)} y1={yFor(s.points[s.points.length - 1]!)}
+                  x2={plotX1 + 5} y2={endLabelY[i]! - 4}
+                  className={`race-leader ${s.className}`}
+                />
+                <circle cx={xFor(s.points.length - 1)} cy={yFor(s.points[s.points.length - 1]!)} r={3} className={`race-point ${s.className}`} />
                 <text x={plotX1 + 8} y={endLabelY[i]} className={`chart-end-label ${s.className}`}>
                   {endText[i]}
                 </text>
