@@ -258,8 +258,7 @@ button .icon {
 /* While a map gesture is live, nothing anywhere on the page is selectable —
    see beginGesture. Scoped to the gesture so text stays copyable the rest of
    the time. */
-html.map-gesture,
-html.map-gesture * {
+html.map-gesture {
   user-select: none !important;
   -webkit-user-select: none !important;
 }

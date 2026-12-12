@@ -17,6 +17,10 @@ import type { EventHalos } from '../eventHalos'
 import type { GlobePoint, GlobeView } from '../globe'
 import { H, PLANE_GLYPH, W } from '../projection'
 
+// Stable references let the traffic canvas clear once when a spin starts.
+const pausedTraffic = { planes: [] as TrafficPlane[], rivalCount: 0 }
+const pausedEffects: TrafficEffect[] = []
+
 export function useMapTraffic({
   state,
   seat,
@@ -68,7 +72,7 @@ export function useMapTraffic({
   // motion is reduced or the globe is turning (its projection changes every
   // frame, and traffic that lags the terrain reads as a glitch).
   const traffic = useMemo((): { planes: TrafficPlane[]; rivalCount: number } => {
-    if (reduceMotion || (isGlobe && rotating)) return { planes: [], rivalCount: 0 }
+    if (reduceMotion || (isGlobe && rotating)) return pausedTraffic
     const planes: TrafficPlane[] = []
     let remaining = display.traffic === 'low' ? 8 : 24
     for (const r of flownRoutes) {
@@ -143,7 +147,7 @@ export function useMapTraffic({
   // tests look for); a CSS animation on those twins would re-lay-out the SVG
   // every frame, which is exactly the cost this canvas exists to remove.
   const effects = useMemo((): TrafficEffect[] => {
-    if (reduceMotion || (isGlobe && rotating)) return []
+    if (reduceMotion || (isGlobe && rotating)) return pausedEffects
     const out: TrafficEffect[] = []
     for (const req of player.slotRequests) {
       const c = getCity(req.city)

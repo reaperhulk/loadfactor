@@ -9,7 +9,7 @@
 //   useMapGestures.ts, useMapKeyboard.ts pointer/wheel/touch and keyboard input
 //   layers/                              the drawn layers and the map's chrome
 
-import { useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { memo, type ReactNode, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { getAircraftType } from '../data/aircraft'
 import { CITIES, getCity, type City } from '../data/cities'
 import type { GameState } from '../engine'
@@ -29,6 +29,7 @@ import { useMapCamera } from './map/useMapCamera'
 import { useMapGestures } from './map/useMapGestures'
 import { useMapKeyboard } from './map/useMapKeyboard'
 import { useQuarterResult } from './map/useQuarterResult'
+import { SpinNetwork } from './map/layers/SpinNetwork'
 import { Planet } from './map/layers/Planet'
 import { MapBackdrop, MapDefs, useGlobeGeography } from './map/layers/Backdrop'
 import { CityLabels, CityMarkers, layoutCityLabels } from './map/layers/Cities'
@@ -55,6 +56,12 @@ interface MapViewProps {
   // for the replay viewer, where quarters advance on a timer.
   announceQuarter?: boolean
 }
+
+// Keep the interactive nodes mounted across a spin. The hidden tree can
+// reuse its last committed geometry until the pointer is released.
+const Details = memo(function Details({ children }: { frozen: boolean; children: ReactNode }) {
+  return <>{children}</>
+}, (_, next) => next.frozen)
 
 export function MapView({
   active = true,
@@ -156,8 +163,10 @@ export function MapView({
   // Decorative glyph sizes quantize to quarter steps for the same reason.
   const pulseUi = newRouteIds.size > 0 ? uiScale : 1
 
+  const spinning = isGlobe && rotating
   const quarterResult = useQuarterResult({ state, player, active, announceQuarter })
   const { rivalArcsLayer, opportunities, opportunityArcsLayer, threatArcsLayer, playerArcsLayer } = useRouteLayers({
+    spinning,
     state,
     seat,
     player,
@@ -262,7 +271,7 @@ export function MapView({
 
   // City names: placed once per render, drawn by CityLabels, and handed to
   // the traffic canvas so a plane crossing a name fades instead of hiding it.
-  const labelLayout = layoutCityLabels({ visible, labeled, pt, dotRadius, uiScale, hq: player.hq, selected, network })
+  const labelLayout = spinning ? { labels: [], fs: 0 } : layoutCityLabels({ visible, labeled, pt, dotRadius, uiScale, hq: player.hq, selected, network })
   const occluders = useRef<readonly Occluder[]>([])
   useLayoutEffect(() => {
     occluders.current = labelLayout.labels.map((l) => l.box)
@@ -376,35 +385,42 @@ export function MapView({
             vignette stays outside, pinned to the frame. */}
         <g className="map-pan">
           <MapBackdrop animateSun={active && !reduceMotion && !rotating} reduced={reduceMotion} hasRelief={hasRelief} isGlobe={isGlobe} globe={globe} rotating={rotating} uiScale={uiScale} geography={geography} />
-          <OceanLabels pt={pt} uiScale={uiScale} />
-          <HubGlows hubVolume={hubVolume} cityPt={cityPt} uiScale={uiScale} />
-          {/* Rival networks, thin and color-coded per airline, under the
-              player's arcs. Toggleable for decluttering. */}
-          {rivalArcsLayer}
-          {opportunityArcsLayer}
-          {playerArcsLayer}
-          {threatArcsLayer}
-          <SlotPings newSlotCities={newSlotCities} cityPt={cityPt} uiScale={uiScale} />
-          <EventHaloLayer halos={halos} pt={pt} uiScale={uiScale} />
-          <RangeRing isGlobe={isGlobe} routeFrom={routeFrom} idleReachKm={idleReachKm} pt={pt} />
-          <CityMarkers
-            state={state}
-            player={player}
-            visible={visible}
-            sitePos={sitePos}
-            network={network}
-            routeFrom={routeFrom}
-            idleReachKm={idleReachKm}
-            selected={selected}
-            focusCity={focusCity}
-            setFocusCity={setFocusCity}
-            tabStop={tabStop}
-            dotRadius={dotRadius}
-            pressure={pressure}
-            uiScale={uiScale}
-            handleCityClick={handleCityClick}
-          />
-          <CityLabels layout={labelLayout} />
+          {spinning && (
+            <SpinNetwork airlines={state.airlines} player={player} rivals={showRivals} cities={visible} sites={sitePos} network={network} globe={globe} projKey={projKey} />
+          )}
+          <g display={spinning ? "none" : undefined}>
+            <Details frozen={spinning}>
+              <OceanLabels pt={pt} uiScale={uiScale} />
+              <HubGlows hubVolume={hubVolume} cityPt={cityPt} uiScale={uiScale} />
+              {/* Rival networks, thin and color-coded per airline, under the
+                  player's arcs. Toggleable for decluttering. */}
+              {rivalArcsLayer}
+              {opportunityArcsLayer}
+              {playerArcsLayer}
+              {threatArcsLayer}
+              <SlotPings newSlotCities={newSlotCities} cityPt={cityPt} uiScale={uiScale} />
+              <EventHaloLayer halos={halos} pt={pt} uiScale={uiScale} />
+              <RangeRing isGlobe={isGlobe} routeFrom={routeFrom} idleReachKm={idleReachKm} pt={pt} />
+              <CityMarkers
+                state={state}
+                player={player}
+                visible={visible}
+                sitePos={sitePos}
+                network={network}
+                routeFrom={routeFrom}
+                idleReachKm={idleReachKm}
+                selected={selected}
+                focusCity={focusCity}
+                setFocusCity={setFocusCity}
+                tabStop={tabStop}
+                dotRadius={dotRadius}
+                pressure={pressure}
+                uiScale={uiScale}
+                handleCityClick={handleCityClick}
+              />
+              <CityLabels layout={labelLayout} />
+            </Details>
+          </g>
         </g>
       </svg>
       </div>

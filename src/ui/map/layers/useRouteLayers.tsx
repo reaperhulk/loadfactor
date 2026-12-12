@@ -17,6 +17,7 @@ import { capWidth, haulClass } from '../projection'
 import type { RouteTrend } from '../quarterResult'
 
 export function useRouteLayers({
+  spinning,
   state,
   seat,
   player,
@@ -37,6 +38,7 @@ export function useRouteLayers({
   quarterResult,
   suppressClickRef,
 }: {
+  spinning: boolean
   state: GameState
   seat: number
   player: Airline
@@ -80,6 +82,7 @@ export function useRouteLayers({
   )
 
   const rivalArcsLayer = useMemo(() => {
+    if (spinning) return null
     if (!showRivals) return null
     return state.airlines.filter((a) => a.id !== viewSeat()).map((airline) =>
       airline.routes.map((r) => {
@@ -96,7 +99,7 @@ export function useRouteLayers({
       }),
     )
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, seat, showRivals, isGlobe, globe, projKey])
+  }, [spinning, state, seat, showRivals, isGlobe, globe, projKey])
 
   // Demand lens: the richest markets nobody is flying from the player's own
   // network — the map as a spatial puzzle, not a list. Faint arcs, thicker
@@ -123,6 +126,7 @@ export function useRouteLayers({
     return out.sort((x, y) => y.score - x.score || `${x.from}-${x.to}`.localeCompare(`${y.from}-${y.to}`)).slice(0, 12)
   }, [state, player, lens])
   const opportunityArcsLayer = useMemo(() => {
+    if (spinning) return null
     if (opportunities.length === 0) return null
     const top = opportunities[0]!.score
     return opportunities.map((o) => {
@@ -141,11 +145,12 @@ export function useRouteLayers({
       )
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [opportunities, isGlobe, globe, projKey])
+  }, [spinning, opportunities, isGlobe, globe, projKey])
 
   // Announced raids on the viewer's own markets: the threat drawn on the
   // pair itself, in the raider's color, before its first flight.
   const threatArcsLayer = useMemo(() => {
+    if (spinning) return null
     const seatId = viewSeat()
     return state.airlines
       .filter((a) => a.id !== seatId && !a.bankrupt && a.campaign?.kind === 'raid' && a.campaign.target === seatId && a.campaign.pair && state.turn < a.campaign.untilTurn)
@@ -160,13 +165,14 @@ export function useRouteLayers({
         )
       })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, isGlobe, globe, projKey])
+  }, [spinning, state, isGlobe, globe, projKey])
 
   // A selected city pulls its own arcs forward: the rest of the network drops
   // to context so the hub's spokes read at a glance. A selected route or a
   // flow highlight already does its own focusing and takes precedence.
   const cityFocus = selectedRouteId === undefined && !flowRouteIds?.length && selected !== null && player.routes.some((r) => r.from === selected || r.to === selected) ? selected : null
   const playerArcsLayer = useMemo(() => {
+    if (spinning) return null
     return player.routes.map((r) => {
       const km = distanceKm(r.from, r.to)
       const isNew = newRouteIds.has(r.id)
@@ -222,7 +228,7 @@ export function useRouteLayers({
       )
     })
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state, seat, isGlobe, globe, projKey, newRouteIds, acquiredRouteIds, lens, pulseUi, onRouteClick, selectedRouteId, flowRouteIds, cityFocus, quarterResult])
+  }, [spinning, state, seat, isGlobe, globe, projKey, newRouteIds, acquiredRouteIds, lens, pulseUi, onRouteClick, selectedRouteId, flowRouteIds, cityFocus, quarterResult])
 
   return { rivalArcsLayer, opportunities, opportunityArcsLayer, threatArcsLayer, playerArcsLayer }
 }

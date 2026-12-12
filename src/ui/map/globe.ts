@@ -248,11 +248,10 @@ export interface GlobeArcPoint {
 export const GLOBE_ARC_LIFT = 0.12
 export const GLOBE_ARC_LIFT_MAX = 0.16
 
-export function globeArc(
-  g: GlobeView,
+function sampleArc(
   from: { lon: number; lat: number },
   to: { lon: number; lat: number },
-): GlobeArcPoint[] {
+): Float64Array {
   const toXYZ = (lonDeg: number, latDeg: number): [number, number, number] => {
     const lon = (lonDeg * Math.PI) / 180
     const lat = (latDeg * Math.PI) / 180
@@ -266,10 +265,7 @@ export function globeArc(
   const lift = Math.min(GLOBE_ARC_LIFT_MAX, GLOBE_ARC_LIFT * om)
   // Enough samples that the curve stays smooth at the closest zoom.
   const n = Math.min(48, Math.max(8, Math.ceil(om * 40)))
-  const cx = W / 2
-  const cy = H / 2
-  const R = GLOBE_R * g.s
-  const out: GlobeArcPoint[] = []
+  const samples = new Float64Array((n + 1) * 4)
   for (let i = 0; i <= n; i++) {
     const t = i / n
     const k1 = Math.sin((1 - t) * om) / so
@@ -277,23 +273,44 @@ export function globeArc(
     const vx = k1 * va[0] + k2 * vb[0]
     const vy = k1 * va[1] + k2 * vb[1]
     const vz = k1 * va[2] + k2 * vb[2]
-    const lon = (Math.atan2(vy, vx) * 180) / Math.PI
-    const lat = (Math.asin(Math.max(-1, Math.min(1, vz))) * 180) / Math.PI
-    const p = globeProjectFull(g, lon, lat)
-    // Altitude above the surface: zero at both airports, peaking mid-route.
-    const r = 1 + lift * Math.sin(Math.PI * t)
-    const X = cx + (p.X - cx) * r
-    const Y = cy + (p.Y - cy) * r
-    // Hidden only where the sphere is in the way: behind the globe's centre
-    // plane AND inside its silhouette. A lifted point just over the limb
-    // stays in sight, as it would on a real globe.
-    out.push({ X, Y, vis: p.cosc > 0.001 || Math.hypot(X - cx, Y - cy) > R })
+    samples.set([vx, vy, vz, 1 + lift * Math.sin(Math.PI * t)], i * 4)
+  }
+  return samples
+}
+
+// Rotate world coordinates directly into the camera basis. Route lines and
+// aircraft share the same samples at every zoom and camera position.
+function projectArc(g: GlobeView, samples: Float64Array): GlobeArcPoint[] {
+  const lon = g.cLon * Math.PI / 180, lat = g.cLat * Math.PI / 180
+  const c = Math.cos(lon), s = Math.sin(lon), cl = Math.cos(lat), sl = Math.sin(lat)
+  const R = GLOBE_R * g.s
+  const out: GlobeArcPoint[] = []
+  for (let i = 0; i < samples.length; i += 4) {
+    const x = samples[i]!, y = samples[i+1]!, z = samples[i+2]!, r = R * samples[i+3]!
+    const meridian = x * c + y * s
+    const dx = r * (y * c - x * s)
+    const dy = r * (meridian * sl - z * cl)
+    // A lifted point can still be visible just beyond the horizon.
+    const vis = z * sl + meridian * cl > 0.001 || dx * dx + dy * dy > R * R
+    out.push({ X: W / 2 + dx, Y: H / 2 + dy, vis })
   }
   return out
 }
 
+export function globeArc(g: GlobeView, from: { lon: number; lat: number }, to: { lon: number; lat: number }) {
+  return projectArc(g, sampleArc(from, to))
+}
+
+const arcs = new Map<string, Float64Array>()
 function cityArc(g: GlobeView, fromId: string, toId: string): GlobeArcPoint[] {
-  return globeArc(g, getCity(fromId), getCity(toId))
+  const key = fromId + '-' + toId
+  let samples = arcs.get(key)
+  if (!samples) {
+    samples = sampleArc(getCity(fromId), getCity(toId))
+    if (arcs.size >= 512) arcs.delete(arcs.keys().next().value!)
+    arcs.set(key, samples)
+  }
+  return projectArc(g, samples)
 }
 
 // Visible runs of an arc as subpaths ('' when fully hidden): the pen lifts

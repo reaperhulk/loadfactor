@@ -14,7 +14,7 @@ import { Dialog } from './Dialog'
 import { AudioSettings } from './AudioSettings'
 import { ManagementBrief } from './ManagementBrief'
 import { rulesOf, identityOf } from '../engine/version'
-import { lazy, Suspense, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
+import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
 import { CITIES } from '../data/cities'
 import { AIRCRAFT, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
@@ -75,7 +75,7 @@ import {
   TakeoverLegend,
 } from './legends'
 import { EVENT_ICONS, EVENT_NAMES, ToastStack } from './toasts'
-import type { GameState, Replay } from '../engine'
+import type { GameEvent, GameState, Replay, Route } from '../engine'
 import { copyText, inQuarters, money, objectiveValue, tone, signed } from './format'
 import { Icon } from './Icon'
 
@@ -94,7 +94,11 @@ const loadOperationsBoard = () => import('./OperationsBoard').then(m=>({default:
 const OperationsBoard = lazy(loadOperationsBoard)
 const loadCapitalOutlook = () => import('./CapitalOutlook').then(m=>({default:m.CapitalOutlook}))
 const CapitalOutlook = lazy(loadCapitalOutlook)
-const MapView = lazy(() => import('./MapView').then(({ MapView }) => ({ default: MapView })))
+// Navigation keeps the desk and route editor mounted. Their subscriptions
+// still update independently, but changing tabs need not rebuild every row.
+const RouteTable = memo(RoutesPanel)
+const DeskBrief = memo(ManagementBrief)
+const MapView = memo(lazy(() => import('./MapView').then(({ MapView }) => ({ default: MapView }))))
 const ReplayViewer = lazy(() => import('./ReplayViewer').then(({ ReplayViewer }) => ({ default: ReplayViewer })))
 
 // Livery choices: the player's accent color across the whole UI.
@@ -686,6 +690,22 @@ function AnimatedMoney({ value }: { value: number }) {
   return money(useCountUp(value))
 }
 
+function useMapEvents(events: readonly GameEvent[], seat: number, routes: readonly Route[]) {
+  return useMemo(() => {
+    const newRouteIds = new Set<number>()
+    const newSlotCities = new Set<string>()
+    for (const e of events) {
+      if (e.type === 'route_opened' && e.airline === seat) newRouteIds.add(e.routeId)
+      if (e.type === 'slots_granted' && e.airline === seat) newSlotCities.add(e.city)
+    }
+    // Acquired routes are appended to the acquiring airline.
+    const deal = events.find(e => e.type === 'rival_acquired' && e.airline === seat)
+    const acquiredRouteIds = deal?.type === 'rival_acquired' && deal.routes > 0
+      ? new Set(routes.slice(-deal.routes).map(r => r.id)) : new Set<number>()
+    return { newRouteIds, newSlotCities, acquiredRouteIds }
+  }, [events, seat, routes])
+}
+
 function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
   useEffect(() => {
     // Keep first paint light, then warm the quarter flow for offline play.
@@ -731,19 +751,41 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
   const range = forecastRange(state, seat, forecast)
   const attentionCount = useInbox(state, seat, forecast.cashAfter, tab === 'desk')
   const highlightFlow = (focus: FlowFocus) => { setFlowFocus(focus); setSelectedCity(null); setSelectedRoute(null); setTab('map') }
-  const handleCityClick = (cityId: string): void => {
+  const handleCityClick = useCallback((cityId: string): void => {
     setFlowFocus(null)
     setSelectedRoute(null)
     if (routeFrom !== null && routeFrom !== cityId) {
       setPendingRoute({ from: routeFrom, to: cityId }); setRouteFrom(null)
     } else if (routeFrom === cityId) setRouteFrom(null)
     else setSelectedCity(selectedCity === cityId ? null : cityId)
-  }
-  const inspectRoute = (routeId: number): void => {
+  }, [routeFrom, selectedCity, setSelectedCity, setRouteFrom, setSelectedRoute, setFlowFocus, setPendingRoute])
+  const openAircraft = useCallback((id: number) => {
+    setSelectedAircraft(id)
+    setTab('fleet')
+  }, [setTab, setSelectedAircraft])
+  const openRoute = useCallback((id: number) => {
+    setSelectedRoute(id)
+    setTab('routes')
+  }, [setTab, setSelectedRoute])
+  const planRoute = useCallback((from: string, to: string, preset?: Pick<ExpansionOption, 'aircraftId' | 'frequency'>) => {
+    setPendingRoute({ from, to, preset })
+  }, [setPendingRoute])
+  const openAirport = useCallback((city: string) => {
+    setTab('map')
+    setSelectedCity(city)
+    setSelectedRoute(null)
+  }, [setTab, setSelectedCity, setSelectedRoute])
+  const focusRoute = useCallback((routeId: number) => {
     setFlowFocus(null)
-    setSelectedCity(null); setRouteFrom(null); setSelectedRoute(routeId)
+    setSelectedCity(null)
+    setRouteFrom(null)
+    setSelectedRoute(routeId)
+  }, [setFlowFocus, setSelectedCity, setRouteFrom, setSelectedRoute])
+  const inspectRoute = (routeId: number): void => {
+    focusRoute(routeId)
     if (tab !== 'map') setTab('routes')
   }
+  const mapEvents = useMapEvents(session.lastEvents, seat, player.routes)
   const closeRoute = (): void => {
     const r = player.routes.find((r) => r.id === selectedRoute)
     setSelectedRoute(null)
@@ -974,7 +1016,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
       {quietTurn===state.turn && <div className="quiet-result" role="status" data-testid="quiet-result"><strong>Quarter complete</strong><span>{money(player.history.at(-1)?.profit ?? 0)} profit · {money(player.cash)} cash</span><button onClick={()=>setShowReport(true)}>Read full report</button></div>}
       <div className="desk-columns"><div className="desk-priorities">
       <OfferCard state={state} />
-      {state.phase === 'planning' && <ManagementBrief state={state} onTab={setTab} onAircraft={(id) => { setSelectedAircraft(id); setTab('fleet') }} onInspect={(id) => { setSelectedRoute(id); setTab('routes') }} onPlan={(from, to, preset) => setPendingRoute({ from, to, preset })} />}
+      {state.phase === 'planning' && <DeskBrief key={seat} state={state} onTab={setTab} onAircraft={openAircraft} onInspect={openRoute} onPlan={planRoute} />}
       </div><aside className="desk-agenda"><h2>Coming up</h2><DeskTimeline state={state} onTab={setTab} /><ActiveDeals state={state} />
       {state.world.events.length > 0 && (
         <div className="events-strip" data-testid="events-strip">
@@ -1021,35 +1063,16 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
           }
         >
           <MapView
+            key={seat}
             flowRouteIds={flowFocus?.routes}
-          selectedRouteId={inspectedRoute?.id}
+            selectedRouteId={inspectedRoute?.id}
             state={state}
             active={tab === "map"}
             selected={selectedCity}
             routeFrom={routeFrom}
             onCityClick={handleCityClick}
-            onRouteClick={inspectRoute}
-            newRouteIds={
-              new Set(
-                session.lastEvents
-                  .filter((e) => e.type === 'route_opened' && e.airline === viewSeat())
-                  .map((e) => (e.type === 'route_opened' ? e.routeId : -1)),
-              )
-            }
-            newSlotCities={
-              new Set(
-                session.lastEvents
-                  .filter((e) => e.type === 'slots_granted' && e.airline === viewSeat())
-                  .map((e) => (e.type === 'slots_granted' ? e.city : '')),
-              )
-            }
-            acquiredRouteIds={(() => {
-              // A takeover appends the target's routes with fresh ids — the
-              // last `routes` entries are the ones that just changed flags.
-              const deal = session.lastEvents.find((e) => e.type === 'rival_acquired' && e.airline === viewSeat())
-              if (!deal || deal.type !== 'rival_acquired' || deal.routes === 0) return new Set<number>()
-              return new Set(player.routes.slice(-deal.routes).map((r) => r.id))
-            })()}
+            onRouteClick={focusRoute}
+            {...mapEvents}
           />
         </Suspense>
         {state.turn === 0 && player.routes.length === 0 && !selectedCity && !inspectedRoute && !routeFrom && <aside className="first-flight" data-testid="first-flight">
@@ -1090,7 +1113,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
 
         </section>
         {visited.has('routes') && <section className={`workspace-page route-page split-view${inspectedRoute !== undefined ? ' has-inspector' : ''}`} hidden={tab !== 'routes'} data-testid="page-routes">
-          <div className="split-list"><div className="page-heading"><div><span className="eyebrow">Network</span><h2>Routes <span>{player.routes.length}</span></h2></div><span className="dim">Last quarter’s results</span></div><RoutesPanel state={state} selectedRouteId={selectedRoute} onInspect={inspectRoute} onPlan={(from, to, preset) => setPendingRoute({ from, to, preset })} onAirport={(city) => { setTab('map'); setSelectedCity(city); setSelectedRoute(null) }} /></div>
+          <div className="split-list"><div className="page-heading"><div><span className="eyebrow">Network</span><h2>Routes <span>{player.routes.length}</span></h2></div><span className="dim">Last quarter’s results</span></div><RouteTable key={seat} state={state} selectedRouteId={selectedRoute} onInspect={focusRoute} onPlan={planRoute} onAirport={openAirport} /></div>
           {tab === 'routes' && inspectedRoute !== undefined && <RouteDossier state={state} routeId={inspectedRoute!.id} onClose={closeRoute} onSelectRoute={setSelectedRoute} onHighlight={highlightFlow} />}
         </section>}
         {visited.has('fleet') && <section className={`workspace-page fleet-page split-view${inspectedAircraft ? ' has-inspector' : ''}`} hidden={tab !== 'fleet'} data-testid="page-fleet"><div className="split-list"><FleetPanel state={state} selectedAircraftId={selectedAircraft} onInspect={setSelectedAircraft} /></div>{tab === 'fleet' && inspectedAircraft && <AircraftDossier state={state} aircraftId={inspectedAircraft.id} onClose={() => { setSelectedAircraft(null); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-testid="inspect-aircraft-${inspectedAircraft.id}"]`)?.focus({ preventScroll:true })) }} />}</section>}

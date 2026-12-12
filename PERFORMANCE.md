@@ -108,6 +108,23 @@ Settings → Display → **Map performance diagnostics** shows recent FPS, frame
 p95, frames over 50 ms and approximate JS heap when the device exposes it. The
 isolated sampler retains at most 120 intervals and stops in hidden tabs.
 
+### Globe frame times
+
+Run `npm run build && node tools/bench-globe.mjs` with Chromium installed
+through Playwright or set `PW_CHROMIUM_PATH` to a local Chromium executable.
+The benchmark serves the production build and restores the same 65-quarter
+career at four viewport sizes. After WebGL becomes ready, it measures three
+seconds of stationary traffic and daylight, then six 36-step drags including
+release. Each line reports the number of animation frame intervals, p95 in
+milliseconds and the count above 25 ms. At 60 Hz, a single refresh takes about
+16.7 ms. These timings measure browser frame scheduling. Use the mixed
+workload above to include first opening the globe and switching workspaces.
+
+Daylight completes a circuit every four minutes independently of game time.
+A visible globe samples the light twice per second while stationary and
+updates it with the camera during rotation. Reduced motion fixes the sun.
+Hidden views stop the timer and catch up when shown again.
+
 ## Hosted browser results
 
 The full 172-test browser run for commit `d06a7c2` passed on September 7,
