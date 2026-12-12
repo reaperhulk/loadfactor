@@ -337,7 +337,7 @@ export function MapView({
           height: `${span * 100}%`,
         }}
       >
-      {isGlobe && <Planet active={active} onReady={setHasRelief} globe={globe} scale={uiScale} rotating={rotating} />}
+      {isGlobe && <Planet reduced={reduceMotion} active={active} onReady={setHasRelief} globe={globe} scale={uiScale} rotating={rotating} />}
       <svg
         ref={svgRef}
         style={{
@@ -375,7 +375,7 @@ export function MapView({
             with a transform instead of a viewBox — see paintView. The
             vignette stays outside, pinned to the frame. */}
         <g className="map-pan">
-          <MapBackdrop isGlobe={isGlobe} globe={globe} rotating={rotating} uiScale={uiScale} geography={geography} />
+          <MapBackdrop animateSun={active && !reduceMotion && !rotating} reduced={reduceMotion} hasRelief={hasRelief} isGlobe={isGlobe} globe={globe} rotating={rotating} uiScale={uiScale} geography={geography} />
           <OceanLabels pt={pt} uiScale={uiScale} />
           <HubGlows hubVolume={hubVolume} cityPt={cityPt} uiScale={uiScale} />
           {/* Rival networks, thin and color-coded per airline, under the

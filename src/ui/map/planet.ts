@@ -1,5 +1,5 @@
-// Loaded only for the globe. One full-screen triangle, two textures, no
-// animation loop. The camera and the route overlay share an orthographic view.
+// One triangle and two textures, redrawn on camera or daylight changes.
+import { sunlight } from './daylight'
 import atmosphereUrl from './atmosphere.webp'
 
 const vertex = `#version 300 es
@@ -16,6 +16,7 @@ out vec4 color;
 uniform sampler2D earth;
 uniform sampler2D atmosphere;
 uniform vec3 viewAngle;
+uniform vec3 sun;
 void main() {
   float r2 = dot(disc,disc);
   if (r2 > 1.) discard;
@@ -25,11 +26,10 @@ void main() {
   vec2 uv = vec2(.5 + longitude / 6.2831853, .5 - latitude / 3.14159265);
   vec3 base = texture(earth, uv).rgb;
   vec3 normal = vec3(disc, z);
-  vec3 sun = normalize(vec3(-.82, .27, .42));
   float incidence = dot(normal, sun);
   float day = smoothstep(-.18, .32, incidence);
   float ocean = smoothstep(.04, .14, base.b - base.r);
-  vec3 halfVector = normalize(sun + vec3(0., 0., 1.));
+  vec3 halfVector = (sun + vec3(0., 0., 1.)) * inversesqrt(max(.0001, 2. + 2. * sun.z));
   float glint = ocean * pow(max(0., dot(halfVector, normal)), 42.);
   float air = pow(1. - z, 3.);
   vec3 night = base * vec3(.14, .24, .38) + vec3(.005,.015,.045);
@@ -63,6 +63,7 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement,
   }
   gl.useProgram(program)
   const angle = gl.getUniformLocation(program, 'viewAngle')
+  const light = gl.getUniformLocation(program, 'sun')
   const texture = gl.createTexture()
   if (!texture) { gl.deleteProgram(program); return }
   gl.bindTexture(gl.TEXTURE_2D, texture)
@@ -96,12 +97,14 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement,
   }
   mask.src = atmosphereUrl
   return {
-    draw(lon: number, lat: number, size: number) {
+    draw(lon: number, lat: number, size: number, elapsed: number) {
       if (canvas.width !== size || canvas.height !== size) {
         canvas.width = canvas.height = size
         gl.viewport(0, 0, size, size)
       }
       const rad = Math.PI / 180
+      const direction = sunlight(lon, lat, elapsed)
+      gl.uniform3f(light, direction.x, direction.y, direction.z)
       gl.uniform3f(angle, lon * rad, Math.cos(lat * rad), Math.sin(lat * rad))
       gl.clear(gl.COLOR_BUFFER_BIT)
       gl.drawArrays(gl.TRIANGLES, 0, 3)

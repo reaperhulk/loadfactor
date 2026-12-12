@@ -2,7 +2,8 @@
 // the globe's re-projected geography (memoized on the globe view, coarse rings
 // while it turns). Everything the network is drawn on top of.
 
-import { useMemo } from 'react'
+import { nightShape, sunlight, watchSun } from '../daylight'
+import { useLayoutEffect, useMemo, useRef } from 'react'
 import terrain from '../earth.webp'
 
 import { MAP_LAT_MAX, BORDERS_PATH, ISLETS_PATH, WORLD_PATH, WORLD_PATH_FINE } from '../../../data/worldmap.gen'
@@ -102,13 +103,33 @@ export function MapDefs() {
   )
 }
 
+function VectorNight({ globe, animate, reduced }: { globe: GlobeView; animate: boolean; reduced: boolean }) {
+  const ref = useRef<SVGPathElement>(null)
+  useLayoutEffect(() => {
+    function paint() {
+      const shape = nightShape(sunlight(globe.cLon, globe.cLat, reduced ? 0 : performance.now()))
+      ref.current?.setAttribute('d', shape.path)
+      ref.current?.setAttribute('transform', shape.rotation)
+    }
+    if (animate) return watchSun(paint)
+    paint()
+  }, [globe, animate, reduced])
+  return <g transform={`translate(${W / 2} ${H / 2}) scale(${GLOBE_R * globe.s})`} pointerEvents="none">
+    <path ref={ref} fill="#020d20" opacity=".58" />
+  </g>
+}
+
 export function MapBackdrop({
+  animateSun, reduced, hasRelief,
   isGlobe,
   globe,
   rotating,
   uiScale,
   geography,
 }: {
+  animateSun: boolean
+  reduced: boolean
+  hasRelief: boolean
   isGlobe: boolean
   globe: GlobeView
   rotating: boolean
@@ -123,13 +144,13 @@ export function MapBackdrop({
       {isGlobe ? (
         <>
           <defs>
-            {/* A soft key light up-left: the disc reads as a sphere. */}
-            <radialGradient id="globeShade" cx="38%" cy="32%" r="80%">
+            {/* Symmetric base lighting beneath the moving night side. */}
+            <radialGradient id="globeShade" cx="50%" cy="50%" r="54%">
               <stop offset="0%" stopColor="#206587" />
               <stop offset="70%" stopColor="#0b3255" />
               <stop offset="100%" stopColor="#07172e" />
             </radialGradient>
-            <radialGradient id="globeLighting" cx="27%" cy="22%" r="76%">
+            <radialGradient id="globeLighting" cx="50%" cy="50%" r="54%">
               <stop offset="0" stopColor="#d9f3ef" stopOpacity=".12" />
               <stop offset=".57" stopColor="#06121e" stopOpacity="0" />
               <stop offset="1" stopColor="#030b15" stopOpacity=".76" />
@@ -160,6 +181,7 @@ export function MapBackdrop({
             <path d={globeBorders} className="map-border" />
           )}
           {globeIslets}
+          {!hasRelief && <VectorNight globe={globe} animate={animateSun} reduced={reduced} />}
           <circle cx={W / 2} cy={H / 2} r={GLOBE_R * globe.s} className="globe-lighting" fill="url(#globeLighting)" pointerEvents="none" />
           <circle cx={W / 2} cy={H / 2} r={GLOBE_R * globe.s * 1.12} fill="url(#globeAtmosphere)" className="globe-atmosphere" data-testid="globe-atmosphere" pointerEvents="none" />
           <circle cx={W / 2} cy={H / 2} r={GLOBE_R * globe.s} className="globe-limb" />
