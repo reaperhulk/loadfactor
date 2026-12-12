@@ -564,7 +564,7 @@ test('the globe keeps its vector land and zoom when WebGL is unavailable', async
   await expect(land).toHaveCSS('fill-opacity', '1')
 })
 
-test('globe relief loads on demand and restores full detail after a spin', async ({ page }) => {
+test('globe relief loads on demand and preserves detail on slow drags', async ({ page }) => {
   const supported = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
   test.skip(!supported, 'Vector-only browser')
   const atmosphere: string[] = []
@@ -582,9 +582,14 @@ test('globe relief loads on demand and restores full detail after a spin', async
   const x = map.x + map.width / 2, y = map.y + map.height / 2
   await page.mouse.move(x, y)
   await page.mouse.down()
-  await page.mouse.move(x - 70, y, { steps: 4 })
-  await expect(planet).toHaveAttribute('width', '256')
+  const size = await planet.evaluate(c => (c as HTMLCanvasElement).width)
+  expect(size).toBeGreaterThan(256)
+  await page.mouse.move(x - 6, y)
+  await expect(page.getByTestId('globe-land')).toHaveAttribute('d', '')
+  await expect(planet).toHaveAttribute('width', String(size))
+  await page.mouse.move(x - 26, y, { steps: 20 })
+  expect(await planet.evaluate(c => (c as HTMLCanvasElement).width)).toBeGreaterThanOrEqual(Math.min(size, 448))
   await page.mouse.up()
-  await expect.poll(() => planet.evaluate(c => (c as HTMLCanvasElement).width)).toBeGreaterThan(256)
+  await expect(planet).toHaveAttribute('width', String(size))
   await expect(page.getByTestId('globe-land')).toBeVisible()
 })

@@ -1,42 +1,49 @@
-// One triangle and two textures, redrawn on camera or daylight changes.
+// Redraw only on camera or daylight changes.
 import { sunlight } from './daylight'
 import atmosphereUrl from './atmosphere.webp'
 
+// A latitude strip per instance. Projecting vertices avoids inverse trig
+// per pixel and gives texture filtering continuous UVs at the date line.
+const bands = 48
 const vertex = `#version 300 es
-out vec2 disc;
+uniform vec3 viewAngle;
+out vec2 uv;
+uniform vec3 sun;
+out vec4 lighting;
 void main() {
-  disc = vec2(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1.);
-  gl_Position = vec4(disc,0.,1.);
+  uv = vec2(float(gl_VertexID / 2), float(gl_InstanceID + gl_VertexID % 2)) / vec2(${bands*2}., ${bands}.);
+  float lon = (uv.x - .5) * 6.2831853 - viewAngle.x;
+  float lat = (.5 - uv.y) * 3.14159265;
+  float meridian = cos(lat) * cos(lon);
+  vec3 normal = vec3(cos(lat) * sin(lon),
+                sin(lat) * viewAngle.y - meridian * viewAngle.z,
+                sin(lat) * viewAngle.z + meridian * viewAngle.y);
+  float incidence = dot(normal, sun);
+  float day = smoothstep(-.18, .32, incidence);
+  vec3 halfVector = (sun + vec3(0., 0., 1.)) * inversesqrt(max(.0001, 2. + 2. * sun.z));
+  float glint = pow(max(0., dot(halfVector, normal)), 42.);
+  float rim = 1. - normal.z;
+  float air = rim * rim * rim;
+  lighting = vec4(day, .72 + .65 * max(incidence, 0.), glint, air * (.28 + .76 * day));
+  gl_Position = vec4(normal.xy, 0., 1.);
 }`
 
 const fragment = `#version 300 es
 precision highp float;
-in vec2 disc;
+in vec2 uv;
+in vec4 lighting;
 out vec4 color;
 uniform sampler2D earth;
 uniform sampler2D atmosphere;
-uniform vec3 viewAngle;
-uniform vec3 sun;
 void main() {
-  float r2 = dot(disc,disc);
-  if (r2 > 1.) discard;
-  float z = sqrt(1. - r2);
-  float latitude = asin(clamp(disc.y * viewAngle.y + z * viewAngle.z, -1., 1.));
-  float longitude = atan(disc.x, z * viewAngle.y - disc.y * viewAngle.z) + viewAngle.x;
-  vec2 uv = vec2(.5 + longitude / 6.2831853, .5 - latitude / 3.14159265);
   vec3 base = texture(earth, uv).rgb;
-  vec3 normal = vec3(disc, z);
-  float incidence = dot(normal, sun);
-  float day = smoothstep(-.18, .32, incidence);
+  float day = lighting.x;
   float ocean = smoothstep(.04, .14, base.b - base.r);
-  vec3 halfVector = (sun + vec3(0., 0., 1.)) * inversesqrt(max(.0001, 2. + 2. * sun.z));
-  float glint = ocean * pow(max(0., dot(halfVector, normal)), 42.);
-  float air = pow(1. - z, 3.);
   vec3 night = base * vec3(.14, .24, .38) + vec3(.005,.015,.045);
   float glow = texture(atmosphere, vec2(uv.x, uv.y * .5)).r;
   night += vec3(1.2, .69, .24) * glow;
-  vec3 lit = base * (.72 + .65 * max(incidence, 0.)) + glint * vec3(.28, .31, .28);
-  vec3 sky = vec3(.25,.64,1.) * air * (.28 + .76 * day);
+  vec3 lit = base * lighting.y + ocean * lighting.z * vec3(.28, .31, .28);
+  vec3 sky = vec3(.25,.64,1.) * lighting.w;
   float clouds = texture(atmosphere, vec2(uv.x, .5 + uv.y * .5)).r;
   vec3 cloudLight = mix(vec3(.10, .17, .26), vec3(.88, .93, 1.), day);
   vec3 surface = mix(night, lit, day);
@@ -62,14 +69,16 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement,
     return
   }
   gl.useProgram(program)
+  gl.enable(gl.CULL_FACE)
   const angle = gl.getUniformLocation(program, 'viewAngle')
   const light = gl.getUniformLocation(program, 'sun')
   const texture = gl.createTexture()
   if (!texture) { gl.deleteProgram(program); return }
   gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, image)
+  gl.generateMipmap(gl.TEXTURE_2D)
   if (gl.getError() !== gl.NO_ERROR) {
     gl.deleteTexture(texture)
     gl.deleteProgram(program)
@@ -86,13 +95,14 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement,
   gl.activeTexture(gl.TEXTURE1)
   gl.bindTexture(gl.TEXTURE_2D, atmosphere)
   gl.uniform1i(gl.getUniformLocation(program, 'atmosphere'), 1)
-  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, 1, 1, 0, gl.RED, gl.UNSIGNED_BYTE, new Uint8Array(1))
   const mask = new Image()
   mask.onload = () => {
     if (gl.isContextLost()) return
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, gl.RED, gl.UNSIGNED_BYTE, mask)
+    gl.generateMipmap(gl.TEXTURE_2D)
     repaint()
   }
   mask.src = atmosphereUrl
@@ -107,7 +117,7 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement,
       gl.uniform3f(light, direction.x, direction.y, direction.z)
       gl.uniform3f(angle, lon * rad, Math.cos(lat * rad), Math.sin(lat * rad))
       gl.clear(gl.COLOR_BUFFER_BIT)
-      gl.drawArrays(gl.TRIANGLES, 0, 3)
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 2 * (bands * 2 + 1), bands)
     },
     dispose() {
       mask.onload = null

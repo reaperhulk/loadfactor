@@ -115,7 +115,11 @@ through Playwright or set `PW_CHROMIUM_PATH` to a local Chromium executable.
 The benchmark serves the production build and restores the same 65-quarter
 career at four viewport sizes. After WebGL becomes ready, it measures three
 seconds of stationary traffic and daylight, then six 36-step drags including
-release. Each line reports the number of animation frame intervals, p95 in
+release. The final two samples move one pixel per animation frame for 120
+frames at 1× and 1.5× zoom and report the initial and moving buffer widths.
+Rotation starts at the resting resolution (up to 1024 pixels). Three frame
+intervals above 25 ms in a block of 24 draws trigger a single reduction to
+448 pixels for the rest of that drag on larger buffers. Each line reports the number of animation frame intervals, p95 in
 milliseconds and the count above 25 ms. At 60 Hz, a single refresh takes about
 16.7 ms. These timings measure browser frame scheduling. Use the mixed
 workload above to include first opening the globe and switching workspaces.

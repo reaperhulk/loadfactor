@@ -1,4 +1,4 @@
-/* global window, requestAnimationFrame */
+/* global window, requestAnimationFrame, PointerEvent */
 // Run after npm run build. Use Playwright directly to avoid tracing each
 // pointer event. Measure the browser frame clock, including drag releases.
 import { chromium } from '@playwright/test'
@@ -46,7 +46,37 @@ try {
       if (!i && initial === await land.getAttribute('d')) throw Error('Globe did not rotate')
     }
     const rotating = await page.evaluate(() => window.report())
-    console.log(JSON.stringify({ width, height, text, stationary, rotating }))
+    // Browser-side input keeps slow movements at one pixel per refresh
+    // even when Playwright round trips would leave idle frames in the sample.
+    const slow = []
+    for (const zoom of [1, 1.5]) {
+      if (zoom > 1) await page.getByTestId('zoom-in').click()
+      await page.waitForTimeout(600)
+      const before = await land.getAttribute('d')
+      slow.push(await page.getByTestId('map').evaluate(async el => {
+        const canvas = el.parentElement.querySelector('.planet')
+        const box = el.getBoundingClientRect()
+        const send = (type, dx) => el.dispatchEvent(new PointerEvent(type, {
+          pointerId: 8, pointerType: 'mouse', bubbles: true,
+          clientX: box.x + box.width / 2 + dx, clientY: box.y + box.height / 2,
+        }))
+        const initialSize = canvas.width
+        window.report()
+        send('pointerdown', 0)
+        for (let i = 1; i <= 120; i++) {
+          await new Promise(resolve => requestAnimationFrame(() => {
+            send('pointermove', i)
+            resolve()
+          }))
+        }
+        const dragSize = canvas.width
+        send('pointerup', 120)
+        return { initialSize, dragSize, ...window.report() }
+      }))
+      await land.waitFor({ state: 'visible' })
+      if (before === await land.getAttribute('d')) throw Error('Slow drag did not rotate the globe')
+    }
+    console.log(JSON.stringify({ width, height, text, stationary, rotating, slow }))
     await page.close()
   }
 } finally {
