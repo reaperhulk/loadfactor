@@ -110,21 +110,28 @@ export function MapBackdrop({
           layer now bleeds past the frame so a drag reveals painted world.
           A sea of exactly W x H left both unpainted, and the globe sat in
           a black rectangle narrower than the window. */}
-      <rect x={-W} y={-H} width={W * 3} height={H * 3} className="map-sea map-ocean" />
+      <rect x={-W} y={-H} width={W * 3} height={H * 3} className={isGlobe ? 'map-sea space' : 'map-sea map-ocean'} />
       {!isGlobe && <path d={graticulePath()} className="graticule map-graticule" />}
       {isGlobe ? (
         <>
           <defs>
+            {/* A fixed tile behind the disc. Rotation never projects stars. */}
+            <pattern id="nightSky" patternUnits="userSpaceOnUse" width="187" height="151">
+              <rect width="187" height="151" fill="#060f20" />
+              <path stroke="#84abcf" strokeWidth=".85" strokeLinecap="round" opacity=".62"
+                d="M8 12h.1M36 65h.1M78 128h.1M112 88h.1M132 17h.1M181 54h.1M169 137h.1M74 40h.1M21 96h.1M103 58h.1M56 113h.1M150 104h.1" />
+              <path stroke="#d0eaff" strokeLinecap="round" d="M64 89h.3M151 48h.2M24 132h.1" />
+            </pattern>
             {/* A soft key light up-left: the disc reads as a sphere. */}
             <radialGradient id="globeShade" cx="38%" cy="32%" r="80%">
-              <stop offset="0%" stopColor="#1b2a45" />
-              <stop offset="70%" stopColor="#111b2e" />
-              <stop offset="100%" stopColor="#0b111e" />
+              <stop offset="0%" stopColor="#206587" />
+              <stop offset="70%" stopColor="#0b3255" />
+              <stop offset="100%" stopColor="#07172e" />
             </radialGradient>
-            <radialGradient id="globeLighting" cx="32%" cy="25%" r="78%">
+            <radialGradient id="globeLighting" cx="27%" cy="22%" r="76%">
               <stop offset="0" stopColor="#d9f3ef" stopOpacity=".12" />
-              <stop offset=".5" stopColor="#06121e" stopOpacity="0" />
-              <stop offset="1" stopColor="#030b15" stopOpacity=".65" />
+              <stop offset=".57" stopColor="#06121e" stopOpacity="0" />
+              <stop offset="1" stopColor="#030b15" stopOpacity=".76" />
             </radialGradient>
             {/* Atmosphere: a thin band of scattered blue that peaks just
                 outside the limb and fades both ways — a faint rim-light
@@ -134,8 +141,8 @@ export function MapBackdrop({
             <radialGradient id="globeAtmosphere" cx="50%" cy="50%" r="50%">
               <stop offset=".80" stopColor="#8fc4ff" stopOpacity="0" />
               <stop offset=".875" stopColor="#8fc4ff" stopOpacity=".14" />
-              <stop offset=".895" stopColor="#b9dcff" stopOpacity=".42" />
-              <stop offset=".93" stopColor="#6aa8f0" stopOpacity=".16" />
+              <stop offset=".892" stopColor="#a5edff" stopOpacity=".8" />
+              <stop offset=".92" stopColor="#3aa8ff" stopOpacity=".16" />
               <stop offset="1" stopColor="#4a86d8" stopOpacity="0" />
             </radialGradient>
           </defs>

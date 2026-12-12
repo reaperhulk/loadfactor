@@ -249,3 +249,7 @@
 .map .map-border { stroke-opacity:.55; }
 .map .graticule { stroke:var(--graticule); stroke-opacity:.44; stroke-width:.7; }
 .map .map-ocean-label { fill:#a3d2df; opacity:.55; }
+
+.map .space { fill:url(#nightSky); }
+.map .globe-limb { stroke:#a5eaff; stroke-opacity:.74; }
+.globe-disc + .graticule { stroke:#77bce0; stroke-opacity:.27; }
