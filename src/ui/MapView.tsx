@@ -29,6 +29,7 @@ import { useMapCamera } from './map/useMapCamera'
 import { useMapGestures } from './map/useMapGestures'
 import { useMapKeyboard } from './map/useMapKeyboard'
 import { useQuarterResult } from './map/useQuarterResult'
+import { Planet } from './map/layers/Planet'
 import { MapBackdrop, MapDefs, useGlobeGeography } from './map/layers/Backdrop'
 import { CityLabels, CityMarkers, layoutCityLabels } from './map/layers/Cities'
 import { GlobeStatus, MapColors, MapControls, Minimap, QuarterResultCaption } from './map/layers/MapChrome'
@@ -332,6 +333,7 @@ export function MapView({
           height: `${span * 100}%`,
         }}
       >
+      {isGlobe && <Planet globe={globe} scale={uiScale} rotating={rotating} />}
       <svg
         ref={svgRef}
         style={{

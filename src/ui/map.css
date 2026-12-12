@@ -290,3 +290,14 @@
   stroke-width:2px;
   vector-effect:non-scaling-stroke;
 }
+
+.planet {
+  position:absolute;
+  left:50%;
+  top:50%;
+  transform:translate(-50%,-50%);
+  pointer-events:none;
+}
+.planet[data-ready] + .map .globe-disc { fill:none; }
+.planet[data-ready] + .map .map-land:not(.map-islet) { fill-opacity:.12; stroke-opacity:.56; }
+.planet[data-ready] + .map .map-coast-glow { stroke-opacity:.16; }

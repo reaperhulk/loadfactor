@@ -111,6 +111,7 @@ export function MapBackdrop({
   geography: GlobeGeography
 }) {
   const { globeLand, globeGrid, globeBorders, globeIslets } = geography
+  const radius = GLOBE_R * globe.s
   return (
     <>
       {/* The sea overscans a whole frame on every side, for two reasons:
@@ -120,7 +121,10 @@ export function MapBackdrop({
           layer now bleeds past the frame so a drag reveals painted world.
           A sea of exactly W x H left both unpainted, and the globe sat in
           a black rectangle narrower than the window. */}
-      <rect x={-W} y={-H} width={W * 3} height={H * 3} className={isGlobe ? 'map-sea space' : 'map-sea map-ocean'} />
+      {isGlobe ? (
+        <path fillRule="evenodd" className="space" pointerEvents="none"
+          d={`M${-W} ${-H}h${W * 3}v${H * 3}h${-W * 3}Z M${W/2 - radius} ${H/2}a${radius} ${radius} 0 1 0 ${2*radius} 0a${radius} ${radius} 0 1 0 ${-2*radius} 0`} />
+      ) : <rect x={-W} y={-H} width={W * 3} height={H * 3} className="map-sea map-ocean" />}
       {isGlobe ? (
         <>
           <defs>
