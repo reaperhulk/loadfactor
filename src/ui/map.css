@@ -253,3 +253,21 @@
 .map .space { fill:url(#nightSky); }
 .map .globe-limb { stroke:#a5eaff; stroke-opacity:.74; }
 .globe-disc + .graticule { stroke:#77bce0; stroke-opacity:.27; }
+
+/* The dark well separates the livery from any route crossing the hub.
+   Pressure rims stay on the inner dot and retain their own colors. */
+.map .city-network-ring {
+  fill:#061826;
+  fill-opacity:.9;
+  stroke-width:1.35px;
+  opacity:.94;
+}
+.map .city-dot:not(.slotted,.target,.selected) { fill:#a4bbc3; }
+.map .city-dot.tier-1:not(.tight,.full) { stroke:#e0f4fa; }
+.map .hq-marker {
+  fill:#ffdb89;
+  stroke:#071827;
+  stroke-width:2.6px;
+  vector-effect:non-scaling-stroke;
+}
+.map .city-label { fill:#f2f9f9; stroke:#091e2c; stroke-width:2.8px; }
