@@ -20,7 +20,19 @@ void main() {
   float latitude = asin(clamp(disc.y * viewAngle.y + z * viewAngle.z, -1., 1.));
   float longitude = atan(disc.x, z * viewAngle.y - disc.y * viewAngle.z) + viewAngle.x;
   vec2 uv = vec2(.5 + longitude / 6.2831853, .5 - latitude / 3.14159265);
-  color = texture(earth, uv);
+  vec3 base = texture(earth, uv).rgb;
+  vec3 normal = vec3(disc, z);
+  vec3 sun = normalize(vec3(-.82, .27, .42));
+  float incidence = dot(normal, sun);
+  float day = smoothstep(-.18, .32, incidence);
+  float ocean = smoothstep(.04, .14, base.b - base.r);
+  vec3 halfVector = normalize(sun + vec3(0., 0., 1.));
+  float glint = ocean * pow(max(0., dot(halfVector, normal)), 42.);
+  float air = pow(1. - z, 3.);
+  vec3 night = base * vec3(.14, .24, .38) + vec3(.005,.015,.045);
+  vec3 lit = base * (.72 + .65 * max(incidence, 0.)) + glint * vec3(.28, .31, .28);
+  vec3 sky = vec3(.25,.64,1.) * air * (.28 + .76 * day);
+  color = vec4(mix(night, lit, day) + sky, 1.);
 }`
 
 export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement) {

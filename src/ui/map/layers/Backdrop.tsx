@@ -172,7 +172,7 @@ export function MapBackdrop({
             <path d={globeBorders} className="map-border" />
           )}
           {globeIslets}
-          <circle cx={W / 2} cy={H / 2} r={GLOBE_R * globe.s} fill="url(#globeLighting)" pointerEvents="none" />
+          <circle cx={W / 2} cy={H / 2} r={GLOBE_R * globe.s} className="globe-lighting" fill="url(#globeLighting)" pointerEvents="none" />
           <circle cx={W / 2} cy={H / 2} r={GLOBE_R * globe.s * 1.12} fill="url(#globeAtmosphere)" className="globe-atmosphere" data-testid="globe-atmosphere" pointerEvents="none" />
           <circle cx={W / 2} cy={H / 2} r={GLOBE_R * globe.s} className="globe-limb" />
         </>

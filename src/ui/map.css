@@ -299,5 +299,9 @@
   pointer-events:none;
 }
 .planet[data-ready] + .map .globe-disc { fill:none; }
-.planet[data-ready] + .map .map-land:not(.map-islet) { fill-opacity:.12; stroke-opacity:.56; }
 .planet[data-ready] + .map .map-coast-glow { stroke-opacity:.16; }
+
+/* The shader handles lighting on accelerated devices. */
+.planet[data-ready] + .map .globe-lighting { display:none; }
+.planet[data-ready] + .map .map-land:not(.map-islet) { fill-opacity:.045; stroke-opacity:.38; }
+.planet[data-ready] + .map .graticule { stroke-opacity:.18; }
