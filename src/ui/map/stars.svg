@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 417 313">
+  <defs>
+    <radialGradient id="light">
+      <stop stop-color="#fff"/><stop offset=".17" stop-color="#a2daff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#408beb" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <g stroke-linecap="round" fill="none">
+    <path stroke="#8ec6ee" opacity=".56" d="M8 12h.1M36 65h.1M78 128h.1M112 88h.1M132 17h.1M181 54h.1M169 137h.1M74 40h.1M21 96h.1M103 58h.1M56 113h.1M150 104h.1M74 197h.1M348 226h.1M228 30h.1M312 45h.1M308 39h.1M286 75h.1M413 56h.1M356 81h.1M258 249h.1M275 266h.1M202 172h.1M304 226h.1M94 252h.1M185 266h.1M36 305h.1M11 162h.1M120 196h.1M225 273h.1M346 136h.1M373 303h.1M324 131h.1M161 182h.1M308 272h.1M229 185h.1M33 208h.1M99 277h.1M281 139h.1M376 35h.1M354 167h.1M299 159h.1M233 98h.1M317 201h.1M317 211h.1M155 292h.1M59 249h.1M18 230h.1M395 198h.1"/>
+    <path stroke="#d7eaff" stroke-width="1.4" opacity=".86" d="M64 89h.1M151 48h.1M24 132h.1M372 156h.1M229 246h.1M139 273h.1M170 224h.1M291 120h.1M391 25h.1M44 190h.1"/>
+    <path stroke="#ffdc9a" stroke-width="1.6" d="M323 82h.1M76 253h.1"/>
+  </g>
+  <circle fill="url(#light)" cx="107" cy="156" r="6"/>
+  <circle fill="url(#light)" cx="355" cy="270" r="4"/>
+</svg>

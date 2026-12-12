@@ -250,7 +250,6 @@
 .map .graticule { stroke:var(--graticule); stroke-opacity:.44; stroke-width:.7; }
 .map .map-ocean-label { fill:#a3d2df; opacity:.55; }
 
-.map .space { fill:url(#nightSky); }
 .map .globe-limb { stroke:#a5eaff; stroke-opacity:.74; }
 .globe-disc + .graticule { stroke:#77bce0; stroke-opacity:.27; }
 
@@ -305,3 +304,13 @@
 .planet[data-ready] + .map .globe-lighting { display:none; }
 .planet[data-ready] + .map .map-land:not(.map-islet) { fill-opacity:.045; stroke-opacity:.38; }
 .planet[data-ready] + .map .graticule { stroke-opacity:.18; }
+
+/* Two star scales drift out of register across the overscan layer. The
+   background stays behind the canvas without a per-zoom cutout path. */
+.orbital-sky {
+  background:
+    url('./map/stars.svg') center / 417px 313px,
+    url('./map/stars.svg') 15% 25% / 239px 179px,
+    radial-gradient(ellipse at 34% 35%,#16355a80,transparent 30%),
+    linear-gradient(155deg,#040916 30%,#10203d 46%,#191e39 49%,#0b192e 56%,#030712 70%);
+}

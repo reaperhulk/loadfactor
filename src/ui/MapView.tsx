@@ -323,7 +323,7 @@ export function MapView({
           (overflow: visible) so the layer holds a frame-and-a-bit of world
           and a drag has real map to reveal instead of a blank edge. */}
       <div
-        className="map-layer"
+        className={isGlobe ? 'map-layer orbital-sky' : 'map-layer'}
         ref={layerRef}
         data-testid="map-pan"
         style={{

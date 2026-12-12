@@ -111,30 +111,13 @@ export function MapBackdrop({
   geography: GlobeGeography
 }) {
   const { globeLand, globeGrid, globeBorders, globeIslets } = geography
-  const radius = GLOBE_R * globe.s
   return (
     <>
-      {/* The sea overscans a whole frame on every side, for two reasons:
-          `slice` scales the viewBox to COVER the element, so a container
-          shaped differently from the viewBox — always, on the globe, whose
-          viewBox is a fixed W x H — has visible area outside it; and the
-          layer now bleeds past the frame so a drag reveals painted world.
-          A sea of exactly W x H left both unpainted, and the globe sat in
-          a black rectangle narrower than the window. */}
-      {isGlobe ? (
-        <path fillRule="evenodd" className="space" pointerEvents="none"
-          d={`M${-W} ${-H}h${W * 3}v${H * 3}h${-W * 3}Z M${W/2 - radius} ${H/2}a${radius} ${radius} 0 1 0 ${2*radius} 0a${radius} ${radius} 0 1 0 ${-2*radius} 0`} />
-      ) : <rect x={-W} y={-H} width={W * 3} height={H * 3} className="map-sea map-ocean" />}
+      {/* Paint the overscan area as well so a pan cannot expose bare edges. */}
+      {!isGlobe && <rect x={-W} y={-H} width={W * 3} height={H * 3} className="map-sea map-ocean" />}
       {isGlobe ? (
         <>
           <defs>
-            {/* A fixed tile behind the disc. Rotation never projects stars. */}
-            <pattern id="nightSky" patternUnits="userSpaceOnUse" width="187" height="151">
-              <rect width="187" height="151" fill="#060f20" />
-              <path stroke="#84abcf" strokeWidth=".85" strokeLinecap="round" opacity=".62"
-                d="M8 12h.1M36 65h.1M78 128h.1M112 88h.1M132 17h.1M181 54h.1M169 137h.1M74 40h.1M21 96h.1M103 58h.1M56 113h.1M150 104h.1" />
-              <path stroke="#d0eaff" strokeLinecap="round" d="M64 89h.3M151 48h.2M24 132h.1" />
-            </pattern>
             {/* A soft key light up-left: the disc reads as a sphere. */}
             <radialGradient id="globeShade" cx="38%" cy="32%" r="80%">
               <stop offset="0%" stopColor="#206587" />
