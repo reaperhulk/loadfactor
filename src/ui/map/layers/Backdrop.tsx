@@ -59,6 +59,16 @@ export function MapDefs() {
       {/* Pinned to the world, not to the rect that carries it: the sea
           rect overscans the frame (see below) and a bounding-box gradient
           would stretch and re-centre with it. */}
+      {/* Flat projection only. Anchor the polar and tropical bands to the
+          same latitude for every polygon, including tiny island paths. */}
+      <linearGradient id="atlas" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="0" y2={H}>
+        <stop className="polar-ink" />
+        <stop offset=".19" className="land-stop-base" />
+        <stop offset=".39" className="land-stop-light" />
+        <stop offset=".57" className="land-stop-base" />
+        <stop offset=".76" className="land-stop-light" />
+        <stop offset="1" className="land-stop-base" />
+      </linearGradient>
       <linearGradient id="landRelief" x1="0" y1="0" x2="0.25" y2="1">
         <stop offset="0" className="land-stop-light" />
         <stop offset="1" className="land-stop-base" />
@@ -68,7 +78,7 @@ export function MapDefs() {
         gradientUnits="userSpaceOnUse"
         cx={W / 2}
         cy={H * 0.42}
-        r={Math.max(W, H) * 0.78}
+        r={W * 0.56}
       >
         <stop offset="0%" className="sea-stop-shallow" />
         <stop offset="100%" className="sea-stop-deep" />
@@ -162,14 +172,14 @@ export function MapBackdrop({
               and the fine one is wasted bytes of curve at world view. The
               swap happens at a committed render, once per threshold
               crossing — never mid-gesture. */}
-          <path d={uiScale >= 1.8 ? WORLD_PATH_FINE : WORLD_PATH} className="map-land" />
+          <path d={uiScale >= 1.8 ? WORLD_PATH_FINE : WORLD_PATH} className="map-land atlas-land" />
           {/* Country borders come from a separate mesh, so they are the
               borders themselves and never a second copy of the coast. */}
           {uiScale >= 1.35 && <path d={BORDERS_PATH} className="map-border" />}
           {/* Islands with an airport but too small to survive 1:50m
               generalisation — without these, Guam is an airport in open
               ocean. */}
-          <path d={ISLETS_PATH} className="map-land map-islet" />
+          <path d={ISLETS_PATH} className="map-land map-islet atlas-land" />
         </>
       )}
     </>

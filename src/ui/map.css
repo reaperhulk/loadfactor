@@ -239,3 +239,13 @@
     max-width: calc(100% - 272px);
   }
 }
+
+/* Printed atlas inks. Leave the network the brightest layer. */
+.map .atlas-land { fill:url(#atlas); }
+.polar-ink { stop-color:color-mix(in srgb,var(--land-light),#caeceb 42%); }
+.map.era-1960 { --land-light:#686448; --land:#284b45; --sea-shallow:#14485a; --sea:#061829; --coast:#c4c59a; }
+.map.era-1970 { --land-light:#6e5946; --land:#354d44; --sea-shallow:#174358; --coast:#c3b788; }
+.map .map-coast-glow { stroke-width:4; stroke-opacity:.32; }
+.map .map-border { stroke-opacity:.55; }
+.map .graticule { stroke:var(--graticule); stroke-opacity:.44; stroke-width:.7; }
+.map .map-ocean-label { fill:#a3d2df; opacity:.55; }
