@@ -107,10 +107,25 @@
   .menu .first-career {
     flex-direction:column;
     align-items:stretch;
-    background:linear-gradient(0deg,transparent 100px,#122c39 137px),
+    background:linear-gradient(90deg,#122c39,transparent 55px) right bottom / 240px 138px no-repeat,
+      linear-gradient(0deg,transparent 100px,#122c39 137px),
       url('./departure.svg') right bottom / 240px auto no-repeat #122c39;
     padding-bottom:26px;
   }
   .first-career > div { max-width:none; margin-bottom:88px; }
   .first-career button { align-self:flex-start; margin-left:0; }
+}
+
+.airline-setup .paint-preview .aircraft-art { width:min(100%,240px); margin:auto; }
+.paint-preview :is(figcaption,text,.aircraft-datum) { display:none; }
+.paint-preview .aircraft-art svg { height:auto; background:transparent; }
+.menu .airline-setup {
+  background:radial-gradient(ellipse at 10% 50%,#214452,transparent 65%),#122936;
+  border-color:#375561;
+}
+.menu .livery-swatch { width:30px; height:30px; min-height:0; padding:0; }
+.menu .livery-swatch.active { outline:1px solid white; outline-offset:2px; }
+@media(min-width:900px) {
+  .menu .airline-setup { position:relative; padding-left:260px; }
+  .menu .paint-preview { position:absolute; inset:0 auto 0 2%; width:28%; display:grid; align-items:center; }
 }

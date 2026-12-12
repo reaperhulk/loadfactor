@@ -1,3 +1,4 @@
+import { AircraftArt } from './AircraftArt'
 import { needsFullReport } from './quarterPacing'
 import { useDisplayPreferences } from './display'
 import type { FlowFocus } from './PassengerFlows'
@@ -293,6 +294,9 @@ function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Replay) => 
           : <button className="primary-action" data-testid="start-first-career" onClick={() => startGame('jet_age', seed || new Date().toISOString().slice(0, 10), custom(), undefined, players)}>Start flying <span aria-hidden="true">→</span></button>}
       </section>
       <div className="airline-setup" data-testid="airline-setup">
+        <div className="paint-preview" aria-hidden="true" style={{ '--livery': color } as React.CSSProperties}>
+          <AircraftArt type="dc8_62" />
+        </div>
         <h2>Your airline</h2>
         <label>
           Name:{' '}
