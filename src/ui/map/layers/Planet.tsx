@@ -1,60 +1,84 @@
-import { memo, useLayoutEffect, useRef } from 'react'
+import { memo, useLayoutEffect, useRef, useState } from 'react'
 import terrain from '../earth.webp'
 import { GLOBE_R, type GlobeView } from '../globe'
 import type { createPlanet } from '../planet'
 
 // The canvas is centered on the same overscan layer as the SVG. The vector
 // disc stays visible until the texture has actually drawn.
-export const Planet = memo(function Planet({ globe, scale, rotating }: {
+export const Planet = memo(function Planet({ globe, scale, rotating, active, onReady }: {
   globe: GlobeView
   scale: number
   rotating: boolean
+  active: boolean
+  onReady: (ready: boolean) => void
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
-  const draw = useRef<() => void>(() => {})
+  const renderer = useRef<ReturnType<typeof createPlanet>>(undefined)
   const diameter = GLOBE_R * 2 * scale * globe.s
-  const size = Math.max(1, Math.min(rotating ? 384 : 1024, Math.ceil(diameter * devicePixelRatio)))
-  const pose = useRef({ globe, size })
-  useLayoutEffect(() => {
-    pose.current = { globe, size }
-    draw.current()
-  }, [globe, size])
+  const size = Math.max(1, Math.min(1024, Math.ceil(diameter * devicePixelRatio)))
+  const pose = useRef({ globe, size, active })
+  const lost = useRef(false)
+  const [generation, setGeneration] = useState(0)
 
   useLayoutEffect(() => {
     const canvas = ref.current!
-    let live = true
-    let renderer: ReturnType<typeof createPlanet>
-    const image = new Image()
-    image.src = terrain
-    function lost(event: Event) {
-      event.preventDefault()
+    function release() {
+      onReady(false)
       delete canvas.dataset.ready
-      renderer?.dispose()
-      renderer = undefined
+      renderer.current?.dispose()
+      renderer.current = undefined
     }
-    function load() {
-      Promise.all([import('../planet'), image.decode()]).then(([module]) => {
-        if (!live) return
-        renderer = module.createPlanet(canvas, image, () => draw.current())
-        draw.current = () => {
-          if (!renderer) return
-          const { globe, size } = pose.current
-          renderer.draw(globe.cLon, globe.cLat, size)
-          if (!canvas.dataset.ready) canvas.dataset.ready = 'true'
-        }
-        draw.current()
-      }).catch(() => { /* The SVG remains fully interactive offline. */ })
+    function lose(event: Event) {
+      event.preventDefault()
+      lost.current = true
+      release()
     }
-    canvas.addEventListener('webglcontextlost', lost)
-    canvas.addEventListener('webglcontextrestored', load)
-    load()
+    function restore() {
+      lost.current = false
+      setGeneration(n => n + 1)
+    }
+    canvas.addEventListener('webglcontextlost', lose)
+    canvas.addEventListener('webglcontextrestored', restore)
     return () => {
-      live = false
-      canvas.removeEventListener('webglcontextlost', lost)
-      canvas.removeEventListener('webglcontextrestored', load)
-      renderer?.dispose()
-      draw.current = () => {}
+      canvas.removeEventListener('webglcontextlost', lose)
+      canvas.removeEventListener('webglcontextrestored', restore)
+      release()
     }
-  }, [])
+  }, [onReady])
+
+  useLayoutEffect(() => {
+    const canvas = ref.current!
+    let cancelled = false
+    function draw() {
+      const current = pose.current
+      if (current.active) renderer.current?.draw(current.globe.cLon, current.globe.cLat, current.size)
+    }
+    // Avoid allocating a full-sized buffer between successive drags. When
+    // the first interaction is a spin, defer shader compilation as well.
+    const previous = pose.current.globe
+    pose.current = { globe, size: Math.min(256, size), active }
+    if (!active) return
+    if (rotating || previous.cLon !== globe.cLon || previous.cLat !== globe.cLat) draw()
+    if (rotating) return
+    const settle = window.setTimeout(() => {
+      pose.current = { globe, size, active }
+      if (renderer.current) return draw()
+      const image = new Image()
+      image.src = terrain
+      Promise.all([import('../planet'), image.decode()]).then(([module]) => {
+        if (cancelled || lost.current) return
+        renderer.current = module.createPlanet(canvas, image, draw)
+        if (!renderer.current) return
+        draw()
+        canvas.dataset.ready = 'true'
+        onReady(true)
+      }).catch(() => { /* The SVG remains fully interactive offline. */ })
+    }, 160)
+    return () => {
+      cancelled = true
+      clearTimeout(settle)
+    }
+  }, [active, globe, size, rotating, onReady, generation])
+
   return <canvas className="planet" ref={ref} aria-hidden="true" style={{ width:diameter, height:diameter }} />
 })

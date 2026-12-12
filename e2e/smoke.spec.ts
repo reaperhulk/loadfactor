@@ -1301,7 +1301,7 @@ test('the globe sky covers every edge of the frame', async ({ page }) => {
   const painted = await page.evaluate(() => {
     const svg = document.querySelector('svg.map')!
     const r = svg.getBoundingClientRect()
-    const sky = document.querySelector('.map-layer.orbital-sky')!
+    const sky = document.querySelector('.orbital-sky')!
     const bounds = sky.getBoundingClientRect()
     const background = getComputedStyle(sky).backgroundImage
     // Just inside each edge, away from the map's own control cluster.

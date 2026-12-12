@@ -1,4 +1,4 @@
-// Loaded only for the globe. One full-screen triangle, one texture, no
+// Loaded only for the globe. One full-screen triangle, two textures, no
 // animation loop. The camera and the route overlay share an orthographic view.
 import atmosphereUrl from './atmosphere.webp'
 
@@ -50,7 +50,7 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement,
   if (!program) return
   for (const [kind, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(kind)
-    if (!shader) return
+    if (!shader) { gl.deleteProgram(program); return }
     gl.shaderSource(shader, source)
     gl.compileShader(shader)
     gl.attachShader(program, shader)
@@ -64,6 +64,7 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement,
   gl.useProgram(program)
   const angle = gl.getUniformLocation(program, 'viewAngle')
   const texture = gl.createTexture()
+  if (!texture) { gl.deleteProgram(program); return }
   gl.bindTexture(gl.TEXTURE_2D, texture)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE)
   gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR)
@@ -76,6 +77,11 @@ export function createPlanet(canvas: HTMLCanvasElement, image: HTMLImageElement,
   // A black texel makes the optional atmospheric layers safe to stream in after
   // first paint. It is independent of the terrain and the simulation.
   const atmosphere = gl.createTexture()
+  if (!atmosphere) {
+    gl.deleteTexture(texture)
+    gl.deleteProgram(program)
+    return
+  }
   gl.activeTexture(gl.TEXTURE1)
   gl.bindTexture(gl.TEXTURE_2D, atmosphere)
   gl.uniform1i(gl.getUniformLocation(program, 'atmosphere'), 1)

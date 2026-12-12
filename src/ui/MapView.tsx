@@ -205,7 +205,10 @@ export function MapView({
     movingRef,
   })
 
-  const geography = useGlobeGeography({ isGlobe, globe, rotating, globeGeometry })
+  const [hasRelief, setHasRelief] = useState(false)
+  // During rotation the GPU already paints the shoreline. Keep projecting
+  // vector coastlines at rest and throughout gestures on SVG-only devices.
+  const geography = useGlobeGeography({ isGlobe: isGlobe && !(hasRelief && rotating), globe, rotating, globeGeometry })
 
   // Visibility only changes when the game state, selection, an LOD threshold
   // crossing, or the visible window changes — not on every animation frame of
@@ -313,6 +316,7 @@ export function MapView({
       <p id="map-keys-hint" className="map-sr-only">
         Arrow keys move between airports, Shift and an arrow pans the map, plus and minus zoom, Enter opens the airport.
       </p>
+      {isGlobe && <div className="orbital-sky" aria-hidden="true" />}
       {/* The element a gesture moves, and the reason it is a div rather than
           the <g> it used to be. Transforming an SVG group re-rasterises every
           path under it on every frame: measured over a 40-frame drag at full
@@ -323,7 +327,7 @@ export function MapView({
           (overflow: visible) so the layer holds a frame-and-a-bit of world
           and a drag has real map to reveal instead of a blank edge. */}
       <div
-        className={isGlobe ? 'map-layer orbital-sky' : 'map-layer'}
+        className="map-layer"
         ref={layerRef}
         data-testid="map-pan"
         style={{
@@ -333,7 +337,7 @@ export function MapView({
           height: `${span * 100}%`,
         }}
       >
-      {isGlobe && <Planet globe={globe} scale={uiScale} rotating={rotating} />}
+      {isGlobe && <Planet active={active} onReady={setHasRelief} globe={globe} scale={uiScale} rotating={rotating} />}
       <svg
         ref={svgRef}
         style={{

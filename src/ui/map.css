@@ -305,9 +305,12 @@
 .planet[data-ready] + .map .map-land:not(.map-islet) { fill-opacity:.045; stroke-opacity:.38; }
 .planet[data-ready] + .map .graticule { stroke-opacity:.18; }
 
-/* Two star scales drift out of register across the overscan layer. The
-   background stays behind the canvas without a per-zoom cutout path. */
+/* Two differently scaled star fields break up repetition. The
+   background stays outside the rotating layer so its gradients stay cached. */
 .orbital-sky {
+  position:absolute;
+  inset:0;
+  pointer-events:none;
   background:
     url('./map/stars.svg') center / 417px 313px,
     url('./map/stars.svg') 15% 25% / 239px 179px,

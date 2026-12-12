@@ -540,3 +540,51 @@ test('a drag moves the traffic canvas without redrawing it', async ({ page }) =>
   await expect.poll(() => traffic.evaluate((el) => (el as HTMLElement).style.transform)).toBe('')
   await expect.poll(() => page.evaluate(() => (window as unknown as { __clears: number }).__clears)).toBeGreaterThan(0)
 })
+
+test('the globe keeps its vector land and zoom when WebGL is unavailable', async ({ page }) => {
+  await page.addInitScript(() => {
+    const getContext = HTMLCanvasElement.prototype.getContext
+    HTMLCanvasElement.prototype.getContext = new Proxy(getContext, {
+      apply(target, canvas, args) {
+        if (args[0] === 'webgl2') return null
+        return Reflect.apply(target, canvas, args)
+      },
+    })
+  })
+  await page.goto('/')
+  await page.getByTestId('start-jet_age').click()
+  await openPanel(page, 'map')
+  await page.getByTestId('map-projection').click()
+  const land = page.getByTestId('globe-land')
+  await expect(land).toBeVisible()
+  const width = (await land.boundingBox())!.width
+  await page.getByTestId('zoom-in').click()
+  await expect.poll(async () => (await land.boundingBox())!.width).toBeGreaterThan(width * 1.3)
+  await expect(page.locator('.planet[data-ready]')).toHaveCount(0)
+  await expect(land).toHaveCSS('fill-opacity', '1')
+})
+
+test('globe relief loads on demand and restores full detail after a spin', async ({ page }) => {
+  const supported = await page.evaluate(() => !!document.createElement('canvas').getContext('webgl2'))
+  test.skip(!supported, 'Vector-only browser')
+  const atmosphere: string[] = []
+  page.on('request', r => { if (/atmosphere-.*\.webp/.test(r.url())) atmosphere.push(r.url()) })
+  await page.goto('/')
+  await page.getByTestId('start-jet_age').click()
+  await openPanel(page, 'map')
+  await expect(page.getByTestId('map')).toBeVisible()
+  expect(atmosphere).toHaveLength(0)
+  await page.getByTestId('map-projection').click()
+  const planet = page.locator('.planet[data-ready]')
+  await expect(planet).toBeVisible({ timeout: 15000 })
+  await expect.poll(() => atmosphere.length).toBeGreaterThan(0)
+  const map = (await page.getByTestId('map').boundingBox())!
+  const x = map.x + map.width / 2, y = map.y + map.height / 2
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  await page.mouse.move(x - 70, y, { steps: 4 })
+  await expect(planet).toHaveAttribute('width', '256')
+  await page.mouse.up()
+  await expect.poll(() => planet.evaluate(c => (c as HTMLCanvasElement).width)).toBeGreaterThan(256)
+  await expect(page.getByTestId('globe-land')).toBeVisible()
+})
