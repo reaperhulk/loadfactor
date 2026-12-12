@@ -243,3 +243,11 @@ describe('spreadLabels', () => {
     expect(spreadLabels([40, Number.NaN, 41], 8, 118, 9)).toEqual([40, Number.NaN, 49])
   })
 })
+
+it('clears the painted halo even for vertically adjacent labels', () => {
+  const sites = [0, 13].map((y) => ({ id: String(y), x: 20, y, r: 3, w: 18, padding: 1.4 }))
+  for (const threshold of [0, GRID_FROM]) {
+    const placed = placeLabels(sites, 10, 3, threshold)
+    expect(placed.map((p) => p.anchor)).toEqual(['start', 'end'])
+  }
+})

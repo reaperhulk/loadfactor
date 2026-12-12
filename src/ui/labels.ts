@@ -47,6 +47,7 @@ export interface LabelSite {
   y: number
   r: number // marker radius, so the label clears the dot
   w: number // rendered width of the label
+  padding?: number // clearance on each side for the painted halo
   // An optional label is dropped rather than shingled when no slot is free:
   // a cluster of network cities at world view keeps its majors named and
   // lets the rest wait for the zoom that gives them room.
@@ -92,9 +93,9 @@ export function labelSpots(site: LabelSite, fs: number, gap: number): { x: numbe
 }
 
 // The rectangle a label occupies once placed.
-export function labelBox(p: { x: number; y: number; anchor: LabelAnchor }, w: number, fs: number): Box {
+export function labelBox(p: { x: number; y: number; anchor: LabelAnchor }, w: number, fs: number, padding = 0): Box {
   const x1 = leftEdge(p.x, w, p.anchor)
-  return { x1, y1: p.y - LABEL_ASCENT * fs, x2: x1 + w, y2: p.y + LABEL_DESCENT * fs }
+  return { x1: x1 - padding, y1: p.y - LABEL_ASCENT * fs - padding, x2: x1 + w + padding, y2: p.y + LABEL_DESCENT * fs + padding }
 }
 
 // Where the grid starts paying, from the table above. Not a cliff — the two
@@ -175,14 +176,14 @@ export function placeLabels(
     let pick = spots[0]!
     let fit = false
     for (const spot of spots) {
-      if (!clashes(labelBox(spot, site.w, fs))) {
+      if (!clashes(labelBox(spot, site.w, fs, site.padding))) {
         pick = spot
         fit = true
         break
       }
     }
     if (!fit && site.optional === true) continue
-    keep(labelBox(pick, site.w, fs))
+    keep(labelBox(pick, site.w, fs, site.padding))
     out.push({ id: site.id, x: pick.x, y: pick.y, anchor: pick.anchor })
   }
   if (stats !== undefined) stats.comparisons = comparisons

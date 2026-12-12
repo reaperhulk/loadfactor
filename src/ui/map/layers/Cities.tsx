@@ -219,8 +219,8 @@ export function layoutCityLabels({
 }): CityLabelLayout {
   const fs = 11 / uiScale
   const gap = 3 / uiScale
-  // The halo's stroke paints a pixel past the glyphs on each side.
-  const halo = 2 / uiScale
+  // Half the non-scaling 2.8px stroke, including above and below the text.
+  const padding = 1.4 / uiScale
   const rank = (c: City): number => (c.id === hq ? 0 : c.id === selected ? 1 : network.has(c.id) ? 2 : 3)
   const sites = visible
     .filter((c) => labeled.has(c.id))
@@ -232,13 +232,14 @@ export function layoutCityLabels({
       x: p.X,
       y: p.Y,
       r: dotRadius(c),
-      w: labelEms(c.id) * fs + halo,
+      w: labelEms(c.id) * fs,
+      padding,
       optional: c.id !== hq && c.id !== selected,
     }))
   const width = new Map(sites.map((s) => [s.id, s.w]))
   return {
     fs,
-    labels: placeLabels(sites, fs, gap).map((l) => ({ ...l, box: labelBox(l, width.get(l.id)!, fs) })),
+    labels: placeLabels(sites, fs, gap).map((l) => ({ ...l, box: labelBox(l, width.get(l.id)!, fs, padding) })),
   }
 }
 
