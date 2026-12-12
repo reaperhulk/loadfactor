@@ -3,7 +3,9 @@
 // while it turns). Everything the network is drawn on top of.
 
 import { useMemo } from 'react'
-import { BORDERS_PATH, ISLETS_PATH, WORLD_PATH, WORLD_PATH_FINE } from '../../../data/worldmap.gen'
+import terrain from '../earth.webp'
+
+import { MAP_LAT_MAX, BORDERS_PATH, ISLETS_PATH, WORLD_PATH, WORLD_PATH_FINE } from '../../../data/worldmap.gen'
 import type { GlobeGeometry } from '../../globeGeometry'
 import { GLOBE_R, globeGraticule, globeLandPath, globeLinesPath, globeProjectFull, type GlobeView } from '../globe'
 import { H, W, graticulePath } from '../projection'
@@ -180,6 +182,8 @@ export function MapBackdrop({
               swap happens at a committed render, once per threshold
               crossing — never mid-gesture. */}
           <path d={uiScale >= 1.8 ? WORLD_PATH_FINE : WORLD_PATH} className="map-land atlas-land" />
+          <image href={terrain} x={0} y={(MAP_LAT_MAX - 90) * W / 360} width={W} height={W / 2}
+            opacity=".82" pointerEvents="none" aria-hidden="true" />
           {/* Country borders come from a separate mesh, so they are the
               borders themselves and never a second copy of the coast. */}
           {uiScale >= 1.35 && <path d={BORDERS_PATH} className="map-border" />}
