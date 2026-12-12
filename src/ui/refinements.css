@@ -48,9 +48,8 @@
   .short-scenarios .scenario-card { padding:16px 18px; }
 }
 @media(max-width:560px) {
-  .menu .livery-row { display:grid; grid-template-columns:repeat(6,minmax(0,44px)); justify-content:center; gap:6px; }
-  .menu .livery-row .livery-label { grid-column:1/-1; }
-  .menu .livery-swatch { width:100%; max-width:44px; height:44px; margin:0; }
+  .menu .livery-row { justify-content:center; }
+  .menu .livery-row .livery-label { flex-basis:100%; }
 }
 
 /* --- Phone chrome ----------------------------------------------------------
@@ -123,7 +122,10 @@
   background:radial-gradient(ellipse at 10% 50%,#214452,transparent 65%),#122936;
   border-color:#375561;
 }
-.menu .livery-swatch { width:30px; height:30px; min-height:0; padding:0; }
+/* Touch devices keep the 44px targets from workspace.css. */
+@media (pointer:fine) and (width > 700px) {
+  .menu .livery-swatch { width:30px; height:30px; min-height:0; padding:0; }
+}
 .menu .livery-swatch.active { outline:1px solid white; outline-offset:2px; }
 @media(min-width:900px) {
   .menu .airline-setup { position:relative; padding-left:260px; }

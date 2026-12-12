@@ -84,7 +84,8 @@ test('UI audit touch controls: setup, header and settings have usable targets',a
   await page.goto('/')
   for(const id of ['livery-4fa3ff','airline-name','airline-hq']) {
     const box=await page.getByTestId(id).boundingBox()
-    expect(box!.height).toBeGreaterThanOrEqual(44)
+    expect(box!.width, id).toBeGreaterThanOrEqual(44)
+    expect(box!.height, id).toBeGreaterThanOrEqual(44)
   }
   await page.getByTestId('start-jet_age').click()
   for(const id of ['open-inbox','open-settings']) {
