@@ -104,7 +104,7 @@ export function useMapTraffic({
           phase: ((r.id * 13) % 60) / 10 + (i * dur) / count,
           glyph,
           size,
-          fill: '#cfe3ff',
+          fill: '#fff9dc',
           stroke: '#0b2332',
           alpha: 1,
         })

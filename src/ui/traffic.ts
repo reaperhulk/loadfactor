@@ -139,13 +139,12 @@ export function planeScaleForZoom(zoom: number): number {
 // Time-based, so a fast jet draws a longer wake than a turboprop, and a plane
 // dwelling at a gate (not moving) draws none.
 export const CONTRAIL_STEPS = [0.2, 0.4, 0.6, 0.8] as const
+function wakeSample(plane: TrafficPlane, elapsed: number, dt: number) {
+  return posePlane(plane.leg, (elapsed + plane.phase - dt) / plane.dur)
+}
+
 export function contrailPoints(plane: TrafficPlane, elapsed: number): { x: number; y: number }[] {
-  const out: { x: number; y: number }[] = []
-  for (const dt of CONTRAIL_STEPS) {
-    const p = posePlane(plane.leg, (elapsed + plane.phase - dt) / plane.dur)
-    out.push({ x: p.x, y: p.y })
-  }
-  return out
+  return CONTRAIL_STEPS.map((dt) => wakeSample(plane, elapsed, dt))
 }
 
 // World (viewBox) → CSS pixel mapping as `css = a * world + e`, per axis.
@@ -277,15 +276,17 @@ export function drawTraffic(
     // The wake first, fading with age, so the glyph paints over its start.
     ctx.setTransform(1, 0, 0, 1, 0, 0)
     ctx.strokeStyle = plane.fill
-    ctx.lineWidth = 1.2 * glyphScale * dpr
     let px = cx
     let py = cy
-    const trail = contrailPoints(plane, elapsed)
-    for (let i = 0; i < trail.length; i++) {
-      const tx = (a * trail[i]!.x + ex) * dpr
-      const ty = (a * trail[i]!.y + ey) * dpr
+    // Stream samples directly to canvas. The wake diffuses as it ages,
+    // without a gradient or a temporary array per aircraft per frame.
+    for (let i = 0; i < CONTRAIL_STEPS.length; i++) {
+      const sample = wakeSample(plane, elapsed, CONTRAIL_STEPS[i]!)
+      const tx = (a * sample.x + ex) * dpr
+      const ty = (a * sample.y + ey) * dpr
       if (Math.abs(tx - px) + Math.abs(ty - py) > 0.5) {
-        ctx.globalAlpha = alpha * 0.3 * (1 - i / trail.length)
+        ctx.lineWidth = (1.25 + i * 0.45) * glyphScale * dpr
+        ctx.globalAlpha = alpha * 0.48 * (1 - i / CONTRAIL_STEPS.length)
         ctx.beginPath()
         ctx.moveTo(px, py)
         ctx.lineTo(tx, ty)
@@ -300,7 +301,7 @@ export function drawTraffic(
     ctx.globalAlpha = alpha
     const path = glyphPath(plane.glyph)
     ctx.strokeStyle = plane.stroke
-    ctx.lineWidth = 1.2
+    ctx.lineWidth = 2.2
     ctx.stroke(path)
     ctx.fillStyle = plane.fill
     ctx.fill(path)
