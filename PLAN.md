@@ -1423,6 +1423,15 @@ hammer every six quarters from turn 6 (`data/auctions.ts`, `engine/auctions.ts`)
   operator would; wins then match rules 17. Goldens were regenerated, and rules
   17 goldens are pinned.
 
+### Two more mandates, and a daily that never rewrites itself
+
+**Over the Andes** (Bogotá, 1970, net worth) and **Savanna Star** (Nairobi, 1995,
+connecting boardings) put South America and Africa on the start screen. Both
+open with three routes flying, because home demand is thin. Over 40 careers by
+the five competent reference styles they are each won 29 times
+(`fixtures/balance-v18-report.json`), never by the naive one. The daily takes
+them in from 27 December 2026; earlier days keep the mandate they were flown with.
+
 ### Flying on after the score
 
 A solo career is scored once, when its era ends. `fly_on` (`engine/encore.ts`)

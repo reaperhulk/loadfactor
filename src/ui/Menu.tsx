@@ -34,7 +34,7 @@ const RIVAL_STYLE: Record<string, string> = {
 
 function MedalMarks({ scenario, unit }: { scenario: string; unit: 'money' | 'count' | 'rate' }) {
   const marks = marksOf(scenario, objectiveOf(scenario, RULES_VERSION).target)
-  return <p className="medal-marks">Finish first with {MEDALS.map((m) => <span key={m}><i className={`mark-${m}`} />{objectiveValue(marks[m], unit)}</span>)}</p>
+  return <p className="medal-marks">{getScenario(scenario).short ? 'Reach' : 'Finish first with'} {MEDALS.map((m) => <span key={m}><i className={`mark-${m}`} />{objectiveValue(marks[m], unit)}</span>)}</p>
 }
 
 function quartersFlown(save: AnySave): number {

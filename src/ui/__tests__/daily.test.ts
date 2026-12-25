@@ -11,8 +11,10 @@ describe('the daily challenge', () => {
   })
 
   it('works through every short scenario before repeating one', () => {
-    const days = Array.from({ length: SHORT_SCENARIOS.length }, (_, i) => dayOf(Date.parse(DAY) + i * 86_400_000))
+    const days = Array.from({ length: SHORT_SCENARIOS.length }, (_, i) => dayOf(Date.parse('2027-01-05') + i * 86_400_000))
     expect(new Set(days.map((d) => dailyScenario(d).id)).size).toBe(SHORT_SCENARIOS.length)
+    // Flown before the last two mandates joined: these days keep what they had.
+    expect(['2026-12-24', DAY, '2026-12-26'].map((d) => dailyScenario(d).id)).toEqual(['hub_defense', 'supersonic', 'island_time'])
     expect(lastWeek(DAY)).toEqual(['2026-12-19', '2026-12-20', '2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', DAY])
   })
 

@@ -15,8 +15,11 @@ export type DailyLog = Record<string, DailyResult> // by "2026-12-25"
 
 export const dayOf = (now: number): string => new Date(now).toISOString().slice(0, 10)
 export const dailySeed = (day: string): string => `${PREFIX}${day}`
+// Mandates added later join from a day of their own, so no day anybody has
+// flown ever changes its mandate.
+const GROWS: readonly { from: string; count: number }[] = [{ from: '2026-12-27', count: 10 }, { from: '', count: 8 }]
 export function dailyScenario(day: string): Scenario {
-  return SHORT_SCENARIOS[Math.floor(Date.parse(day) / DAY) % SHORT_SCENARIOS.length]!
+  return SHORT_SCENARIOS[Math.floor(Date.parse(day) / DAY) % GROWS.find((g) => day >= g.from)!.count]!
 }
 
 export function loadDaily(): DailyLog {

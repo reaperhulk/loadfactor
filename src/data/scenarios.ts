@@ -531,6 +531,36 @@ export const SHORT_SCENARIOS: readonly Scenario[] = [
       blurb: 'Carry 19 billion passenger-kilometres and finish with an active route of at least 4,500km.' },
     targetNetWorth: 300000,
   },
+  {
+    ...SCENARIOS[0]!, id: 'over_the_andes', name: 'Over the Andes', short: true,
+    description: 'Bogotá, 1970. One airport at 2,500 metres, a whole continent below it, and Miami just over the water. Build something worth owning.',
+    startYear: 1970, quarters: 20,
+    player: { name: 'Altiplano Airways', hq: 'BOG', hqSlots: 7, cash: 36000, extraSlots: { MIA: 3, LIM: 2, GRU: 2, JFK: 2 }, starterFleet: ['b727', 'b727', 'b727'] },
+    startingRoutes: [{ from: 'BOG', to: 'JFK', aircraftIndex: 2, frequency: 7 }, { from: 'BOG', to: 'MIA', aircraftIndex: 0, frequency: 12 }, { from: 'BOG', to: 'LIM', aircraftIndex: 1, frequency: 9 }],
+    rivals: [
+      { name: 'Pampa Nacional', hq: 'EZE', cash: 20000, hqSlots: 8, extraSlots: { SCL: 2, GIG: 2, GRU: 2 }, starterFleet: ['b727', 'caravelle'], personality: 'fortress' },
+      { name: 'Biscayne International', hq: 'MIA', cash: 24000, hqSlots: 5, extraSlots: { JFK: 2, ATL: 2, SJU: 2 }, starterFleet: ['b727', 'b727'], personality: 'price_war' },
+      { name: 'Aztec Star', hq: 'MEX', cash: 24000, hqSlots: 8, extraSlots: { LAX: 2, IAH: 2, HAV: 2 }, starterFleet: ['b727', 'b727'], personality: 'balanced' },
+    ],
+    objective: { kind: 'netWorth', target: 150000, higherIsBetter: true, label: 'net worth', unit: 'money', minimumRoutes: 5,
+      blurb: 'Be worth $150M in five years and finish with at least five active routes.' },
+    targetNetWorth: 250000,
+  },
+  {
+    ...SCENARIOS[3]!, id: 'savanna_star', name: 'Savanna Star', short: true,
+    description: 'Nairobi, 1995. Everybody changes planes in Europe to cross Africa. Give them somewhere better to do it.',
+    quarters: 20,
+    player: { name: 'Savanna Star', hq: 'NBO', hqSlots: 6, cash: 45000, extraSlots: { LHR: 3, JNB: 2, CAI: 2, BOM: 2 }, starterFleet: ['b757', 'a320', 'a320'] },
+    startingRoutes: [{ from: 'NBO', to: 'LHR', aircraftIndex: 0, frequency: 5 }, { from: 'NBO', to: 'BOM', aircraftIndex: 1, frequency: 6 }, { from: 'NBO', to: 'JNB', aircraftIndex: 2, frequency: 8 }],
+    rivals: [
+      { name: 'Falcon Gulf', hq: 'DXB', cash: 34000, hqSlots: 8, extraSlots: { BOM: 2, DEL: 2, KHI: 2 }, starterFleet: ['a320', 'a320'], personality: 'fortress' },
+      { name: 'Nile Express', hq: 'CAI', cash: 34000, hqSlots: 5, extraSlots: { FCO: 2, IST: 2, RUH: 2 }, starterFleet: ['a320', 'a320'], personality: 'price_war' },
+      { name: 'Rive Gauche', hq: 'CDG', cash: 34000, hqSlots: 8, extraSlots: { CMN: 2, ALG: 2, FCO: 2 }, starterFleet: ['a320', 'a320'], personality: 'balanced' },
+    ],
+    objective: { kind: 'transfer', target: 700000, higherIsBetter: true, label: 'connecting boardings', unit: 'count', minimumRoutes: 5,
+      blurb: 'Carry 700,000 connecting boardings and finish with at least five active routes.' },
+    targetNetWorth: 300000,
+  },
 ]
 export const ALL_SCENARIOS = [...SCENARIOS, ...SHORT_SCENARIOS]
 

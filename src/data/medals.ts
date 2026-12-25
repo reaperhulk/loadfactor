@@ -21,6 +21,8 @@ const MARKS: Record<string, { silver: number; gold: number }> = {
   island_time: { silver: 2_100_000, gold: 3_050_000 },
   full_house: { silver: 8110, gold: 8500 },
   queen_of_the_skies: { silver: 21_000, gold: 23_650 },
+  over_the_andes: { silver: 250_000, gold: 335_000 },
+  savanna_star: { silver: 825_000, gold: 950_000 },
 }
 
 export function marksOf(scenario: string, target: number): Record<Medal, number> {

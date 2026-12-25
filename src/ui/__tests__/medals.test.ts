@@ -6,8 +6,9 @@ import { RULES_VERSION } from '../../engine/version'
 
 // Two rules versions of the same matrix: rules 11 changed the news, not the
 // size of a win, and four seeds alone would make the marks chase noise.
+// The v18 report holds only the two mandates that arrived with it.
 type Row = { scenario: string; phase: string; score: number }
-const report = ['v10', 'v11'].flatMap((v) => JSON.parse(readFileSync(`fixtures/balance-${v}-report.json`, 'utf8')) as Row[])
+const report = ['v10', 'v11', 'v18'].flatMap((v) => JSON.parse(readFileSync(`fixtures/balance-${v}-report.json`, 'utf8')) as Row[])
 
 describe('medals', () => {
   for (const { id } of [...SCENARIOS, ...SHORT_SCENARIOS]) {
