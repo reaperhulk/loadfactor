@@ -15,6 +15,7 @@ try {
 }
 
 export { getAudioMix, setAudioMix, audioTheme } from './audioScore'
+export { playCue }
 import { muteScore, playCue, resumeScore, suspendScore, unlockScore } from './audioScore'
 
 export function isMuted(): boolean { return muted }
@@ -50,9 +51,17 @@ function soundFor(events: GameEvent[]): string | null {
     if (e.type === 'slots_released' && e.airline === viewSeat()) return 'loss'
   }
   for (const e of events) {
-    if (e.type === 'quarter_report' && e.airline === viewSeat()) return 'quarter'
+    if (e.type === 'quarter_report' && e.airline === viewSeat()) return e.profit < 0 ? 'deficit' : 'profit'
   }
   return null
+}
+
+// While the departure board plays, the quarter's own cue waits for the
+// landing: hearing the till before the plane is down gives the ending away.
+let holding = false, held: string | null = null
+export function holdCues(hold: boolean): void {
+  holding = hold
+  if (!hold && held) { const cue = held; held = null; if (!muted) playCue(cue) }
 }
 
 // Listen to the session and score its events. Installed once from main.tsx.
@@ -65,6 +74,10 @@ export function installSounds(): void {
     if (document.hidden) suspendScore()
     else if (!muted) resumeScore()
   })
+  // A quiet click under every button, below the moment cues.
+  document.addEventListener('click', (e) => {
+    if (e.target instanceof Element && e.target.closest('button, summary, input[type=checkbox]')) playCue('tap')
+  }, { passive: true })
   let lastEvents: GameEvent[] | null = null
   subscribe(() => {
     const session = getSession()
@@ -72,11 +85,12 @@ export function installSounds(): void {
     lastEvents = session.lastEvents
     if (muted) return
     const jingle = soundFor(session.lastEvents)
+    const play = (cue: string) => { if (holding) held = cue; else playCue(cue) }
     // Achievements outrank everything except the game ending itself.
     if (session.lastUnlocks.length > 0 && jingle !== 'victory' && jingle !== 'defeat') {
-      playCue('achievement')
+      play('achievement')
       return
     }
-    if (jingle) playCue(jingle)
+    if (jingle) play(jingle)
   })
 }

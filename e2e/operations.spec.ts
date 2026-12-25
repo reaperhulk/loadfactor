@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openPanel } from './workspace'
+import { confirmQuarter, openPanel } from './workspace'
 
 for (const [width, height] of [
   [1440, 900],
@@ -57,7 +57,7 @@ for (const [width, height] of [
       body: await page.screenshot({ animations: 'disabled' }),
       contentType: 'image/png',
     })
-    await page.getByTestId('confirm-quarter').click()
+    await confirmQuarter(page)
     // Celebration preferences are independent of mechanics; finish it if the
     // user's default display settings were active in this browser context.
     if (await skip.isVisible()) await skip.click()

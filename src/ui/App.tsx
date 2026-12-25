@@ -4,7 +4,8 @@ import { bossOf, campaignTitle } from './bosses'
 import { rivalColor } from './mapStyle'
 import { BuildStamp, SaveWarning } from './Chrome'
 import { needsFullReport } from './quarterPacing'
-import { useDisplayPreferences } from './display'
+import { DepartureBoard, boardRows } from './DepartureBoard'
+import { reducedMotion, useDisplayPreferences } from './display'
 import type { FlowFocus } from './PassengerFlows'
 import { PlanTray } from './PlanTray'
 import type { ExpansionOption } from '../engine/expansion'
@@ -32,7 +33,7 @@ import { RouteDossier } from './RouteDossier'
 import { RouteSetupDialog } from './RouteSetupDialog'
 import { CoachMarks } from './CoachMarks'
 import { useCountUp } from './countUp'
-import { isMuted, setMuted } from './sounds'
+import { holdCues, isMuted, setMuted } from './sounds'
 import { ActiveDeals, OfferCard } from './OfferCard'
 import { DeskTimeline } from './DeskTimeline'
 import { AircraftDossier } from './AircraftDossier'
@@ -251,6 +252,8 @@ function AnimatedMoney({ value }: { value: number }) {
   return money(useCountUp(value))
 }
 
+const NO_EVENTS: GameEvent[] = []
+
 function useMapEvents(events: readonly GameEvent[], seat: number, routes: readonly Route[]) {
   return useMemo(() => {
     const newRouteIds = new Set<number>()
@@ -277,6 +280,10 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
   }, [])
   const session = getSession()!
   const state = session.state, seat = viewSeat(), player = state.airlines[seat]!
+  // The turn whose departure board is playing; its scenes, toasts and report
+  // wait behind it.
+  const [flying, setFlying] = useState<number | null>(null)
+  const landed = useCallback(() => { setFlying(null); holdCues(false) }, [])
   const celebration = useCelebration(session.lastEvents, seat, state.phase === 'planning', state.turn)
   const scenario = getScenario(state.scenario)
   // A new career opens on the Desk, where the first-market choices and the
@@ -359,8 +366,11 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
   const endQuarter = (): void => {
     if (getSession()?.state.phase !== 'planning' || !canEndQuarter()) return
     if (getSession()?.mode === 'hotseat') clearSelection()
-    setShowReview(false); dispatch({ type: 'end_quarter' })
+    const flownTurn = state.turn
+    setShowReview(false); holdCues(true); dispatch({ type: 'end_quarter' })
     const next=getSession()
+    if (next && display.board && !reducedMotion() && next.mode !== 'hotseat' && boardRows(next.state, next.reportEvents, seat).length > 0) setFlying(flownTurn)
+    else holdCues(false)
     const full=!display.quietReports || !next || needsFullReport(next.state,next.reportEvents,seat)
     setShowReport(full); setQuietTurn(full ? null : next!.state.turn); if(!full) setTab('desk')
   }
@@ -689,13 +699,14 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
       </div>
       <PlanTray state={state} />
     </section>
-    {celebration.milestones.length > 0 && <Celebration milestones={celebration.milestones} state={state} onClose={celebration.dismiss} onNext={(page) => { celebration.dismiss(); setTab(page) }} />}
-    <ToastStack events={session.lastEvents} state={state} unlocks={session.lastUnlocks} onOpenRoute={inspectRoute} celebrated={celebration.milestones} />
+    {flying !== null && <DepartureBoard state={state} events={session.reportEvents} seat={seat} turn={flying} onDone={landed} />}
+    {flying === null && celebration.milestones.length > 0 && <Celebration milestones={celebration.milestones} state={state} onClose={celebration.dismiss} onNext={(page) => { celebration.dismiss(); setTab(page) }} />}
+    <ToastStack events={flying === null ? session.lastEvents : NO_EVENTS} state={state} unlocks={flying === null ? session.lastUnlocks : undefined} onOpenRoute={inspectRoute} celebrated={celebration.milestones} />
     {showReview && <Suspense fallback={<Dialog label="Review quarter" className="gameover-overlay" onClose={() => setShowReview(false)}><p role="status">Loading quarter review…</p></Dialog>}><QuarterReview state={state} forecast={forecast} onClose={() => setShowReview(false)} onConfirm={endQuarter} /></Suspense>}
-    {state.phase === 'planning' && showReport && !celebration.milestones.length && session.reportEvents.length > 0 && <Suspense fallback={<Dialog label="Quarterly report" className="gameover-overlay" onClose={() => setShowReport(false)}><p role="status">Loading quarterly report…</p></Dialog>}><ReportCard state={state} events={session.reportEvents} onClose={() => setShowReport(false)} onInspect={(id) => { setShowReport(false); setTab('routes'); inspectRoute(id) }} /></Suspense>}
+    {flying === null && state.phase === 'planning' && showReport && !celebration.milestones.length && session.reportEvents.length > 0 && <Suspense fallback={<Dialog label="Quarterly report" className="gameover-overlay" onClose={() => setShowReport(false)}><p role="status">Loading quarterly report…</p></Dialog>}><ReportCard state={state} events={session.reportEvents} onClose={() => setShowReport(false)} onInspect={(id) => { setShowReport(false); setTab('routes'); inspectRoute(id) }} /></Suspense>}
     {pendingRoute !== null && <RouteSetupDialog state={state} from={pendingRoute.from} to={pendingRoute.to}
         preset={pendingRoute.preset} onClose={() => setPendingRoute(null)} />}
-    {state.phase !== 'planning' && <GameOverOverlay state={state} earned={session.careerUnlocks} onWatchReplay={onWatchReplay} />}
+    {flying === null && state.phase !== 'planning' && <GameOverOverlay state={state} earned={session.careerUnlocks} onWatchReplay={onWatchReplay} />}
     {showSettings && <Dialog label="Settings" className="gameover-overlay" testId="settings-dialog" onClose={() => setShowSettings(false)}><div className="settings-card"><div className="dialog-heading"><h2>Settings</h2><button onClick={() => setShowSettings(false)} aria-label="Close settings">×</button></div><div className="settings-scroll">
         <button
           data-testid="share-challenge"

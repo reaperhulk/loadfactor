@@ -1,7 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test'
 import { readFileSync } from 'node:fs'
 import type { GameState } from '../src/engine'
-import { openPanel } from './workspace'
+import { confirmQuarter, openPanel } from './workspace'
 
 // Every case owns its browser context and career; distribute them across CI shards.
 test.describe.configure({mode:'parallel'})
@@ -129,7 +129,7 @@ test('UI audit keyboard: disclosures, dialog focus and inspector return',async({
   await page.keyboard.press('Escape')
   await expect(aircraft).toBeFocused()
   await page.getByTestId('end-quarter').click()
-  await page.getByTestId('confirm-quarter').click()
+  await confirmQuarter(page)
   await expect(page.getByTestId('report-hero')).toBeFocused()
   await page.keyboard.press('Shift+Tab')
   await expect(page.getByTestId('report-card-close')).toBeFocused()
@@ -204,7 +204,7 @@ for(const [width,height] of [[320,568],[667,375],[1366,768]] as const) {
     await inside(page.getByTestId('confirm-quarter'),page)
     await inside(page.getByRole('button',{name:'Close quarter review',exact:true}),page)
     await info.attach(`${width}x${height}-quarter-review`,{body:await page.screenshot({animations:'disabled'}),contentType:'image/png'})
-    await page.getByTestId('confirm-quarter').click()
+    await confirmQuarter(page)
     await expect(page.getByTestId('report-hero')).toBeFocused()
     await inside(page.getByTestId('report-card-close'),page)
     await page.getByTestId('report-card').locator('.dialog-scroll').evaluate(el=>{el.scrollTop=el.scrollHeight})
@@ -228,7 +228,7 @@ test('UI audit career ending: the final screen stays interactive over the report
   })
   expect(await page.evaluate(()=>window.__harness.getState()!.phase)).toBe('planning')
   await page.getByTestId('end-quarter').click()
-  await page.getByTestId('confirm-quarter').click()
+  await confirmQuarter(page)
   await expect(page.getByTestId('gameover-overlay')).toBeVisible()
   await page.getByTestId('new-game').click()
   await expect(page.getByTestId('start-first-career')).toBeVisible()
@@ -287,7 +287,7 @@ test('UI audit contrast: review and report dialogs keep readable text on the dar
   await page.getByTestId('end-quarter').click()
   await expect(page.getByTestId('quarter-review')).toBeVisible()
   await expect.poll(() => lowContrastText(page, 'quarter-review'), { message: 'quarter review text contrast' }).toEqual([])
-  await page.getByTestId('confirm-quarter').click()
+  await confirmQuarter(page)
   await expect(page.getByTestId('report-card')).toBeVisible()
   // The report is a dark, elevated surface — not the old cream paper.
   const fill = await page.locator('.report-card').first().evaluate((el) => getComputedStyle(el).backgroundColor)

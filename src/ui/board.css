@@ -1,0 +1,21 @@
+.board-overlay { display: grid; place-items: center; background: #04101ad9; }
+.board { width: min(720px, calc(100vw - 20px)); padding: 18px 20px 0; border-radius: 12px; background: linear-gradient(#1a1d20, #101214); border: 1px solid #3b4045; box-shadow: 0 30px 90px #000c, inset 0 1px 0 #fff2; color: #f3eedd; cursor: pointer; overflow: hidden; }
+.board-head { display: flex; align-items: baseline; gap: 16px; padding-bottom: 12px; font-size: 1rem; color: #c8c3b2; }
+.board-head strong { font-size: 1.25rem; letter-spacing: .01em; color: #ffd36b; }
+.board-week { margin-left: auto; font-variant-numeric: tabular-nums; }
+.board-week small { color: #9d9a8e; }
+.board-rows { display: grid; gap: 5px; min-height: 120px; align-content: start; }
+.board-row { display: flex; gap: clamp(6px, 1.8vw, 16px); }
+.flap { display: inline-flex; gap: 1px; }
+.flap i { position: relative; display: grid; place-items: center; width: clamp(13px, 2.25vw, 17px); height: clamp(24px, 4vw, 30px); font: 600 clamp(.82rem, 2.3vw, 1.05rem)/1 ui-monospace, 'SF Mono', Menlo, Consolas, monospace; background: linear-gradient(#2b2f33 49%, #0b0c0d 49% 52%, #24282b 52%); border-radius: 2px; color: #f6f1e0; }
+.flap i.flipping { color: #a9a593; background: linear-gradient(#383d42 49%, #0b0c0d 49% 52%, #1b1e21 52%); }
+.board-good i:not(.flipping) { color: #8fe0a6; }
+.board-warn i:not(.flipping) { color: #ffab8f; }
+.board-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 16px 0; }
+.board-foot > span { display: grid; gap: 2px; } .board-foot small { color: #b3af9f; font-size: .78rem; }
+.board-foot strong { font-size: 1.6rem; font-variant-numeric: tabular-nums; color: #ffd36b; }
+.board-foot button { min-height: 44px; background: #2b2f33; border-color: #5b6166; color: #f3eedd; }
+.board-progress { height: 3px; margin: 0 -20px; background: #000; }
+.board-progress span { display: block; height: 100%; background: #ffd36b; transform-origin: 0 50%; }
+@media (max-width: 620px) { .board { padding-inline: 12px; } .board-progress { margin-inline: -12px; } .board-city { display: none; } .board-row { justify-content: space-between; } .flap i { width: 14px; } }
+@media (max-width: 360px) { .flap i { width: 12px; } }

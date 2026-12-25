@@ -17,8 +17,9 @@ let buses: Record<keyof AudioMix, GainNode> | null = null
 let transport: ReturnType<typeof setInterval> | null = null
 let nextBeat = 0, beat = 0, voices = 0, era = 0
 let muted = false
-let noise: AudioBuffer | null = null
-let lastEffect = -Infinity, variant = 0
+let noise: AudioBuffer | null = null // brown: air, rumble
+let hiss: AudioBuffer | null = null // white: brushes, flaps, jets
+let lastEffect = -Infinity
 export function getAudioMix(): AudioMix { return mix }
 export function setAudioMix(channel: keyof AudioMix, value: number): void {
   mix = { ...mix, [channel]: Math.min(1, Math.max(0, value)) }
@@ -72,6 +73,30 @@ function air(at: number, duration: number, gain: number, cutoff: number): void {
   source.start(at); source.stop(at + duration)
   source.onended = () => { source.disconnect(); filter.disconnect(); envelope.disconnect() }
 }
+// A shaped burst of white noise through a moving band: brushes, split flaps
+// and jets are all this with different numbers.
+function burst(at: number, duration: number, peak: number, from: number, to: number, q: number, channel: keyof AudioMix, attack = 0.004): void {
+  if (!context || !buses || !hiss || voices >= 72 || mix[channel] === 0) return
+  const source = context.createBufferSource(), filter = context.createBiquadFilter(), envelope = context.createGain()
+  voices++
+  source.buffer = hiss; source.loop = true
+  filter.type = 'bandpass'; filter.Q.value = q
+  filter.frequency.setValueAtTime(from, at)
+  filter.frequency.exponentialRampToValueAtTime(to, at + duration)
+  envelope.gain.setValueAtTime(0, at)
+  envelope.gain.linearRampToValueAtTime(peak, at + attack)
+  envelope.gain.exponentialRampToValueAtTime(0.0001, at + duration)
+  source.connect(filter).connect(envelope).connect(buses[channel])
+  source.start(at, (at * 7.3) % 1.5); source.stop(at + duration + 0.02)
+  source.onended = () => { source.disconnect(); filter.disconnect(); envelope.disconnect(); voices = Math.max(0, voices - 1) }
+}
+// A struck bell: a fundamental with two quieter, faster-fading partials. The
+// cabin chime, and the bright end of every good-news cue.
+function bell(midi: number, at: number, duration: number, peak: number): void {
+  tone(hz(midi), at, duration, peak, 'sine', 'effects')
+  tone(hz(midi) * 2.01, at, duration * 0.5, peak * 0.3, 'sine', 'effects')
+  tone(hz(midi) * 3.02, at, duration * 0.22, peak * 0.14, 'sine', 'effects')
+}
 function schedule(): void {
   if (!context || document.hidden || context.state !== 'running' || muted) return
   if (nextBeat < context.currentTime - 0.5) nextBeat = context.currentTime + 0.05
@@ -101,6 +126,14 @@ function schedule(): void {
     }
     if (era >= 2 && beat % 4 === 0) tone(55, nextBeat, 0.14, 0.12, 'sine', 'music')
     if (tense && beat % 2 === 1) tone(hz(root - 12), nextBeat, 0.15, 0.045, 'triangle', 'music')
+    // Percussion by era: brushes, soft shaker, then hats on the off-beat.
+    if (section > 0) {
+      if (era === 0 && beat % 4 === 2) burst(nextBeat, 0.22, 0.03, 2600, 4200, 0.7, 'music', 0.05)
+      if (era === 0 && beat % 4 === 3) burst(nextBeat + step * 0.66, 0.08, 0.018, 3400, 3000, 0.9, 'music', 0.01)
+      if (era === 1 && beat % 2 === 1) burst(nextBeat, 0.09, 0.022, 5200, 4600, 1.2, 'music')
+      if (era >= 2 && beat % 4 === 2) burst(nextBeat, 0.13, 0.04, 1900, 1500, 0.8, 'music')
+      if (era >= 2 && beat % 2 === 1) burst(nextBeat + step / 2, 0.045, 0.02, 7600, 7200, 1.4, 'music')
+    }
     if (beat % 32 === 0) air(nextBeat, step * 24, 0.13, 260)
     if (beat % 16 === 8) { tone(720, nextBeat, 0.018, 0.045, 'triangle', 'ambience'); tone(510, nextBeat + 0.04, 0.018, 0.03, 'triangle', 'ambience') }
     nextBeat += step; beat = (beat + 1) % 384
@@ -124,6 +157,9 @@ export function unlockScore(): void {
     noise = context.createBuffer(1, context.sampleRate * 2, context.sampleRate)
     const samples = noise.getChannelData(0); let seed = 271828, previous = 0
     for (let i = 0; i < samples.length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; previous = 0.94 * previous + 0.06 * ((seed >>> 0) / 2147483648 - 1); samples[i] = previous }
+    hiss = context.createBuffer(1, context.sampleRate * 2, context.sampleRate)
+    const white = hiss.getChannelData(0)
+    for (let i = 0; i < white.length; i++) { seed = (Math.imul(seed, 1664525) + 1013904223) | 0; white[i] = (seed >>> 0) / 2147483648 - 1 }
     era = desiredEra(); nextBeat = context.currentTime + 0.05
     transport = setInterval(schedule, 150)
   }
@@ -139,18 +175,49 @@ export function disposeScore(): void {
   if (transport) clearInterval(transport)
   transport = null
   if (context) void context.close().catch(() => {})
-  context = null; master = null; buses = null; duck = null; noise = null; voices = 0
+  context = null; master = null; buses = null; duck = null; noise = null; hiss = null; voices = 0
 }
-const CUES: Record<string, number[]> = { route: [72, 79], delivery: [67, 72, 76], slots: [72, 76, 79], quarter: [64], victory: [72, 76, 79, 84], defeat: [57, 53, 48], achievement: [76, 81, 88], incursion: [55, 50], loss: [62, 59] }
+// Each cue is a small gesture, written as what it sounds like. Times are
+// seconds from now; every voice goes through the effects slider.
+const CUES: Record<string, (at: number) => void> = {
+  // One split flap line turning over.
+  flap: (at) => { for (let i = 0; i < 9; i++) burst(at + i * 0.024 + (i % 3) * 0.004, 0.02, 0.075 - i * 0.005, 2400 + (i % 4) * 350, 1500, 1.6, 'effects', 0.001) },
+  // Spool up, roll, and away: the quarter leaving the ground.
+  takeoff: (at) => {
+    burst(at, 2.8, 0.13, 260, 1500, 0.7, 'effects', 1.1)
+    burst(at + 0.2, 2.4, 0.03, 1900, 3600, 5, 'effects', 0.9)
+    tone(58, at, 2.2, 0.09, 'triangle', 'effects')
+  },
+  // The cabin chime: ding, dong.
+  slots: (at) => { bell(79, at, 0.9, 0.1); bell(75, at + 0.28, 1.1, 0.1) },
+  delivery: (at) => { burst(at, 0.9, 0.05, 900, 240, 0.8, 'effects', 0.25); bell(72, at + 0.35, 0.7, 0.09); bell(79, at + 0.5, 1, 0.09) },
+  route: (at) => { burst(at, 0.05, 0.12, 700, 300, 0.9, 'effects', 0.001); tone(96, at, 0.12, 0.16, 'sine', 'effects'); bell(76, at + 0.12, 0.6, 0.08); bell(83, at + 0.24, 0.9, 0.08) },
+  // The till: a click of the drawer and two coins.
+  profit: (at) => { burst(at, 0.05, 0.08, 1200, 700, 1, 'effects', 0.001); bell(88, at + 0.06, 0.5, 0.07); bell(93, at + 0.13, 0.9, 0.07) },
+  deficit: (at) => { tone(hz(50), at, 0.5, 0.12, 'triangle', 'effects'); tone(hz(46), at + 0.18, 0.8, 0.12, 'triangle', 'effects') },
+  incursion: (at) => { for (const [i, n] of [55, 55, 51].entries()) { tone(hz(n), at + i * 0.15, 0.22, 0.11, 'triangle', 'effects'); tone(hz(n + 12), at + i * 0.15, 0.12, 0.04, 'sine', 'effects') } },
+  loss: (at) => { bell(67, at, 0.4, 0.07); bell(62, at + 0.16, 0.7, 0.07) },
+  achievement: (at) => { for (const [i, n] of [76, 81, 85, 88].entries()) bell(n, at + i * 0.09, 0.9, 0.09); burst(at + 0.3, 0.9, 0.02, 5200, 8200, 2, 'effects', 0.2) },
+  victory: (at) => {
+    for (const [i, chord] of [[60, 64, 67], [65, 69, 72], [67, 71, 74], [72, 76, 79, 84]].entries()) for (const n of chord) {
+      tone(hz(n), at + i * 0.26, i === 3 ? 2 : 0.34, 0.06, 'triangle', 'effects'); if (i === 3) bell(n + 12, at + 0.8, 1.8, 0.035)
+    }
+  },
+  defeat: (at) => { for (const [i, n] of [57, 53, 50, 45].entries()) tone(hz(n), at + i * 0.3, i === 3 ? 1.8 : 0.6, 0.11, 'triangle', 'effects') },
+  tap: (at) => burst(at, 0.018, 0.035, 1700, 1100, 1.4, 'effects', 0.001),
+}
+// Texture never ducks the music or holds back the cue that follows it.
+const TEXTURE = new Set(['flap', 'tap'])
 export function playCue(name: string): void {
   if (!context || context.state !== 'running' || muted || document.hidden) return
+  const cue = CUES[name]
+  if (!cue) return
+  if (TEXTURE.has(name)) { cue(context.currentTime + 0.005); return }
   const priority = name === 'victory' || name === 'defeat' || name === 'achievement'
   if (!priority && context.currentTime - lastEffect < 0.35) return
   lastEffect = context.currentTime
-  const notes = CUES[name] ?? CUES.quarter!
-  const shift = priority ? 0 : [0, 2, 0, -2][variant++ % 4]!
   if (duck) { duck.gain.cancelScheduledValues(context.currentTime); duck.gain.setTargetAtTime(0.4, context.currentTime, 0.04); duck.gain.setTargetAtTime(1, context.currentTime + 0.6, 0.3) }
-  notes.forEach((n, i) => tone(hz(n + shift), context!.currentTime + i * 0.1, priority ? 0.55 : 0.24, 0.12, name === 'incursion' ? 'triangle' : 'sine', 'effects'))
+  cue(context.currentTime + 0.01)
 }
 
 export function resumeScore(): void {

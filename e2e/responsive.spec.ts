@@ -1,4 +1,4 @@
-import { openPanel, flyQuarter } from './workspace'
+import { confirmQuarter, openPanel, flyQuarter } from './workspace'
 // Viewport regression suite: the game must work — and never horizontally
 // scroll the page — from phone to desktop. Wide tables scroll inside their
 // own containers instead.
@@ -82,7 +82,7 @@ test('keyboard shortcuts: space ends quarter, digits switch tabs, esc deselects'
   await page.locator('body').click() // move focus off the start button
   await page.keyboard.press(' ')
   await expect(page.getByTestId('quarter-review')).toBeVisible()
-  await page.getByTestId('confirm-quarter').click()
+  await confirmQuarter(page)
   await expect(page.getByTestId('date')).toHaveText('1960 Q2')
   // Space presented the report card; Esc dismisses it.
   await expect(page.getByTestId('report-card')).toBeVisible()

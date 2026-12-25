@@ -8,5 +8,12 @@ export async function openPanel(page: Page, panel: string) {
 
 export async function flyQuarter(page: Page) {
   await page.getByTestId('end-quarter').click()
+  await confirmQuarter(page)
+}
+
+// Confirm the review and, when anything flew, step past the departure board.
+export async function confirmQuarter(page: Page) {
   await page.getByTestId('confirm-quarter').click()
+  const board = page.getByTestId('skip-board')
+  if (await board.isVisible()) await board.click()
 }

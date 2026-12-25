@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test'
-import { openPanel } from './workspace'
+import { confirmQuarter, openPanel } from './workspace'
 
 for (const width of [1440, 390]) test(`planning advice ${width}px: preview, report differences and saved expectations`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: width === 1440 ? 900 : 844 })
@@ -26,7 +26,7 @@ for (const width of [1440, 390]) test(`planning advice ${width}px: preview, repo
     expect(await page.evaluate(() => JSON.stringify(window.__harness.getState()))).not.toBe(before)
   }
   await page.getByTestId('end-quarter').click()
-  await page.getByTestId('confirm-quarter').click()
+  await confirmQuarter(page)
   const report = page.getByTestId('report-card')
   await expect(report.getByTestId('plan-review')).toBeVisible()
   await expect(report.getByTestId('plan-review')).toContainText('Planned profit')
