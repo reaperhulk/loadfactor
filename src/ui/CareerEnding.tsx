@@ -14,7 +14,7 @@ import { EraScene } from './EraScene'
 import { copyText, count, money, objectiveValue, plural } from './format'
 import { rivalColor } from './mapStyle'
 import { randomSeed } from './seeds'
-import { getChallengeTarget, getPlayerColor, getReplay, getSession, reset, startGame, viewSeat } from './session'
+import { getChallengeTarget, getLivery, getPlayerColor, getReplay, getSession, reset, startGame, viewSeat } from './session'
 import { RaceChart } from './Sparkline'
 import { careerStory, epitaph } from './story'
 import './ending.css'
@@ -46,7 +46,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
   const duel = getChallengeTarget()
   const next = won ? SCENARIOS[SCENARIOS.findIndex((s) => s.id === state.scenario) + 1] : undefined
   const unlocked = next && SCENARIOS.some((s) => s.id === state.scenario) ? next : undefined
-  const again = () => { const color = getPlayerColor() ?? undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color }) }
+  const again = () => { const color = getPlayerColor() ?? undefined, livery = getLivery() ?? undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color, livery }) }
   return (
     <Dialog label="Career results" className="gameover-overlay" testId="gameover-overlay" onClose={() => {}}>
       {won && (

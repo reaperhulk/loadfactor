@@ -144,3 +144,21 @@
 .sparkline .spark-end { stroke:var(--panel); stroke-width:1; }
 .race-chart .race-leader { stroke-width:1; opacity:.75; stroke-dasharray:2 1; }
 .race-chart .race-point { fill:#0e1522; stroke-width:2; }
+
+/* Past the target, the goal bar rescales and marks where the target was. */
+.status-bar .objective-bar { position: relative; overflow: visible; }
+.objective-bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
+.objective-met { position: absolute; right: 0; top: 0; color: var(--pos); font-size: .72rem; font-weight: 600; }
+.status-bar .hud-objective { position: relative; }
+@media (max-width: 430px) { .status-bar .hud-objective { position: static; } .status-bar .objective-bar { position: absolute; } .objective-met { display: none; } }
+/* A single odd week is one narrow cell: number over note. */
+.fleet-calendar tr:not(.calendar-open) td button.week-one { flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px 2px; }
+.game-shell .desk-offers > h2 { font-size: 1.05rem; }
+.ticket { display: grid; grid-template-columns: 210px minmax(0, 1fr); margin: 20px 0; border-radius: 10px; background: #efe6d0; color: #2b2a26; }
+.ticket-face { padding: 14px 18px; border-right: 2px dashed #b9ab8a; } .ticket-face :is(small, strong, span) { display: block; } .ticket-face small { font-weight: 700; letter-spacing: .08em; text-transform: uppercase; } .ticket-face strong { font: 700 2.1rem/1.2 Georgia, 'Times New Roman', serif; } .ticket-face span { font-size: .74rem; color: #6b6452; }
+.ticket-body { align-self: center; min-width: 0; padding: 14px 18px; }
+.ticket-bar { display: flex; height: 22px; border-radius: 4px; overflow: hidden; } .ticket-bar i + i { border-left: 1px solid #efe6d0; }
+.ticket-keep { background: repeating-linear-gradient(45deg, #1f7a52 0 5px, #2f9468 5px 10px); }
+.ticket ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: .82rem; } .ticket li i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
+.ticket li.pos { color: #175e3e; } .ticket li.neg { color: #a3271c; }
+@media (max-width: 600px) { .ticket { grid-template-columns: 1fr; } .ticket-face { border-right: 0; border-bottom: 2px dashed #b9ab8a; padding-bottom: 10px; } }

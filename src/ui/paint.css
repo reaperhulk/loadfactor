@@ -1,0 +1,37 @@
+/* The paint shop, and aircraft shown in their owners' colours. */
+.game-shell .paint-bay { position: relative; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--rule); border-radius: 12px; background: radial-gradient(ellipse 60% 70% at 50% 45%, #3a5f70, #17303c 75%); }
+.game-shell .paint-bay .aircraft-art { width: min(100%, 680px); max-height: none; margin: 0; }
+.game-shell .paint-bay .aircraft-art svg { height: auto; background: none; }
+.game-shell .paint-shop :is(.aircraft-art figcaption, .aircraft-art text, .aircraft-datum), .rival-aircraft :is(.aircraft-art figcaption, .aircraft-art text, .aircraft-datum) { display: none; }
+.paint-tail { position: absolute; top: 16px; right: 16px; width: 92px; border: 3px solid #ffffff40; border-radius: 50%; overflow: hidden; background: #0c1b23; aspect-ratio: 1; } .paint-tail svg { display: block; width: 100%; }
+.paint-name { position: absolute; left: 18px; bottom: 14px; color: #f3f8fa; } .paint-name strong, .paint-name small { display: block; } .paint-name strong { font-size: 1.15rem; } .paint-name small { opacity: .75; }
+.paint-types { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; } .paint-types button { font-size: .8rem; }
+.paint-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 34px; } .paint-options h3 { margin: 18px 0 8px; }
+.paint-swatches { display: flex; flex-wrap: wrap; gap: 9px; }
+.game-shell .paint-swatches .livery-swatch { width: 34px; height: 34px; min-height: 0; padding: 0; border: 2px solid #ffffff50; border-radius: 50%; }
+.game-shell .paint-swatches .livery-swatch.active { outline: 2px solid var(--ink); outline-offset: 3px; }
+.paint-schemes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.game-shell .paint-schemes button { padding: 5px 5px 7px; font-size: .78rem; } .game-shell .paint-schemes .aircraft-art { width: 100%; margin: 0 0 4px; } .game-shell .paint-schemes .aircraft-art svg { height: auto; border-radius: 4px; background: #193642; }
+.paint-emblems { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; max-width: 420px; }
+.game-shell .paint-emblems button { display: grid; place-items: center; padding: 8px; aspect-ratio: 1; } .paint-emblems svg { width: 100%; max-width: 34px; }
+.game-shell :is(.paint-schemes, .paint-emblems, .paint-types) button.active { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+.paint-actions { margin: 20px 0 6px; }
+.paint-rivals { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.rival-aircraft { margin: 0; } .game-shell .rival-aircraft .aircraft-art { width: 100%; margin: 0; } .game-shell .rival-aircraft .aircraft-art svg { width: 100%; height: auto; border-radius: 6px; }
+.game-shell .rival-aircraft > figcaption { margin-top: 5px; font-size: .8rem; color: var(--dim); }
+@media (max-width: 700px) { .paint-options { grid-template-columns: 1fr; } .paint-tail { width: 58px; top: 8px; right: 8px; } .paint-schemes { grid-template-columns: repeat(2, minmax(0, 1fr)); } .paint-name { position: static; justify-self: start; padding: 0 14px 12px; } }
+
+/* Orders, somewhere along the maker's line. */
+.production-line, .stations { margin: 0; padding: 0; list-style: none; }
+.production-line { display: grid; gap: 14px; }
+.production-line > li { display: grid; grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); align-items: center; gap: 24px; padding: 14px; border: 1px solid var(--rule); border-radius: 12px; background: var(--panel); }
+.production-line h3 { margin: 0 0 10px; } .game-shell .production-line p { margin: 12px 0 8px; }
+.game-shell .production-line .aircraft-art { width: 100%; max-height: none; margin: 0; } .game-shell .production-line .aircraft-art svg { width: 100%; height: auto; border-radius: 8px; }
+.production-line :is(.aircraft-art figcaption, .aircraft-art text, .aircraft-datum) { display: none; }
+.stations { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; font-size: .74rem; color: var(--dim); }
+.stations li { padding-top: 7px; border-top: 4px solid var(--rule); } .stations .done { border-color: var(--pos); } .stations .here { border-color: var(--accent); color: var(--ink); font-weight: 600; }
+.game-shell .aircraft-art.build-1 svg { background: #1a4a78 repeating-linear-gradient(0deg, transparent 0 11px, #ffffff14 11px 12px); }
+.aircraft-art.build-1 :is(path, ellipse, circle) { fill: none; stroke: #cfe6fa; stroke-width: .7; opacity: 1; } .aircraft-art.build-1 :is(.aircraft-apron, .aircraft-shadow, .aircraft-paint) { display: none; }
+.game-shell .aircraft-art:is(.build-2, .build-3) { --livery: #93a968; } .game-shell .aircraft-art:is(.build-2, .build-3) svg { background: linear-gradient(#26333a 0 80%, #3c4a50 80%); }
+.build-stand { fill: none; stroke: #e0a63f; stroke-width: 1.6; }
+@media (max-width: 700px) { .production-line > li { grid-template-columns: 1fr; gap: 12px; } .paint-tail { display: none; } }

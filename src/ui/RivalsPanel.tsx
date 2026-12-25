@@ -11,6 +11,7 @@ import { ENTRANT_GRACE_QUARTERS, TAKEOVER_BASE_K, TAKEOVER_PREMIUM_BP } from '..
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { ConfirmButton } from './ConfirmButton'
 import { AwardsHistory } from './Awards'
+import { RivalAircraft } from './RivalAircraft'
 import { Agreements, DiplomacyCall, Standing } from './Diplomacy'
 import { BossPortrait } from './BossPortrait'
 import { campaignLeft } from './ManagementBrief'
@@ -380,6 +381,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
                 <Agreements state={state} rival={rival} seat={viewSeat()} />
                 <p><button data-testid={`call-${rival.id}`} disabled={state.phase !== 'planning'} onClick={() => setCalling(rival.id)}>📞 Call {bossOf(state, rival).name.split(' ')[0]}</button></p>
               </>}
+              {!rival.bankrupt && <RivalAircraft state={state} rivalId={rival.id} />}
               <p className="dim">{PERSONALITY_BLURBS[rival.personality] ?? rival.personality}</p>
               {rival.campaign && <p className="campaign" data-testid={`campaign-${rival.id}`}><strong>{campaignTitle(rival.campaign)}{rival.campaign.kind === 'raid' && rival.campaign.target === viewSeat() ? ' (your market)' : ''}</strong> · {campaignLeft(rival.campaign.untilTurn - state.turn)}{rival.campaign.fromTurn > state.turn ? ' · starts next quarter' : ''}</p>}
               {rival.campaign?.evidence && <div className="campaign-evidence"><p><strong>Why:</strong> {rival.campaign.evidence}</p><p><strong>Plan:</strong> {rival.campaign.response}</p></div>}

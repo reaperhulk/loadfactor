@@ -1,3 +1,4 @@
+import { readLivery, type Livery } from './livery'
 import { collectPostcards, type Racks } from './postcards'
 import { clearPlanningDraft } from './planningDrafts'
 import { capturePlan, readApprovedPlans, type ApprovedPlan } from './planReview'
@@ -121,6 +122,7 @@ interface SaveV1 extends Replay {
   approvedPlans?: ApprovedPlan[]
   version: 1
   color?: string
+  livery?: Livery
   savedAt?: number // wall-clock ms, presentation only (slot ordering/labels)
   challenge?: ChallengeTarget // the duel this career was started against
   finished?: boolean // the career ended — the save is a finished record now
@@ -137,6 +139,7 @@ interface SaveV2 extends RulesIdentity {
   seed: string
   player?: PlayerSetup
   color?: string
+  livery?: Livery
   savedAt?: number
   finished?: boolean
   humanSeats: number[]
@@ -165,6 +168,17 @@ export function getPlayerColor(): string | null {
   return playerColor
 }
 
+// The scheme, trim and tail emblem from the paint shop.
+let playerLivery: Livery | null = null
+export function getLivery(): Livery | null { return playerLivery }
+export function setPaint(color: string | null, livery: Livery | null): void {
+  playerColor = color
+  playerLivery = livery
+  if (session) session = { ...session }
+  persist()
+  notify()
+}
+
 // The slot the current career auto-saves into (claimed at start/resume).
 let activeSlot = 0
 let storageWarning: string | null = null
@@ -181,7 +195,7 @@ export function exportCurrentCareer(): string | null {
   if (!session) return null
   return JSON.stringify({
     version: 2, ...identityOf(session.state), scenario: session.state.scenario,
-    seed: session.state.seed, player: sessionPlayer ?? undefined, color: playerColor ?? undefined,
+    seed: session.state.seed, player: sessionPlayer ?? undefined, color: playerColor ?? undefined, livery: playerLivery ?? undefined,
     savedAt: Date.now(), humanSeats: session.seats.slice(1), activeSeat: session.activeSeat,
     entries: session.entries, challenge: challengeTarget ?? undefined, approvedPlans: session.approvedPlans,
   })
@@ -201,7 +215,7 @@ function persist(): void {
       scenario: session.state.scenario,
       seed: session.state.seed,
       player: sessionPlayer ?? undefined,
-      color: playerColor ?? undefined,
+      color: playerColor ?? undefined, livery: playerLivery ?? undefined,
       finished: session.state.phase !== 'planning' || undefined,
       savedAt: Date.now(),
       approvedPlans: session.approvedPlans,
@@ -217,7 +231,7 @@ function persist(): void {
     scenario: session.state.scenario,
     seed: session.state.seed,
     player: sessionPlayer ?? undefined,
-    color: playerColor ?? undefined,
+    color: playerColor ?? undefined, livery: playerLivery ?? undefined,
     challenge: challengeTarget ?? undefined,
     finished: session.state.phase !== 'planning' || undefined,
     savedAt: Date.now(),
@@ -283,6 +297,7 @@ export function resumeSave(slot = 0): boolean {
   activeSlot = slot
   sessionPlayer = save.player ?? null
   playerColor = save.color ?? null
+  playerLivery = readLivery(save.livery)
   challengeTarget = save.challenge ?? null
   const seats = save.version === 2 ? [0, ...save.humanSeats] : [0]
   const entries: SeatCommand[] =
@@ -332,7 +347,7 @@ export function getSession(): Session | null {
 export function startGame(
   scenarioId: string,
   seed: string,
-  custom?: PlayerSetup & { color?: string },
+  custom?: PlayerSetup & { color?: string; livery?: Livery },
   challenge?: ChallengeTarget,
   humans = 1, // hot-seat: how many airline seats are people at this device
   rulesVersion = RULES_VERSION,
@@ -345,6 +360,7 @@ export function startGame(
       : null
   sessionPlayer = player
   playerColor = custom?.color ?? null
+  playerLivery = custom?.livery ?? null
   challengeTarget = humans > 1 ? null : (challenge ?? null)
   activeSlot = nextFreeSlot().slot
   const seats = Array.from({ length: Math.max(1, Math.min(4, humans)) }, (_, i) => i)

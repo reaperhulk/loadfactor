@@ -16,6 +16,7 @@ import {
   HEDGE_COVER_OPTIONS_BP,
 } from '../data/constants'
 import { getScenario } from '../data/scenarios'
+import { TicketSplit } from './TicketSplit'
 import type { CostBreakdown, GameState } from '../engine'
 import { inflationBp } from '../engine/market'
 import { hedgePremium as engineHedgePremium } from '../engine/commands'
@@ -192,6 +193,7 @@ export function FinancePanel({ state }: { state: GameState }) {
     <div className="finance-page">
       <div className="page-heading"><h2>Finance</h2><span className="dim">Company totals</span></div>
       <dl className="company-summary"><div><dt>Cash now</dt><dd>{money(player.cash)}</dd></div><div><dt>Last quarter · net profit</dt><dd className={last ? tone(last.profit) : ''}>{last ? money(last.profit) : 'Not flown yet'}</dd></div><div><dt>Next quarter · planned profit</dt><dd className={tone(plan.profit)}>{money(plan.profit)}</dd></div><div><dt>Next quarter · ending cash</dt><dd>{money(plan.cashAfter)}</dd></div></dl>
+      {last && <TicketSplit airline={player} quarter={last} />}
       <CustomerIdentity airline={player} />
       {u && (
         <div data-testid="unit-economics">

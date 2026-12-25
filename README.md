@@ -95,6 +95,9 @@ npm run dev     # http://localhost:5173
   and loses the business and leisure travellers who notice; a premium fit wins
   them and, under rules 7, their fares. Dense pays on budget routes, premium on
   business routes.
+- **Paint your fleet.** The paint shop sets a colour, trim, scheme and tail
+  emblem that your aircraft wear everywhere. Rivals have liveries of their own,
+  and aircraft on order move down the maker's line until they get your paint.
 - **Talk to your rivals.** Every rival boss has an opinion of you. Call one to
   agree a truce, a codeshare or a risky understanding on fares, or to buy
   airport slots it does not use. Break your word and they remember.

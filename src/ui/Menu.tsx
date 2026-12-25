@@ -16,9 +16,7 @@ import {
   clearAllData, clearSaveAt, exportSave, importSave, listMpGames, listSaves, loadFame, nextFreeSlot,
   resumeMpGame, resumeSave, startGame, startLinkGame, type AnySave,
 } from './session'
-
-// Livery choices: the player's accent color across the whole UI.
-const LIVERY_COLORS = ['#4fa3ff', '#4fae62', '#d0636e', '#d8a052', '#9d7bd8', '#3fbfb0'] as const
+import { LIVERY_COLORS } from './livery'
 
 // How each rival plays, in a word a new player understands.
 const RIVAL_STYLE: Record<string, string> = {

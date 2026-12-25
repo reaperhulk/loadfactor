@@ -2258,6 +2258,7 @@ th { font-size:.78rem; letter-spacing:.02em; }
 .aircraft-art figcaption { font-size:.65rem; color:var(--dim); white-space:normal; }
 
 .aircraft-tail { fill:var(--livery,var(--accent,#d49b55)); }
+.aircraft-paint { fill:var(--livery,var(--accent,#d49b55)); }
 .aircraft-stripe { fill:none; stroke:var(--livery,var(--accent,#d49b55)); }
 
 .aircraft-cockpit,.aircraft-window { fill:#244457; }

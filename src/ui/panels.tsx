@@ -24,7 +24,7 @@ import {
   ROUTE_OVERHEAD_QUAD,
 } from '../data/constants'
 import { inflationBp } from '../engine/market'
-import { canWithdrawOrder, orderRefund } from '../engine/orders'
+import { ProductionLine } from './ProductionLine'
 import { cityPool, nextExpansion, slotFee, slotQueue, slotRent, slotsRemaining } from '../engine/slots'
 import {
   airlinesOnPair,
@@ -650,26 +650,7 @@ export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftI
       })()}
       <CabinLegend modern={(state.rulesVersion ?? 1) >= 5} />
       </>}
-      {view === 'orders' && <>{player.orders.length === 0 ? <div className="empty-state" data-testid="orders-empty"><p className="hint">No aircraft on order. Choose an aircraft in the market to compare purchase and lease options.</p>{onMarket && <button className="primary-action" data-testid="orders-open-market" onClick={onMarket}>Browse the aircraft market <span aria-hidden="true">→</span></button>}</div> : <div className="table-scroll"><table><thead><tr><th>Aircraft</th><th colSpan={5}>Delivery</th><th>Actions</th></tr></thead><tbody>          {player.orders.map((o) => {
-            const refund = orderRefund(o), withdraw = canWithdrawOrder(o)
-            return (
-              <tr key={`order-${o.id}`} className="dim">
-                <td>{getAircraftType(o.type).name}</td>
-                <td colSpan={5}>
-                  on order — delivers {inQuarters(o.quartersLeft)}
-                  {withdraw && <small className="hint"> · Full refund until you advance the quarter</small>}
-                </td>
-                <td>
-                  <ConfirmButton
-                    data-testid={`cancel-order-${o.id}`}
-                    label={o.leased ? 'cancel lease' : withdraw ? `cancel (${money(refund)} back · full refund)` : `cancel (${money(refund)} back)`}
-                    confirmLabel="sure?"
-                    onConfirm={() => dispatch({ type: withdraw ? 'withdraw_order' : 'cancel_order', orderId: o.id })}
-                  />
-                </td>
-              </tr>
-            )
-          })}</tbody></table></div>}</>}
+      {view === 'orders' && <>{player.orders.length === 0 ? <div className="empty-state" data-testid="orders-empty"><p className="hint">No aircraft on order. Choose an aircraft in the market to compare purchase and lease options.</p>{onMarket && <button className="primary-action" data-testid="orders-open-market" onClick={onMarket}>Browse the aircraft market <span aria-hidden="true">→</span></button>}</div> : <ProductionLine airline={player} />}</>}
       {view === 'catalog' && <><ReliabilityLegend modern={!!player.operationsPolicy} /><Shop state={state} /></>}
     </div>
   )

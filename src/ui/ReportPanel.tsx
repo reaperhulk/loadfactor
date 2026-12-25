@@ -187,7 +187,7 @@ function QuarterPage({ state, events, turn, onInspect }: { state: GameState; eve
                 <tr key={r.routeId}>
                   <td>{routeName(r.routeId)}</td>
                   <td>{r.pax.toLocaleString('en-US')}</td>
-                  <td className="dim">{r.transferPax}</td>
+                  <td className="dim">{r.transferPax.toLocaleString('en-US')}</td>
                   <td>{(r.loadFactorBp / 100).toFixed(0)}%</td>
                   <td>{money(r.revenue)}</td>
                   <td>{money(r.cost)}</td>

@@ -11,6 +11,7 @@ import { useInbox } from './inbox'
 import { Celebration, useCelebration } from './Celebration'
 import { planningForecast } from './forecast'
 import { forecastRange } from './forecastRange'
+import { LiveryContext, PLAIN } from './livery'
 import { AREA_PAGES, PAGE_LABELS, PAGE_SHORT_LABELS, areaFor, type WorkspaceArea, type WorkspacePage } from './workspace'
 import { DisplaySettings } from './DisplaySettings'
 import { Dialog } from './Dialog'
@@ -21,7 +22,7 @@ import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useRef, useState
 import { AIRCRAFT, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
 import { getScenario, objectiveOf } from '../data/scenarios'
-import { netWorth, networkCities, objectiveScore, quarterOf, yearOf } from '../engine/queries'
+import { netWorth, networkCities, objectiveQualified, objectiveScore, quarterOf, yearOf } from '../engine/queries'
 import { nextExpansion } from '../engine/slots'
 // Inspectors and the launch dialog are lazy like the report surfaces: they
 // open on a click, never on the first paint, and the eager shell has a
@@ -42,6 +43,7 @@ import { canEndQuarter, getLastSentLink, mpStatus, passSeat, receiveTurn, seatOr
   canUndo,
   dispatch,
   getChallengeTarget,
+  getLivery,
   getPlayerColor,
   getSession,
   undoLastAction,
@@ -84,6 +86,8 @@ const CapitalOutlook = lazy(loadCapitalOutlook)
 const CareerEnding = lazy(() => import('./CareerEnding').then((m) => ({ default: m.CareerEnding })))
 const loadPostcardsPanel = () => import('./PostcardsPanel').then(m=>({default:m.PostcardsPanel}))
 const PostcardsPanel = lazy(loadPostcardsPanel)
+const loadPaintShop = () => import('./PaintShop').then(m=>({default:m.PaintShop}))
+const PaintShop = lazy(loadPaintShop)
 const loadProjectsPanel = () => import('./ProjectsPanel').then(m=>({default:m.ProjectsPanel}))
 const ProjectsPanel = lazy(loadProjectsPanel)
 // Navigation keeps the desk and route editor mounted. Their subscriptions
@@ -115,13 +119,18 @@ function MuteToggle() {
 // Final standings, ranked — the scenario is a race, show the podium.
 // The objective as a bar, not just two numbers: how far along the era's own
 // scoring you are, read in one glance from the HUD.
-function ObjectiveBar({ value, target }: { value: number; target: number }) {
+function ObjectiveBar({ value, target, qualified }: { value: number; target: number; qualified: boolean }) {
   const pct = target > 0 ? Math.max(0, Math.min(100, Math.round((value * 100) / target))) : 0
-  return (
+  // Past the target the bar rescales, so a lead keeps growing instead of a
+  // full bar saying nothing for the rest of the career.
+  const mark = value > target && target > 0 ? Math.round((target * 100) / value) : null
+  return (<>
     <span className="objective-bar" data-testid="objective-bar" aria-hidden="true">
       <span className={`objective-fill${pct >= 100 ? ' met' : ''}`} style={{ width: `${pct}%` }} />
+      {mark !== null && <i style={{ left: `${mark}%` }} />}
     </span>
-  )
+    {pct >= 100 && qualified && <span className="objective-met" data-testid="objective-met">✓ met{value >= target * 2 ? `, ×${(value / target).toFixed(1)}` : ''}</span>}
+  </>)
 }
 
 // Keep animation state in the two text leaves. Updating a balance must not
@@ -286,7 +295,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [setTab])
   const livery = getPlayerColor()
-  return <main className={`game game-shell era-${Math.min(2000, Math.max(1960, Math.floor(yearOf(state) / 10) * 10))}`} style={livery ? ({ '--livery': livery } as React.CSSProperties) : undefined}>
+  return <LiveryContext value={getLivery() ?? PLAIN}><main className={`game game-shell era-${Math.min(2000, Math.max(1960, Math.floor(yearOf(state) / 10) * 10))}`} style={livery ? ({ '--livery': livery } as React.CSSProperties) : undefined}>
     {/* First tab stop: past the header, status strip and both nav rows
         straight into the page being worked on. */}
     <a className="skip-link" href="#workspace-content" data-testid="skip-link" onClick={(e) => { e.preventDefault(); document.getElementById('workspace-content')?.focus() }}>Skip to content</a>
@@ -381,7 +390,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
           {scenario.objective.kind === 'netWorth' ? (
             <>
               <AnimatedMoney value={netWorth(player)} /> <span className="hud-target">/ {money(objectiveOf(scenario.id, state.rulesVersion).target)}</span>
-              <ObjectiveBar value={netWorth(player)} target={objectiveOf(scenario.id, state.rulesVersion).target} />
+              <ObjectiveBar value={netWorth(player)} target={objectiveOf(scenario.id, state.rulesVersion).target} qualified={objectiveQualified(state, player)} />
             </>
           ) : (
             <>
@@ -395,6 +404,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               <ObjectiveBar
                 value={objectiveScore(player, scenario.objective.kind)}
                 target={objectiveOf(scenario.id, state.rulesVersion).target}
+                qualified={objectiveQualified(state, player)}
               />
             </>
           )}
@@ -572,6 +582,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         {visited.has('rivals') && <section className="workspace-page" hidden={tab !== 'rivals'} data-testid="page-rivals"><Suspense fallback={<p role="status">Loading rival intelligence…</p>}><RivalsPanel state={state} /></Suspense></section>}
         {visited.has('operations') && <section className="workspace-page" hidden={tab !== 'operations'} data-testid="page-operations"><Suspense fallback={<p role="status">Preparing operations calendar…</p>}><OperationsBoard state={state} active={tab==='operations'} /></Suspense></section>}
         {visited.has('outlook') && <section className="workspace-page" hidden={tab !== 'outlook'} data-testid="page-outlook"><Suspense fallback={<p role="status">Preparing capital outlook…</p>}><CapitalOutlook state={state} active={tab==='outlook'} /></Suspense></section>}
+        {visited.has('paint') && <section className="workspace-page" hidden={tab !== 'paint'} data-testid="page-paint"><Suspense fallback={<p role="status">Opening the hangar doors…</p>}><PaintShop state={state} /></Suspense></section>}
         {visited.has('postcards') && <section className="workspace-page" hidden={tab !== 'postcards'} data-testid="page-postcards"><Suspense fallback={<p role="status">Sorting the post…</p>}><PostcardsPanel state={state} seat={seat} rack={session.postcards[seat] ?? {}} onCity={(id) => { setTab('map'); setSelectedCity(id) }} /></Suspense></section>}
         {visited.has('projects') && <section className="workspace-page" hidden={tab !== 'projects'} data-testid="page-projects"><Suspense fallback={<p role="status">Loading projects…</p>}><ProjectsPanel state={state} active={tab === 'projects'} /></Suspense></section>}
         {visited.has('finance') && <section className="workspace-page" hidden={tab !== 'finance'} data-testid="page-finance"><Suspense fallback={<p role="status">Loading finances…</p>}><FinancePanel state={state} /></Suspense></section>}
@@ -685,7 +696,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         </Dialog>
       )}
 
-  </main>
+  </main></LiveryContext>
 }
 
 export function App() {
