@@ -1,6 +1,6 @@
 // The last screen of a career: what happened, how it compares, and the
 // company history that got it there.
-import { useMemo } from 'react'
+import { lazy, Suspense, useMemo } from 'react'
 import { ACHIEVEMENTS } from './achievements'
 import { getAircraftType } from '../data/aircraft'
 import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
@@ -22,6 +22,8 @@ import { RaceChart } from './Sparkline'
 import { article, shipName } from './shipNames'
 import { careerStory, epitaph } from './story'
 import './ending.css'
+
+const RouteMap = lazy(() => import('./RouteMap').then((m) => ({ default: m.RouteMap })))
 
 export function CareerEnding({ state, earned, onWatchReplay }: { state: GameState; earned: string[]; onWatchReplay: (r: Replay) => void }) {
   const seat = viewSeat(), me = state.airlines[seat]!, scenario = getScenario(state.scenario)
@@ -109,6 +111,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
         {story.length > 1 && <section><h3>The company history</h3>
           <ol className="ending-story" data-testid="ending-story">{story.map((c) => <li key={`${c.turn}-${c.title}`} className={c.tone}><time>{date(c.turn)}</time><div><strong>{c.title}</strong><span>{c.detail}</span></div></li>)}</ol>
         </section>}
+        {me.routes.length > 0 && <section><h3>Your route map</h3><Suspense fallback={<p className="dim">Printing the route map…</p>}><RouteMap state={state} seat={seat} /></Suspense></section>}
         <dl className="ending-figures" data-testid="career-summary">
           <div><dt>In business</dt><dd>{state.turn >= 4 ? plural(Math.floor(state.turn / 4), 'year') : plural(state.turn, 'quarter')}</dd></div>
           <div><dt>Passengers flown</dt><dd>{count(total((h) => h.pax))}</dd></div>

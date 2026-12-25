@@ -19,9 +19,11 @@ console.log(`initial bundle ${Math.ceil(bytes / 1024)} KiB gzip (reported, not g
 // ~77 KiB of the chunk is the flat coastline itself; the globe geometry would
 // add ~80 KiB more, so the budget sits well clear of the code's own growth
 // and well short of that regression.
-const map = readdirSync(new URL('assets/', dist)).find((name) => /^MapView-.*\.js$/.test(name))
-if (!map) throw new Error('could not find the production map chunk')
-const mapBytes = gzipSync(readFileSync(new URL(`assets/${map}`, dist))).byteLength
+// The coastline is its own chunk because the printed route map shares it.
+const assets = readdirSync(new URL('assets/', dist))
+const parts = [/^MapView-.*\.js$/, /^worldmap\.gen-.*\.js$/].map((name) => assets.find((file) => name.test(file)))
+if (parts.includes(undefined)) throw new Error('could not find the production map chunks')
+const mapBytes = parts.reduce((sum, file) => sum + gzipSync(readFileSync(new URL(`assets/${file}`, dist))).byteLength, 0)
 const mapBudgetKiB = 100
 if (mapBytes > mapBudgetKiB * 1024) throw new Error(`flat map ${Math.ceil(mapBytes / 1024)} KiB gzip exceeds ${mapBudgetKiB} KiB budget`)
 console.log(`flat map ${Math.ceil(mapBytes / 1024)} KiB gzip (budget ${mapBudgetKiB} KiB; globe loaded on demand)`)

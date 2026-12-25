@@ -1,5 +1,5 @@
 // Every city you have flown to, as the poster in its ticket-office window.
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { CITIES, REGION_NAMES, getCity } from '../data/cities'
 import type { GameState } from '../engine'
 import { quarterOf, yearOf } from '../engine/queries'
@@ -7,15 +7,21 @@ import { Dialog } from './Dialog'
 import { Poster } from './Poster'
 import { shelves, type Rack } from './postcards'
 
+const RouteMap = lazy(() => import('./RouteMap').then((m) => ({ default: m.RouteMap })))
+
 const stampAt = (state: GameState, turn: number): string => `Q${quarterOf({ ...state, turn })} ${yearOf({ ...state, turn })}`
 
 export function PostcardsPanel({ state, seat, rack, onCity }: { state: GameState; seat: number; rack: Rack; onCity: (cityId: string) => void }) {
-  const [open, setOpen] = useState<string | null>(null)
+  const [open, setOpen] = useState<string | null>(null), [print, setPrint] = useState(false)
   const airline = state.airlines[seat]!, have = Object.keys(rack).length
   return (
     <section className="postcards" data-testid="postcards">
       <div className="page-heading"><div><span className="eyebrow">Network</span><h2>Postcards <span>{have}</span></h2></div><span className="dim">{have} of {CITIES.length} cities</span></div>
       <p className="hint">{have ? 'One from every city your passengers have landed in, stamped with the quarter of the first flight.' : 'Every city you fly to sends one back. The first arrive with your first quarter’s report.'}</p>
+      {airline.routes.length > 0 && <p><button data-testid="print-route-map" data-cue="paper" onClick={() => setPrint(true)}>Print your route map</button></p>}
+      {print && <Dialog label="Route map" className="gameover-overlay" testId="route-map-dialog" onClose={() => setPrint(false)}>
+        <div className="poster-large" onClick={(e) => e.stopPropagation()}><Suspense fallback={<p role="status">Printing the route map…</p>}><RouteMap state={state} seat={seat} /></Suspense><div className="dialog-actions"><button data-dialog-initial-focus onClick={() => setPrint(false)}>Close</button></div></div>
+      </Dialog>}
       {shelves(rack).filter((s) => s.have.length > 0).sort((a, b) => b.have.length - a.have.length).map((s) => (
         <section key={s.region} className="postcard-region" data-testid={`postcards-${s.region}`}>
           <header><h3>{REGION_NAMES[s.region]}</h3><span className="dim">{s.missing.length ? `${s.have.length} of ${s.have.length + s.missing.length}` : 'The full set'}</span></header>

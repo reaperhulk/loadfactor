@@ -109,6 +109,8 @@ npm run dev     # http://localhost:5173
   emblem that your aircraft wear everywhere. Rivals have liveries of their own,
   and aircraft on order move down the maker's line until they get your paint.
   Every aircraft carries a name from the theme you pick, or one you write.
+- **Print your route map.** Postcards and the end of a career both offer the
+  network as a ticket-office poster, saved as a picture.
 - **Play for a medal.** Beating the target and finishing first is bronze. Silver
   and gold ask for more, and the goal bar aims at the next one all career.
 - **Read all about it.** Each quarter closes with a newspaper front page written

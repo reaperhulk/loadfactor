@@ -31,3 +31,26 @@ for (const width of [1440, 390]) test(`postcards ${width}px: plan by poster, fly
   await openPanel(page, 'postcards')
   await expect(page.getByTestId('postcards')).toContainText('2 of 164 cities')
 })
+
+for (const width of [1440, 390]) test(`route map ${width}px: prints the network and saves it as a picture`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 })
+  await page.goto('/')
+  await page.getByTestId('start-jet_age').click()
+  await openPanel(page, 'postcards')
+  // Nothing to print before the first route.
+  await expect(page.getByTestId('print-route-map')).toHaveCount(0)
+  await page.evaluate(() => {
+    const me = window.__harness.getState()!.airlines[0]!
+    window.__harness.dispatch({ type: 'open_route', from: me.hq, to: 'ORD', aircraftId: me.fleet[0]!.id, frequency: 7 })
+    window.__harness.dispatch({ type: 'open_route', from: me.hq, to: 'MIA', aircraftId: me.fleet[1]!.id, frequency: 7 })
+  })
+  const skip = page.getByTestId('skip-celebration')
+  if (await skip.isVisible()) await skip.click()
+  await openPanel(page, 'postcards')
+  await page.getByTestId('print-route-map').click()
+  const sheet = page.getByTestId('route-map').getByRole('img', { name: /3 cities and 2 routes/ })
+  await expect(sheet).toContainText('Chicago')
+  expect(await page.getByTestId('route-map-dialog').evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true)
+  const [file] = await Promise.all([page.waitForEvent('download'), page.getByTestId('save-route-map').click()])
+  expect(file.suggestedFilename()).toBe('meridian-air-route-map.png')
+})
