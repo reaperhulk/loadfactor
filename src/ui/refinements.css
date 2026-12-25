@@ -88,11 +88,15 @@
 .trend-row > .dim:first-child { width:auto; min-width:5.5rem; flex-shrink:0; }
 .trend-row .sparkline { flex-shrink:0; }
 
-/* The narrowest phones (320px) cannot fit the ownership key beside the
-   map-colour select and the zoom column: the key wraps to three lines and
-   slides under the controls. The rivals page carries the same colours. */
-@media(max-width:360px) {
-  .map-owner-key { display:none; }
+/* The key opens on request where the map is small. */
+.map-key-toggle { display:none; }
+@media(max-width:700px) {
+  .game-shell .map-data-control { width:auto; }
+  .game-shell .map-data-control label { display:inline-block; }
+  .game-shell .map-data-control select { min-width:0; width:12.5rem; }
+  .game-shell .map-data-control:has(.map-key-toggle) select { width:9rem; }
+  .game-shell .map-key-toggle { display:inline-block; min-height:40px; margin-left:6px; padding:0 12px; font-size:.78rem; }
+  .game-shell .map-key-toggle[aria-expanded=true] { border-color:var(--accent); }
 }
 
 /* The poster shares the existing card height. Keep the copy on solid ink. */

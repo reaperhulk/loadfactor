@@ -386,6 +386,23 @@ test('the ownership key leads with the player; rivals read at world zoom', async
   expect(Math.min(...players)).toBeGreaterThanOrEqual(rival.width - 0.4)
 })
 
+test('on a phone the key waits to be asked and leaves the map clear', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.addInitScript(quiet)
+  await page.goto('/')
+  await page.getByTestId('start-jet_age').click()
+  await openPanel(page, 'map')
+  const control = page.locator('.map-data-control'), height = async () => (await control.boundingBox())!.height
+  await expect(page.getByTestId('map-ownership-key')).toHaveCount(0)
+  expect(await height()).toBeLessThan(60)
+  await page.getByTestId('map-key-toggle').click()
+  await expect(page.getByTestId('map-ownership-key')).toContainText('(you)')
+  await page.getByTestId('map-key-toggle').click()
+  // A lens means nothing without its key, so picking one brings it.
+  await page.getByLabel('map colors', { exact: true }).selectOption('load')
+  await expect(page.getByTestId('map-data-legend')).toBeVisible()
+})
+
 test('metric lenses use the colour-blind-safe scale, with a steady key', async ({ page }, info) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.addInitScript(quiet)

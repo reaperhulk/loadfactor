@@ -2,7 +2,7 @@
 // buttons, the quarter-result caption, globe loading status, the map-colors
 // picker with its key, and the minimap inset.
 
-import type { Dispatch, RefObject, SetStateAction } from 'react'
+import { useState, type Dispatch, type RefObject, type SetStateAction } from 'react'
 import { WORLD_PATH } from '../../../data/worldmap.gen'
 import { Icon } from '../../Icon'
 import { MapLegend, type MapEventEntry, type MapOwner } from '../../legends'
@@ -126,17 +126,21 @@ export function MapColors({
   owners: readonly MapOwner[]
   events: readonly MapEventEntry[]
 }) {
+  // On a phone the key covers a fifth of the map, so there it waits to be asked.
+  const [keyOpen, setKeyOpen] = useState(() => !window.matchMedia('(max-width: 700px)').matches)
+  const showKey = keyOpen || lens !== 'none'
   return (
     <div className="map-data-control">
       <label>Map colors <select aria-label="map colors" value={lens} onChange={(e) => setLens(e.target.value as typeof lens)}>
         <option value="none">Ownership</option><option value="load">Load factor</option><option value="profit">Route margin</option><option value="season">Season</option><option value="demand">Unserved demand</option>
       </select></label>
-      <MapLegend
+      {lens === 'none' && <button type="button" className="map-key-toggle" data-testid="map-key-toggle" aria-expanded={keyOpen} onClick={() => setKeyOpen(!keyOpen)}>Key</button>}
+      {showKey && <MapLegend
         lens={lens}
         opportunities={opportunities.length}
         owners={owners}
         events={events}
-      />
+      />}
       {children}
     </div>
   )
