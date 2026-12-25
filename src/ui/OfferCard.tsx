@@ -62,6 +62,7 @@ function OfferItem({ state, offer }: { state: GameState; offer: WorldOffer }) {
         </span>
       </p>
       <button
+        data-cue="stamp"
         data-testid={`offer-accept-${offer.id}`}
         disabled={!affordable}
         title={affordable ? undefined : 'not enough cash for the up-front payment'}

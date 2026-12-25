@@ -96,7 +96,7 @@ export function DiplomacyCall({ state, rivalId, onClose }: { state: GameState; r
                   {live
                     ? <ConfirmButton data-testid={`end-${id}`} label="Break it" confirmLabel="Break your word?" onConfirm={() => act({ type: 'end_pact', rival: rivalId, pact: id }, 'betrayed')} />
                     : quote.ok
-                      ? <button className="primary-action" data-testid={`propose-${id}`} onClick={() => act({ type: 'propose_pact', rival: rivalId, pact: id }, 'agreed')}>{quote.priceK ? `Agree for ${money(quote.priceK)}` : 'Agree'}</button>
+                      ? <button className="primary-action" data-cue="stamp" data-testid={`propose-${id}`} onClick={() => act({ type: 'propose_pact', rival: rivalId, pact: id }, 'agreed')}>{quote.priceK ? `Agree for ${money(quote.priceK)}` : 'Agree'}</button>
                       : <span className="deal-no dim">{quote.reason === 'insufficient cash' ? `They want ${money(quote.priceK)}` : quote.reason!.startsWith('standing') ? `Not yet: they want to like you more (${signed(quote.needs)})` : quote.reason!.includes('already') ? 'Covered by your codeshare' : `No: ${quote.reason}`}</span>}
                 </li>
               )
@@ -107,7 +107,7 @@ export function DiplomacyCall({ state, rivalId, onClose }: { state: GameState; r
             {sales.length > 0 && <><p className="hint">Dearer than the airport authority, but there is no waiting list.</p><ul>{sales.map((s) => {
               const held = slotsHeld(me, s.city)
               return <li key={s.city}><span><strong>{getCity(s.city).name}</strong> <small className="dim">{held ? `you use ${slotsUsed(me, s.city)} of ${held}` : 'new to you'}</small></span>{s.ok || s.reason === 'insufficient cash'
-                ? <button data-testid={`buy-slots-${s.city}`} disabled={!s.ok} onClick={() => act({ type: 'buy_slots', rival: rivalId, city: s.city }, 'sold')}>{plural(s.slots, 'slot')} for {money(s.priceK)}</button>
+                ? <button data-cue="stamp" data-testid={`buy-slots-${s.city}`} disabled={!s.ok} onClick={() => act({ type: 'buy_slots', rival: rivalId, city: s.city }, 'sold')}>{plural(s.slots, 'slot')} for {money(s.priceK)}</button>
                 : <span className="dim">Not to you, not now</span>}</li>
             })}</ul></>}
           </details>

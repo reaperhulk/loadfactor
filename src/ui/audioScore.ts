@@ -205,9 +205,17 @@ const CUES: Record<string, (at: number) => void> = {
   },
   defeat: (at) => { for (const [i, n] of [57, 53, 50, 45].entries()) tone(hz(n), at + i * 0.3, i === 3 ? 1.8 : 0.6, 0.11, 'triangle', 'effects') },
   tap: (at) => burst(at, 0.018, 0.035, 1700, 1100, 1.4, 'effects', 0.001),
+  // A broadsheet shaken open and folded back.
+  paper: (at) => { for (const [i, t] of [0, 0.07, 0.19, 0.25].entries()) burst(at + t, 0.11, 0.05 - i * 0.008, 2600 + i * 500, 5200 - i * 700, 0.8, 'effects', 0.02) },
+  // Two rings of a desk telephone: a pair of small bells, struck fast.
+  ring: (at) => { for (const start of [0, 0.42]) for (let i = 0; i < 7; i++) tone(i % 2 ? 1320 : 1108, at + start + i * 0.04, 0.05, 0.028, 'triangle', 'effects') },
+  // A spray gun across a panel.
+  spray: (at) => burst(at, 0.42, 0.045, 5200, 7000, 0.9, 'effects', 0.06),
+  // Ink on a signed contract.
+  stamp: (at) => { tone(82, at, 0.14, 0.2, 'sine', 'effects'); burst(at, 0.05, 0.1, 500, 260, 0.9, 'effects', 0.001); burst(at + 0.22, 0.05, 0.02, 1800, 1400, 1, 'effects', 0.004) },
 }
 // Texture never ducks the music or holds back the cue that follows it.
-const TEXTURE = new Set(['flap', 'tap'])
+const TEXTURE = new Set(['flap', 'tap', 'paper', 'ring', 'spray', 'stamp'])
 export function playCue(name: string): void {
   if (!context || context.state !== 'running' || muted || document.hidden) return
   const cue = CUES[name]

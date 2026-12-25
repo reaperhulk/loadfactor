@@ -14,7 +14,7 @@ export function DeskWindow({ state, onRead }: { state: GameState; onRead: () => 
   return (
     <div className="desk-window" data-testid="desk-window">
       <CampusScene projects={state.airlines[seat]!.projects} livery={getPlayerColor() ?? '#d87457'} quarter={quarterOf(state)} year={yearOf(state)} />
-      {page && <button className="desk-paper" data-testid="desk-paper" onClick={onRead}><small>{page.masthead} · {page.date}</small><strong>{page.lead.headline}</strong><span>Read last quarter’s report</span></button>}
+      {page && <button className="desk-paper" data-cue="paper" data-testid="desk-paper" onClick={onRead}><small>{page.masthead} · {page.date}</small><strong>{page.lead.headline}</strong><span>Read last quarter’s report</span></button>}
     </div>
   )
 }

@@ -31,7 +31,7 @@ export function PaintShop({ state }: { state: GameState }) {
           <div className="paint-name"><strong>{me.name}</strong><small>{getAircraftType(type).name}</small></div>
         </div>
         {types.length > 1 && <div className="paint-types" role="group" aria-label="Aircraft on show">{types.map((t) => <button key={t} aria-pressed={t === type} className={t === type ? 'active' : ''} onClick={() => setChosen(t)}>{getAircraftType(t).name}</button>)}</div>}
-        <div className="paint-options">
+        <div className="paint-options" data-cue="spray">
           <section><h3>Main colour</h3><div className="paint-swatches">{PAINT_COLORS.map((c, i) => swatch(c, c === color, c ? `Main colour ${i}` : 'House colour, follows the era', () => setPaint(c, livery)))}</div></section>
           <section><h3>Trim</h3><div className="paint-swatches">{TRIM_COLORS.map((c, i) => swatch(c, c === livery.trim, `Trim colour ${i + 1}`, () => paint({ trim: c })))}</div></section>
           <section><h3>Scheme</h3><div className="paint-schemes">{SCHEMES.map((s) => (
@@ -47,8 +47,8 @@ export function PaintShop({ state }: { state: GameState }) {
         </div>
       </LiveryContext>
       <p className="paint-actions">
-        <button data-testid="paint-surprise" onClick={() => setPaint(pick(PAINT_COLORS), { scheme: pick(SCHEMES).id, emblem: pick(EMBLEMS).id, trim: pick(TRIM_COLORS) })}>🎲 Surprise me</button>{' '}
-        <button onClick={() => setPaint(null, null)} disabled={!color && !getLivery()}>Back to factory paint</button>
+        <button data-cue="spray" data-testid="paint-surprise" onClick={() => setPaint(pick(PAINT_COLORS), { scheme: pick(SCHEMES).id, emblem: pick(EMBLEMS).id, trim: pick(TRIM_COLORS) })}>🎲 Surprise me</button>{' '}
+        <button data-cue="spray" onClick={() => setPaint(null, null)} disabled={!color && !getLivery()}>Back to factory paint</button>
       </p>
       <p className="hint">Paint is free and changes no numbers. Your aircraft wear it everywhere in this career.</p>
       <h3>On the other side of the ramp</h3>

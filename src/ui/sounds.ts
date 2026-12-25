@@ -79,9 +79,11 @@ export function installSounds(): void {
     if (document.hidden) suspendScore()
     else if (!muted) resumeScore()
   })
-  // A quiet click under every button, below the moment cues.
+  // A quiet click under every button, below the moment cues. A control that
+  // stands for a thing (a phone, a newspaper) names its own with data-cue.
   document.addEventListener('click', (e) => {
-    if (e.target instanceof Element && e.target.closest('button, summary, input[type=checkbox]')) playCue('tap')
+    const control = e.target instanceof Element ? e.target.closest('button, summary, input[type=checkbox]') : null
+    if (control) playCue(control.closest<HTMLElement>('[data-cue]')?.dataset.cue ?? 'tap')
   }, { passive: true })
   let lastEvents: GameEvent[] | null = null
   subscribe(() => {

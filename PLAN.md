@@ -1190,7 +1190,7 @@ entered service after 1995, and a new 747-200B was still on the price list in
 connecting-hub policy winning less and the premium one more. Net worth runs
 higher in long eras, so three medal marks and the runaway cap (10 to 11 times
 the reference worth) moved.
-A bot that signs every launch offer finished ahead in 13 of 16 careers and
-behind in 3. The full matrix is `fixtures/balance-v10-report.json`.
+A bot that signs every launch offer finished ahead in 11 of 16 careers and
+behind in 5. The full matrix is `fixtures/balance-v10-report.json`.
 
 Tests: `rulesV10.test.ts`; `e2e/launch.spec.ts` covers signing and the bases page.

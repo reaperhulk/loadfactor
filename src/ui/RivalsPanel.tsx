@@ -387,7 +387,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
               {modern && !rival.bankrupt && rival.controller === 'rival' && <>
                 <Standing rival={rival} seat={viewSeat()} />
                 <Agreements state={state} rival={rival} seat={viewSeat()} />
-                <p><button data-testid={`call-${rival.id}`} disabled={state.phase !== 'planning'} onClick={() => setCalling(rival.id)}>📞 Call {bossOf(state, rival).name.split(' ')[0]}</button></p>
+                <p><button data-cue="ring" data-testid={`call-${rival.id}`} disabled={state.phase !== 'planning'} onClick={() => setCalling(rival.id)}>📞 Call {bossOf(state, rival).name.split(' ')[0]}</button></p>
               </>}
               {!rival.bankrupt && <RivalAircraft state={state} rivalId={rival.id} />}
               <p className="dim">{PERSONALITY_BLURBS[rival.personality] ?? rival.personality}</p>
