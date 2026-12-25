@@ -23,3 +23,7 @@
 .firework { position: absolute; width: 5px; height: 5px; border-radius: 50%; opacity: 0; animation: firework 1.5s ease-out forwards;
   box-shadow: 0 -34px, 24px -24px, 34px 0, 24px 24px, 0 34px, -24px 24px, -34px 0, -24px -24px, 0 -18px, 13px 13px, -13px 13px, 17px -6px, -17px -6px; }
 @keyframes firework { 0% { transform: scale(.05); opacity: 1; } 55% { opacity: 1; } 100% { transform: scale(1.35) translateY(8px); opacity: 0; } }
+
+/* The same landmark, on the map beside its airport. */
+.map .landmark-sign { fill: #ffd98a; stroke: #14242d; stroke-width: 2.4px; paint-order: stroke; vector-effect: non-scaling-stroke; pointer-events: none; }
+.map .landmark-sign.building { fill: none; stroke: #ffd98a; stroke-width: 1px; opacity: .8; }

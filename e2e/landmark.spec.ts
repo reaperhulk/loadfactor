@@ -37,6 +37,9 @@ for (const width of [1280, 390]) test(`giving a city a landmark, ${width}px`, as
   if (await close.isVisible()) await close.click()
   await openPanel(page, 'projects')
   await expect(page.getByTestId('landmark-garden')).toContainText('Open since 1960 Q3. Your gift')
+  await openPanel(page, 'map')
+  await expect(page.getByTestId('landmark-sign-MIA')).toHaveCount(1)
+  await expect(page.locator('[data-city=MIA]')).toHaveAttribute('aria-label', /botanical garden/)
 })
 
 test('an opening gets the stage, and a link to what stands there', async ({ page }) => {

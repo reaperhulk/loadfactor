@@ -3,6 +3,7 @@
 // collision-placed labels.
 
 import { distanceKm, type City } from '../../../data/cities'
+import { getLandmark, type LandmarkId } from '../../../data/landmarks'
 import type { Airline, GameState } from '../../../engine'
 import { slotsHeld } from '../../../engine/queries'
 import { labelBox, placeLabels, type Box, type LabelPlacement } from '../../labels'
@@ -10,6 +11,17 @@ import { cityMass, cityTier } from '../../mapStyle'
 import { viewSeat } from '../../session'
 import type { GlobePoint } from '../globe'
 import { slotsUsedAt } from '../projection'
+
+// A landmark small enough to stand beside its airport: base at 0,0 and about
+// twelve units tall.
+const LANDMARK_SIGNS: Record<LandmarkId, string> = {
+  garden: 'M-6 0V-3A6 6 0 0 1 6-3V0zM-1-9h2v-2h-2z',
+  observatory: 'M-5 0V-4H5V0zM-5-5A5 5 0 0 1 5-5zM1-9l4-3 1.6 2-3.6 3z',
+  opera: 'M-7 0C-6-5-4-7-2-8-1-5-2-2-4 0zM-3 0C-2-6 0-9 3-11 4-6 3-2 0 0zM2 0C3-4 5-6 7-7 8-4 7-1 5 0z',
+  museum: 'M-7-6 0-11 7-6zM-6-5h2.4v4H-6zM-1.2-5h2.4v4h-2.4zM3.6-5H6v4H3.6zM-7-1H7V0H-7z',
+  bridge: 'M-6-11h2V0h-2zM4-11h2V0H4zM-9-3H9v1.8H-9zM-4-10Q0-3 4-10V-8Q0-1-4-8z',
+  tower: 'M-3 0-1.6-9H1.6L3 0zM-.6-9V-14H.6V-9zM-3-10H3v1.6H-3z',
+}
 
 export function CityMarkers({
   state,
@@ -69,6 +81,8 @@ export function CityMarkers({
         const served = player.routes.some((rt) => rt.from === c.id || rt.to === c.id)
         const base = player.bases?.some((b) => b.city === c.id && b.opensTurn <= state.turn)
         const owned = player.stakes?.find((s) => s.city === c.id)?.lots ?? 0
+        const landmark = state.world.landmarks?.find((l) => l.city === c.id)
+        const landmarkOpen = landmark !== undefined && landmark.opensTurn <= state.turn
         const status =
           c.id === player.hq
             ? 'your headquarters'
@@ -93,7 +107,7 @@ export function CityMarkers({
             tabIndex={c.id === tabStop ? 0 : -1}
             data-city={c.id}
             data-hq={c.id === player.hq || undefined}
-            aria-label={`${c.name} (${c.id}), ${status}${isTarget ? ', a route can open here' : ''}${load >= 1 ? ', airport full' : ''}${owned ? `, you own ${owned * 10}% of the airport` : ''}`}
+            aria-label={`${c.name} (${c.id}), ${status}${isTarget ? ', a route can open here' : ''}${load >= 1 ? ', airport full' : ''}${owned ? `, you own ${owned * 10}% of the airport` : ''}${landmark ? `, ${getLandmark(landmark.id).name.toLowerCase()}${landmarkOpen ? '' : ' being built'}` : ''}`}
             aria-pressed={selected === c.id}
           >
             {selected === c.id && (
@@ -137,6 +151,14 @@ export function CityMarkers({
               >
                 {base ? '☆' : '★'}
               </text>
+            )}
+            {landmark && (
+              <path
+                d={LANDMARK_SIGNS[landmark.id]}
+                transform={`translate(${p.X - r - 7 / uiScale} ${p.Y - r / 2}) scale(${1.05 / uiScale})`}
+                className={landmarkOpen ? 'landmark-sign' : 'landmark-sign building'}
+                data-testid={`landmark-sign-${c.id}`}
+              />
             )}
             <circle
               data-testid={`city-${c.id}`}
