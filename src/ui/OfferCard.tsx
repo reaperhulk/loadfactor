@@ -61,6 +61,7 @@ function OfferItem({ state, offer }: { state: GameState; offer: WorldOffer }) {
           {decideWithin(offer.expiresTurn, state)}
         </span>
       </p>
+      <div className="offer-answers">
       <button
         data-cue="stamp"
         data-testid={`offer-accept-${offer.id}`}
@@ -69,10 +70,11 @@ function OfferItem({ state, offer }: { state: GameState; offer: WorldOffer }) {
         onClick={() => dispatch({ type: 'accept_offer', offerId: offer.id })}
       >
         ✔ {offer.kind === 'pact' ? 'Agree' : offer.kind === 'launch_customer' ? 'Sign for the first ones' : 'Take the deal'}
-      </button>{' '}
+      </button>
       <button data-testid={`offer-decline-${offer.id}`} onClick={() => dispatch({ type: 'decline_offer', offerId: offer.id })}>
         ✕ {offer.kind === 'pact' ? 'Not today' : offer.kind === 'launch_customer' ? 'Let others go first' : 'Pass'}
       </button>
+      </div>
     </div>
   )
 }

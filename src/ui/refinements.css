@@ -178,3 +178,4 @@
 .next-markets article > div:last-child { padding: 10px 12px; } .game-shell .next-markets p { margin: 3px 0 8px; font-size: .84rem; }
 .sale-note { display: block; margin: 2px 0; }
 .offer-aircraft { max-width: 320px; margin: 4px 0 8px; } .offer-aircraft .aircraft-art { margin: 0; }
+.offer-answers { display: flex; flex-wrap: wrap; gap: 8px; }

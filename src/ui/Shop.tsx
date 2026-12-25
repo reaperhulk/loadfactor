@@ -93,7 +93,7 @@ export function Shop({ state }: { state: GameState }) {
               const bestBreakeven = Math.min(...rows.map((r) => r.breakevenBp ?? Infinity))
               return rows.map(({ t, cost, seats, outOfRange, perSeat, breakevenBp }) => (
                 <tr key={t.id} className={outOfRange ? 'dim' : ''}>
-                  <td><strong>{t.name}</strong>{year - t.availableFrom < 2 && t.availableFrom > 1957 && <small className="sale-note pos">New: passengers pay attention</small>}{t.availableTo === year && <small className="sale-note">Last year on sale</small>}<AircraftArt type={t.id} /></td>
+                  <td><div><strong>{t.name}</strong>{year - t.availableFrom < 2 && t.availableFrom > 1957 && <small className="sale-note pos">New: passengers pay attention</small>}{t.availableTo === year && <small className="sale-note">Last year on sale</small>}</div><AircraftArt type={t.id} /></td>
                   <td data-label="Seats">{t.seats}</td>
                   <td data-label="Range">{t.rangeKm}km</td>
                   <td data-label="Speed">{t.speedKmh}km/h</td>
