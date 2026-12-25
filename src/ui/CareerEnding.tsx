@@ -6,6 +6,7 @@ import { getAircraftType } from '../data/aircraft'
 import { careerQuarters, flyOnBlocked } from '../engine/encore'
 import { ENCORE_QUARTERS } from '../data/constants'
 import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
+import { HOUSE_RULES } from '../data/houseRules'
 import { medalWon, nextMark } from '../data/medals'
 import { MedalArt } from './MedalArt'
 import type { GameState, Replay } from '../engine'
@@ -62,7 +63,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
   const duel = getChallengeTarget()
   const next = won ? SCENARIOS[SCENARIOS.findIndex((s) => s.id === state.scenario) + 1] : undefined
   const unlocked = !encore && next && SCENARIOS.some((s) => s.id === state.scenario) ? next : undefined
-  const again = () => { const color = getPlayerColor() ?? undefined, livery = getLivery() ? { ...getLivery()!, given: {} } : undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color, livery, rivals: state.rivalry }) }
+  const again = () => { const color = getPlayerColor() ?? undefined, livery = getLivery() ? { ...getLivery()!, given: {} } : undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color, livery, rivals: state.rivalry, house: state.house }) }
   return (
     <Dialog label="Career results" className="gameover-overlay" testId="gameover-overlay" onClose={() => {}}>
       {won && !encore && (
@@ -80,6 +81,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
           <h2 data-testid="ending-headline" className={won ? 'pos' : ''}>{headline}</h2>
           <p>{verdict}</p>
           {medal && <p className="ending-medal" data-testid="ending-medal"><MedalArt medal={medal} size={52} /><span><strong>{medal[0]!.toUpperCase() + medal.slice(1)} medal{state.rivalry === 'fierce' ? ', against fierce rivals' : ''}</strong>{state.rivalry === 'gentle' ? 'Gentle rivals. Silver and gold wait on the standard setting.' : higher ? `${higher.medal[0]!.toUpperCase() + higher.medal.slice(1)} was ${objectiveValue(higher.at - score(me), obj.unit)} away.` : 'There is nothing higher to win here.'}</span></p>}
+          {state.house && !encore && <p className="ending-house" data-testid="ending-house">{won ? `Won ${HOUSE_RULES[state.house].won}.` : `House rule: ${HOUSE_RULES[state.house].name}. You kept your word.`}</p>}
           {duel && (() => {
             const mine = objectiveScore(me, duel.kind ?? 'netWorth')
             const value = (n: number) => objectiveValue(n, duel.kind ? obj.unit : 'money')

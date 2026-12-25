@@ -1,5 +1,6 @@
 import type { Region } from '../data/cities'
 import type { ProjectId } from '../data/projects'
+import type { HouseRuleId } from '../data/houseRules'
 import type { Rivalry } from '../data/rivalry'
 import type { ExecRole, ExecSkill } from '../data/executives'
 import type { TitleId } from '../data/titles'
@@ -394,6 +395,7 @@ export interface FundedTerminal {
 
 export interface GameState {
   rivalry?: Rivalry // rules 13: chosen on the start screen
+  house?: HouseRuleId // a promise made on the start screen (solo careers)
   winnerSeat?: number
   rulesVersion?: number
   contentVersion?: number

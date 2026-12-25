@@ -10,6 +10,7 @@ const NEWS: readonly { title: string; text: string; anyCareer?: boolean }[] = [
   { title: 'Charters', text: 'Rent out a whole aircraft to an orchestra, a film crew or somebody else’s football fans.' },
   { title: 'Questions at the desk', text: 'What to do about the cat, the misprinted fare, and the captain’s last fly-past.' },
   { title: 'A team, and airport shares', text: 'Three people to run what you cannot, and something for a large treasury to buy.' },
+  { title: 'House rules', text: 'Start a career with a promise, such as no loans and no leases, and win a badge for keeping it.' },
   { title: 'The window seat', text: 'Open any route and ride along, over real mountains to a lit-up city.', anyCareer: true },
   { title: 'Five more years', text: 'A finished career can keep flying. The final score stands, and the airline is still yours.', anyCareer: true },
   { title: 'A passport', text: 'Every city you have ever flown to, stamped, across all your careers.', anyCareer: true },

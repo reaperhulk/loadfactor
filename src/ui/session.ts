@@ -1,5 +1,6 @@
 import { recordDaily } from './daily'
 import { MEDALS, medalWon, type Medal } from '../data/medals'
+import { isHouseRule, type HouseRuleId } from '../data/houseRules'
 import { isRivalry, type Rivalry } from '../data/rivalry'
 import { readLivery, type Livery } from './livery'
 import { clearPassport, stampPassport } from './passport'
@@ -359,8 +360,8 @@ export function startGame(
   clearPlanningDraft()
   undoGroups = []
   const player: PlayerSetup | null =
-    custom && (custom.name !== undefined || custom.hq !== undefined || custom.rivals !== undefined)
-      ? { name: custom.name, hq: custom.hq, ...(custom.rivals ? { rivals: custom.rivals } : {}) }
+    custom && (custom.name !== undefined || custom.hq !== undefined || custom.rivals !== undefined || custom.house !== undefined)
+      ? { name: custom.name, hq: custom.hq, ...(custom.rivals ? { rivals: custom.rivals } : {}), ...(custom.house ? { house: custom.house } : {}) }
       : null
   sessionPlayer = player
   playerColor = custom?.color ?? null
@@ -485,6 +486,16 @@ export function loadFierce(): string[] {
   } catch { return [] }
 }
 
+// House rules kept to a win, by scenario.
+const HOUSE_KEY = 'loadfactor:house:v1'
+export function loadHouseWins(): Partial<Record<string, HouseRuleId[]>> {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(HOUSE_KEY) ?? '{}')
+    if (!raw || typeof raw !== 'object') return {}
+    return Object.fromEntries(Object.entries(raw).map(([id, rules]) => [id, Array.isArray(rules) ? rules.filter(isHouseRule) : []]))
+  } catch { return {} }
+}
+
 function recordFame(state: GameState): void {
   const me = state.airlines[0]!
   const entry: FameEntry = {
@@ -501,6 +512,7 @@ function recordFame(state: GameState): void {
     localStorage.setItem(FAME_KEY, JSON.stringify([entry, ...loadFame()].slice(0, 10)))
     localStorage.setItem(MEDALS_KEY, JSON.stringify(loadMedals()))
     if (entry.won && entry.rivals === 'fierce') localStorage.setItem(FIERCE_KEY, JSON.stringify([...new Set([...loadFierce(), entry.scenario])]))
+    if (entry.won && state.house) { const wins = loadHouseWins(); localStorage.setItem(HOUSE_KEY, JSON.stringify({ ...wins, [entry.scenario]: [...new Set([...(wins[entry.scenario] ?? []), state.house])] })) }
     recordDaily(entry.scenario, entry.seed, { score: entry.score!, won: entry.won })
   } catch {
     // no storage, no fame

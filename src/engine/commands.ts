@@ -30,6 +30,7 @@ import {
   HEDGE_HALF_COVER_PRICE_BP_V7,
 } from '../data/constants'
 import { buyLot, buyLotBlocked, lotsHeld, sellLot } from './airports'
+import { houseBlocks } from './houseRules'
 import { flyOn, flyOnBlocked } from './encore'
 import { answerBlocked, answerDilemma } from './dilemmas'
 import { charterBlocked, takeCharter } from './charters'
@@ -84,7 +85,7 @@ export function hedgePremium(state: GameState, airline: Airline, quarters: numbe
 }
 
 // Mutates `state` in place (callers clone at the entry point).
-export function applyPlanningCommand(state: GameState, airlineIdx: number, command: Command): Applied {
+export function applyPlanningCommand(state: GameState, airlineIdx: number, command: Command, partOf?: Command): Applied {
   const airline = state.airlines[airlineIdx]
   if (!airline) return reject(airlineIdx, command, 'no such airline')
   if (command.type === 'fly_on') {
@@ -93,6 +94,9 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
   }
   if (state.phase !== 'planning') return reject(airlineIdx, command, 'game is over')
   if (airline.bankrupt) return reject(airlineIdx, command, 'airline is bankrupt')
+
+  const promise = partOf ? null : houseBlocks(state, airline, command)
+  if (promise) return reject(airlineIdx, command, promise)
 
   // Rules 14: an aircraft on charter takes no other orders until it is back.
   if ('aircraftId' in command && airline.fleet.some((a) => a.id === command.aircraftId && a.charter)) return reject(airlineIdx, command, 'that aircraft is out on charter')
@@ -118,7 +122,7 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       const type = getAircraftType(command.aircraftType)
       if (airline.routes.filter((r) => r.id === ac.routeId || r.id === ac.secondaryRouteId).some((r) => distanceKm(r.from, r.to) > type.rangeKm))
         return reject(airlineIdx, command, 'replacement lacks range for the rotation')
-      const result = applyPlanningCommand(state, airlineIdx, { type: command.leased ? 'lease_aircraft' : 'order_aircraft', aircraftType: type.id })
+      const result = applyPlanningCommand(state, airlineIdx, { type: command.leased ? 'lease_aircraft' : 'order_aircraft', aircraftType: type.id }, command)
       if (!result.events.some((e) => e.type === 'command_rejected')) airline.orders[airline.orders.length - 1]!.replacesAircraftId = ac.id
       return result
     }

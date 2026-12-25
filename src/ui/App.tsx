@@ -23,6 +23,8 @@ import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useRef, useState
 import { catalogFor, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
 import { nextMark } from '../data/medals'
+import { DOZEN_TAILS, HOUSE_RULES } from '../data/houseRules'
+import { tailsHeld } from '../engine/houseRules'
 import { careerQuarters } from '../engine/encore'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { netWorth, networkCities, objectiveQualified, objectiveScore, quarterOf, yearOf, isGrounded } from '../engine/queries'
@@ -473,7 +475,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
       </nav>
       <div className="workspace-pages" id="workspace-content" tabIndex={-1}>
         <section className="workspace-page desk-page" hidden={tab !== 'desk'} data-testid="page-desk">
-          <div className="page-heading"><div><span className="eyebrow">{yearOf(state)} Q{quarterOf(state)}</span><h2 id="desk-heading" tabIndex={-1}>Operations desk</h2></div><span className="dim">{scenario.name}{state.rivalry && `, ${state.rivalry} rivals`}</span></div>
+          <div className="page-heading"><div><span className="eyebrow">{yearOf(state)} Q{quarterOf(state)}</span><h2 id="desk-heading" tabIndex={-1}>Operations desk</h2></div><span className="dim">{scenario.name}{state.rivalry && `, ${state.rivalry} rivals`}{state.house && <span data-testid="house-rule" title={HOUSE_RULES[state.house].blurb}>{`, ${HOUSE_RULES[state.house].name}`}{state.house === 'dozen' && ` (${tailsHeld(player)} of ${DOZEN_TAILS})`}</span>}</span></div>
           {player.history.length > 0 && <Suspense fallback={<div className="desk-window desk-window-wait" />}><DeskWindow state={state} onRead={() => { setQuietTurn(null); setShowReport(true) }} /></Suspense>}
         {(() => {
           // The duel, always on screen: a challenge career shows the number
@@ -641,7 +643,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               `${window.location.origin}${window.location.pathname}?scenario=${encodeURIComponent(
                 state.scenario,
               )}&seed=${encodeURIComponent(state.seed)}` +
-              `&target=${objectiveScore(me, scenario.objective.kind)}&metric=${scenario.objective.kind}&rules=${identityOf(state).rulesVersion}&by=${encodeURIComponent(me.name)}${state.rivalry ? `&rivals=${state.rivalry}` : ''}`
+              `&target=${objectiveScore(me, scenario.objective.kind)}&metric=${scenario.objective.kind}&rules=${identityOf(state).rulesVersion}&by=${encodeURIComponent(me.name)}${state.rivalry ? `&rivals=${state.rivalry}` : ''}${state.house ? `&house=${state.house}` : ''}`
             copyText(url, 'Challenge link')
           }}
         >

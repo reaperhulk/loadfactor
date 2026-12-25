@@ -6,6 +6,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { CITIES } from '../data/cities'
 import { SCENARIOS, SHORT_SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
 import type { Replay } from '../engine'
+import { HOUSE_RULE_IDS, HOUSE_RULES, houseRuleFits, isHouseRule, type HouseRuleId } from '../data/houseRules'
 import { isRivalry, RIVALRY, type Rivalry } from '../data/rivalry'
 import { RULES_VERSION, rulesOf } from '../engine/version'
 import { ACHIEVEMENTS, loadAchievements } from './achievements'
@@ -21,7 +22,7 @@ import { Icon } from './Icon'
 import { randomSeed } from './seeds'
 import {
   clearAllData, clearSaveAt, exportSave, importSave, listMpGames, listSaves, loadFame,
-  loadFierce, loadMedals, nextFreeSlot,
+  loadFierce, loadHouseWins, loadMedals, nextFreeSlot,
   resumeMpGame, resumeSave, startGame, startLinkGame, type AnySave,
 } from './session'
 import { LIVERY_COLORS } from './livery'
@@ -59,6 +60,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
   const [color, setColor] = useState<string>(LIVERY_COLORS[0])
   const [hq, setHq] = useState('') // '' = the scenario's authored HQ
   const [rivals, setRivals] = useState<Rivalry | ''>('') // '' = as each era was written
+  const [house, setHouse] = useState<HouseRuleId | ''>('')
   const [, bumpSaves] = useReducer((n: number) => n + 1, 0)
   const [importText, setImportText] = useState('')
   const saves = listSaves()
@@ -74,13 +76,14 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
     setOpening(true)
     setTimeout(() => { if (!resumeSave(slot)) setOpening(false) }, 60)
   }
-  const fame = loadFame(), medals = loadMedals(), fierce = loadFierce()
+  const fame = loadFame(), medals = loadMedals(), fierce = loadFierce(), houseWins = loadHouseWins()
   const seedOrRandom = () => seed.trim() || randomSeed()
   const custom = () => ({
     name: airlineName.trim() !== '' ? airlineName.trim() : undefined,
     hq: hq !== '' ? hq : undefined,
     color: color !== LIVERY_COLORS[0] ? color : undefined,
     rivals: rivals !== '' ? rivals : undefined,
+    house: house !== '' ? house : undefined,
   })
   // A challenge link carries (scenario, seed) in the URL — determinism makes
   // the same seed the same world for everyone who opens it. `target`/`by`
@@ -99,6 +102,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         seed: chSeed,
         rulesVersion: rulesOf({ rulesVersion }),
         rivals: isRivalry(params.get('rivals')) ? params.get('rivals') as Rivalry : undefined,
+        house: isHouseRule(params.get('house')) ? params.get('house') as HouseRuleId : undefined,
         duel: Number.isFinite(rawTarget) && (rawTarget > 0 || params.has('metric')) ? { worth: rawTarget, by, ...(params.get('metric') === getScenario(scenario).objective.kind ? { kind: getScenario(scenario).objective.kind } : {}) } : null,
       }
     } catch {
@@ -172,7 +176,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
             data-testid="start-challenge"
             onClick={() => {
               window.history.replaceState(null, '', window.location.pathname)
-              startGame(challenge.scenario.id, challenge.seed, { ...custom(), rivals: challenge.rivals }, challenge.duel ?? undefined, 1, challenge.rulesVersion)
+              startGame(challenge.scenario.id, challenge.seed, { ...custom(), rivals: challenge.rivals, house: challenge.house }, challenge.duel ?? undefined, 1, challenge.rulesVersion)
             }}
           >
             ▶ Fly the challenge
@@ -298,6 +302,13 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
               {(['gentle', 'fierce'] as const).map((r) => <option key={r} value={r}>{RIVALRY[r].name}</option>)}
             </select>
           </label>
+          <label>
+            House rule
+            <select data-testid="house-select" value={house} disabled={players > 1} onChange={(e) => setHouse(e.target.value as HouseRuleId | '')}>
+              <option value="">None</option>
+              {HOUSE_RULE_IDS.map((id) => <option key={id} value={id}>{HOUSE_RULES[id].name}</option>)}
+            </select>
+          </label>
           <label title="more than one: hot-seat — each quarter, every player plans in turn at this device">
             Players on this device
             <select data-testid="players-select" value={players} onChange={(e) => setPlayers(Number(e.target.value))}>
@@ -322,6 +333,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
           ))}
         </div>
         {rivals !== '' && <p role="status" data-testid="rivals-note">{RIVALRY[rivals].blurb} The daily flight is always standard.</p>}
+        {house !== '' && players === 1 && <p role="status" data-testid="house-note">{HOUSE_RULES[house].blurb} One promise, kept for a whole career in any of the six eras below. Win with it and the era wears its badge.</p>}
         <p className="dim">
           A custom HQ starts you with slots there plus footholds at the strongest nearby cities.
         </p>
@@ -347,6 +359,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
             {s.name}
             {medals[s.id] && <MedalArt medal={medals[s.id]!} size={30} title={`${medals[s.id]} medal won`} />}
             {fierce.includes(s.id) && <span className="fierce-mark" data-testid={`fierce-${s.id}`}>fierce</span>}
+            {houseWins[s.id]?.map((id) => <span key={id} className="fierce-mark house-mark" data-testid={`house-${s.id}-${id}`} title={`Won ${HOUSE_RULES[id].won}`}>{HOUSE_RULES[id].name}</span>)}
             {locked && (
               <span className="dim" data-testid={`locked-${s.id}`} title={`unlocks when you win ${prev!.name}`}>
                 {' '}
@@ -370,6 +383,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
           </p>
           <MedalMarks scenario={s.id} unit={s.objective.unit} />
           {best !== undefined && <p className="scenario-best">Your best: {objectiveValue(best, s.objective.unit)}</p>}
+          {house !== '' && players === 1 && <p className="dim" data-testid={`house-chip-${s.id}`}>{houseRuleFits(house, s) ? `House rule: ${HOUSE_RULES[house].name}` : `${HOUSE_RULES[house].name} cannot be done here, so no house rule`}</p>}
           <div className="scenario-actions">
           {overwrites !== null || locked ? (
             <ConfirmButton
@@ -408,7 +422,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         )
       })}
       </section>
-      <DailyCard full={overwrites !== null} onFly={(scenario, day) => startGame(scenario, dailySeed(day), { ...custom(), rivals: undefined })} />
+      <DailyCard full={overwrites !== null} onFly={(scenario, day) => startGame(scenario, dailySeed(day), { ...custom(), rivals: undefined, house: undefined })} />
       <section className="short-scenarios"><h2>Short-haul sessions</h2><p className="dim">Focused challenges in 16–24 quarters. Every mandate uses the full simulation.</p>
         <div className="short-rail">
         {SHORT_SCENARIOS.map((s) => <article className="scenario-card" key={s.id} data-testid={`scenario-${s.id}`}>

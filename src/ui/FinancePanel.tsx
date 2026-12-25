@@ -493,10 +493,10 @@ export function FinancePanel({ state }: { state: GameState }) {
           </span>
           <span className="dim" data-testid="loan-amount-readout">= {money(amount)}</span>
         </label>
-        <button data-testid="take-loan" disabled={amount <= 0} onClick={() => dispatch({ type: 'take_loan', amount })}>Take loan</button>
+        <button data-testid="take-loan" disabled={amount <= 0 || state.house === 'cash'} onClick={() => dispatch({ type: 'take_loan', amount })}>Take loan</button>
       </div>
       <span className="dim" data-testid="loan-rate">
-        today's rate {(currentLoanRateBp(state) / 100).toFixed(1)}%/yr
+        {state.house === 'cash' && 'Your house rule: no loans. '}today's rate {(currentLoanRateBp(state) / 100).toFixed(1)}%/yr
         <span title="the rate follows the economy — borrow in booms, not busts">
           {' '}
           ({state.world.economyBp >= 10000 ? 'cheap money' : 'tight money'})

@@ -9,6 +9,7 @@ import { CITIES, distanceKm, getCity } from '../data/cities'
 import { AI_MIN_ROUTE_KM } from '../data/constants'
 import { getEventDef } from '../data/events'
 import { getScenario, type AirlineSetup } from '../data/scenarios'
+import { houseRuleFits, isHouseRule, type HouseRuleId } from '../data/houseRules'
 import { isRivalry, RIVALRY, type Rivalry } from '../data/rivalry'
 import { deriveStream } from './rng'
 import type { Airline, GameState } from './types'
@@ -19,6 +20,7 @@ export interface PlayerSetup {
   name?: string
   hq?: string // city id; foothold slots are derived from it
   rivals?: Rivalry // rules 13: how hard the others push
+  house?: HouseRuleId // what this airline has promised not to do
 }
 
 // A custom HQ replaces the scenario's authored footholds with a derived set:
@@ -109,6 +111,7 @@ export function newGame(
   if (rivalry) for (const a of airlines) if (a.controller === 'rival') a.cash = Math.floor((a.cash * RIVALRY[rivalry].rivalCashBp) / 10000)
   const state: GameState = {
     ...(rivalry ? { rivalry } : {}),
+    ...(isHouseRule(player?.house) && houseRuleFits(player.house, scenario) && humans.size === 0 ? { house: player.house } : {}),
     ...(rulesVersion > 1 ? { rulesVersion, contentVersion: 1 } : {}),
     scenario: scenarioId,
     seed,

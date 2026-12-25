@@ -1,3 +1,4 @@
+import { routeBreaksHouse } from '../engine/houseRules'
 import { expansionOptions, type ExpansionOption } from '../engine/expansion'
 import { titleInReach, titleMark, titleName, titleNeeds, titleOurs } from './titleText'
 import { checkDueIn } from '../engine/operations'
@@ -62,7 +63,7 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
     const a = firstPlan.airlines[seat]!
     const evaluate=planningEvaluator(state,seat), forecast=evaluate(draft)
     const idle = a.fleet.find((f) => f.routeId === null && !f.reserve && !isGrounded(f, state.turn))
-    const candidates = a.routes.length === 0 && idle ? Object.keys(a.slots).filter((to) => to !== a.hq && slotsFree(a, to) > 0 && distanceKm(a.hq, to) <= getAircraftType(idle.type).rangeKm)
+    const candidates = a.routes.length === 0 && idle ? Object.keys(a.slots).filter((to) => to !== a.hq && !routeBreaksHouse(seat === 0 ? state.house : undefined, a.hq, a.hq, to) && slotsFree(a, to) > 0 && distanceKm(a.hq, to) <= getAircraftType(idle.type).rangeKm)
       .sort((x, y) => pairWeeklyDemand(state, a.hq, y) - pairWeeklyDemand(state, a.hq, x)).slice(0, 2) : []
     const firstFlights = candidates.map((to) => {
       const km = distanceKm(a.hq, to)

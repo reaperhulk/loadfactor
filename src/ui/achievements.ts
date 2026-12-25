@@ -147,6 +147,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     test: (s) => !s.encore && s.phase === 'won' && s.rivalry === 'fierce',
   },
   {
+    id: 'word_kept',
+    icon: '🤞',
+    name: 'A promise kept',
+    desc: 'Win a career under a house rule',
+    test: (s) => !s.encore && s.phase === 'won' && !!s.house,
+  },
+  {
     id: 'for_hire',
     icon: '🧳',
     name: 'For hire',

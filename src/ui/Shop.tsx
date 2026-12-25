@@ -1,3 +1,5 @@
+import { DOZEN_TAILS } from '../data/houseRules'
+import { tailsHeld } from '../engine/houseRules'
 import { AircraftArt } from './AircraftArt'
 // The aircraft showroom, split out of panels.tsx: full specs plus honest
 // per-route economics estimates for each type on sale.
@@ -25,6 +27,8 @@ export function Shop({ state }: { state: GameState }) {
   const capped = (state.rulesVersion ?? 1) >= 6
   const placed = ordersPlacedThisQuarter(player)
   const lineFull = capped && placed >= ORDERS_PER_QUARTER_V6
+  const noRoom = state.house === 'dozen' && tailsHeld(player) >= DOZEN_TAILS ? 'your house rule: twelve aircraft at most' : null
+  const noLease = state.house === 'cash' ? 'your house rule: no leases' : noRoom
   const lineNote = `the manufacturers and lessors take ${ORDERS_PER_QUARTER_V6} new airframes a quarter — more next quarter`
   return (
     <div>
@@ -33,6 +37,7 @@ export function Shop({ state }: { state: GameState }) {
           New-build orders this quarter: {placed} of {ORDERS_PER_QUARTER_V6}{lineFull ? ' — the lines are full until next quarter (used aircraft are still for sale)' : ''}
         </p>
       )}
+      {(noRoom ?? noLease) && <p className="dim" data-testid="shop-house">{(noRoom ?? noLease)![0]!.toUpperCase() + (noRoom ?? noLease)!.slice(1)}.{noRoom && ' A replacement for an aircraft you have is still welcome.'}</p>}
       <label>
         Estimate economics on:{' '}
         <select
@@ -126,8 +131,8 @@ export function Shop({ state }: { state: GameState }) {
                   )}
                   <td>
                     <button
-                      disabled={player.cash < t.price || lineFull}
-                      title={lineFull ? lineNote : player.cash < t.price ? `need ${money(t.price)} cash — you have ${money(player.cash)}` : undefined}
+                      disabled={player.cash < t.price || lineFull || noRoom !== null}
+                      title={noRoom ?? (lineFull ? lineNote : player.cash < t.price ? `need ${money(t.price)} cash — you have ${money(player.cash)}` : undefined)}
                       data-testid={`order-${t.id}`}
                       onClick={() => dispatch({ type: 'order_aircraft', aircraftType: t.id })}
                     >
@@ -135,8 +140,8 @@ export function Shop({ state }: { state: GameState }) {
                     </button>{' '}
                     <button
                       data-testid={`lease-${t.id}`}
-                      disabled={lineFull}
-                      title={lineFull ? lineNote : 'no capital outlay; quarterly payments, no resale value'}
+                      disabled={lineFull || noLease !== null}
+                      title={noLease ?? (lineFull ? lineNote : 'no capital outlay; quarterly payments, no resale value')}
                       onClick={() => dispatch({ type: 'lease_aircraft', aircraftType: t.id })}
                     >
                       lease {money(Math.floor((t.price * LEASE_BP_PER_QUARTER) / 10000))}/q
@@ -192,7 +197,8 @@ export function Shop({ state }: { state: GameState }) {
                       </td>
                       <td>
                         <button
-                          disabled={player.cash < o.price}
+                          disabled={player.cash < o.price || noRoom !== null}
+                          title={noRoom ?? undefined}
                           data-testid={`buy-used-${o.id}`}
                           onClick={() => dispatch({ type: 'buy_used', offerId: o.id })}
                         >

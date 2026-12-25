@@ -421,7 +421,7 @@ export function OperationsPanel({
                 transfers and it is sold or returned.
               </p>
               <button
-                disabled={!canBuy || airline.orders.some((o) => o.replacesAircraftId === ac.id)}
+                disabled={!canBuy || (state.house === 'cash' && (leased || (finance && borrowed > 0))) || airline.orders.some((o) => o.replacesAircraftId === ac.id)}
                 onClick={() => {
                   const commands: Command[] =
                     finance && borrowed > 0 ? [{ type: 'take_loan', amount: borrowed }] : []

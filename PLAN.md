@@ -1391,3 +1391,16 @@ winning achievement. `careerQuarters(state)` is the only answer to "when does
 this career end"; do not read `scenario.quarters` for that. The command only
 works on a finished career, where every command used to be refused, so it
 needs no new rules version and works for careers of any age.
+
+### House rules
+
+`data/houseRules.ts` holds five promises a solo player can make on the start
+screen: no loans or leases, every route touching home, twelve aircraft at most,
+no route under 2,000 km, none over 2,500 km. `PlayerSetup.house` carries the
+choice, so it is part of the replay. `houseBlocks` refuses commands and does
+nothing else: prices, demand, rivals and scoring are untouched, which is why it
+needs no rules version and why scores still compare. The planner must not
+suggest what the rule forbids (`routeBreaksHouse`). Short mandates ignore house
+rules, and `notIn` lists eras where one would be hopeless: greedy and cautious
+bots reached 131% of the Jet Age target at best with short hops only, against
+rivals near 1,000%, and lost the airline in both runs from Sydney.
