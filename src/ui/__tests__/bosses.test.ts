@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyCommand, newGame, type GameEvent } from '../../engine'
 import { botCommands } from '../../harness/bots'
+import { getCity } from '../../data/cities'
 import { bossLine, bossOf, callLine, standingWord, wordOfTheQuarter } from '../bosses'
 
 describe('rival bosses', () => {
@@ -43,6 +44,19 @@ describe('rival bosses', () => {
       for (const topic of ['agreed', 'betrayed', 'sold', 'caught', 'asking'] as const) expect(bossLine(s, rival, topic).text).not.toMatch(/[{}]/)
     }
     expect(wordOfTheQuarter(s, [{ type: 'cartel_fined', airline: 0, rival: 2, fineK: 5 }], 0)).toMatchObject({ airline: 2, mood: 'cross' })
+  })
+
+  it('mentions the part of their home airport that you own', () => {
+    const s = structuredClone(state)
+    for (const rival of s.airlines.slice(1)) {
+      const lines = [0, 1, 5].map((lots) => {
+        s.airlines[0]!.stakes = lots ? [{ city: rival.hq, lots, paidK: 1, valueK: 1 }] : []
+        return callLine(s, rival, 0).text
+      })
+      expect(new Set(lines).size).toBe(3)
+      expect(lines[1]).toContain(getCity(rival.hq).name)
+      expect(lines.join()).not.toMatch(/[{}]/)
+    }
   })
 
   it('never calls every quarter, never leaves a template hole, and never throws over a career', () => {

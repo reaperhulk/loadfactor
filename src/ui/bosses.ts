@@ -4,10 +4,12 @@
 // they say is read from public events, so replays and saves show the same
 // people without the engine knowing they exist.
 
+import { AIRPORT_LOTS } from '../data/airports'
 import { getCity, pairKey, type Region } from '../data/cities'
 import { getProject } from '../data/projects'
 import { getScenario } from '../data/scenarios'
 import type { Airline, GameEvent, GameState } from '../engine'
+import { lotsHeld } from '../engine/airports'
 import type { RivalCampaign } from '../engine/types'
 import { objectiveScoreAt } from '../engine/queries'
 import { fnv1a } from '../engine/rng'
@@ -313,10 +315,27 @@ const HELLOS: Record<'cold' | 'polite' | 'warm', Record<string, readonly string[
     fortress: ['For you, the door is open. What is on your mind?'],
   },
 }
-export function callLine(state: Pick<GameState, 'seed' | 'turn'>, airline: Airline, seat: number): BossWord {
+// ...unless you own part of their home airport, which comes up first.
+const LANDLORD: Record<'share' | 'half', Record<string, readonly string[]>> = {
+  share: {
+    balanced: ['I see you own a piece of {city} now. My landing fees send their regards.'],
+    price_war: ['So part of what I pay in {city} goes to you? Enjoy it. It is not much.'],
+    premium: ['A shareholder in {city}. Perhaps you could do something about the carpets.'],
+    fortress: ['You bought into {city}. That is my front door you are standing in.'],
+  },
+  half: {
+    balanced: ['Half of {city} is yours, so I suppose I am calling my landlord. What is it?'],
+    price_war: ['You own half my airport and you want something else?'],
+    premium: ['My landlord, on the telephone. {city} was quieter before you.'],
+    fortress: ['I built my house in {city} and you bought the ground under it. Speak.'],
+  },
+}
+export function callLine(state: Pick<GameState, 'seed' | 'turn' | 'airlines'>, airline: Airline, seat: number): BossWord {
   const standing = airline.standing?.[seat] ?? 0, key = standing < -8 ? 'cold' : standing < 25 ? 'polite' : 'warm'
-  const lines = HELLOS[key]
-  return { airline: airline.id, text: pick(lines[airline.personality] ?? lines['balanced']!, fnv1a(`${state.seed}|call|${state.turn}|${airline.name}`)), mood: key === 'cold' ? 'cross' : key === 'warm' ? 'warm' : 'calm' }
+  const home = airline.hq, caller = state.airlines[seat], lots = caller ? lotsHeld(caller, home) : 0
+  const lines = lots === 0 ? HELLOS[key] : LANDLORD[lots >= AIRPORT_LOTS ? 'half' : 'share']
+  const text = pick(lines[airline.personality] ?? lines['balanced']!, fnv1a(`${state.seed}|call|${state.turn}|${airline.name}`))
+  return { airline: airline.id, text: text.replaceAll('{city}', getCity(home).name), mood: key === 'cold' ? 'cross' : key === 'warm' ? 'warm' : 'calm' }
 }
 
 // The last word of a career, from the best of the rivals: gracious or not.
