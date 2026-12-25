@@ -66,6 +66,10 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return e.airline === viewSeat() ? `Bought a tenth of ${getCity(e.city).name} airport for ${money(e.price)}` : null
     case 'airport_sold':
       return e.airline === viewSeat() ? `Sold a tenth of ${getCity(e.city).name} airport for ${money(e.price)}` : null
+    case 'charter_taken':
+      return e.airline === viewSeat() ? `Charter to ${getCity(e.charter.to).name} agreed at ${money(e.charter.payK)} a quarter` : null
+    case 'charter_done':
+      return e.airline === viewSeat() ? `The charter to ${getCity(e.charter.to).name} is finished and the aircraft is free` : null
     case 'exec_hired':
       return e.airline === viewSeat() ? `${who(e.exec)} joined as ${title(e.exec)} for ${money(e.exec.payK)} a quarter` : null
     case 'exec_review':

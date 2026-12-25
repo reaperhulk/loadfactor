@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 
 export async function openPanel(page: Page, panel: string) {
-  const area = panel === 'desk' ? 'desk' : ['map', 'routes', 'airports', 'postcards'].includes(panel) ? 'network' : ['fleet', 'operations', 'orders', 'catalog', 'paint'].includes(panel) ? 'fleet' : 'company'
+  const area = panel === 'desk' ? 'desk' : ['map', 'routes', 'airports', 'postcards'].includes(panel) ? 'network' : ['fleet', 'operations', 'charters', 'orders', 'catalog', 'paint'].includes(panel) ? 'fleet' : 'company'
   await page.getByTestId(`nav-${area}`).click()
   await page.getByTestId(`tab-${panel}`).click()
 }

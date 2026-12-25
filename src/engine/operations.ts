@@ -298,7 +298,7 @@ export function resolveOperations(
       occupancy.get(job.ac.id)![job.week]!.push(job)
       used.get(job.ac.id)![job.week]! += job.minutes
     }
-  const candidates = [...airline.fleet].sort(
+  const candidates = airline.fleet.filter((a) => !a.charter).sort(
     (a, b) => Number(!!a.reserve) - Number(!!b.reserve) || a.id - b.id,
   )
   const candidateFamilies = new Map<string, OwnedAircraft[]>()

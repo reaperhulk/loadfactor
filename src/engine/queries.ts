@@ -110,7 +110,7 @@ export function roundTripsPerWeek(type: string, km: number, reserveBp = 0): numb
 export function operatingFleet(airline: Airline, turn: number): OwnedAircraft[] {
   const out = airline.fleet.filter((a) => !a.reserve && !isGrounded(a, turn))
   if (turn < 0) return out
-  const reserves = airline.fleet.filter((a) => a.reserve && a.routeId === null && !isGrounded(a, turn))
+  const reserves = airline.fleet.filter((a) => a.reserve && !a.charter && a.routeId === null && !isGrounded(a, turn))
   for (const unavailable of airline.fleet) {
     if (!isGrounded(unavailable, turn) || unavailable.routeId === null) continue
     const routes = airline.routes.filter((r) => r.id === unavailable.routeId || r.id === unavailable.secondaryRouteId)

@@ -209,6 +209,12 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
       case 'airport_sold':
         if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🛂', text: `A tenth of ${getCity(e.city).name} airport sold for ${money(e.price)}` })
         break
+      case 'charter_taken':
+        if (e.airline === viewSeat()) out.push({ kind: 'victory', icon: '🧳', text: `Off to ${getCity(e.charter.to).name}, for ${money(e.charter.payK)} a quarter` })
+        break
+      case 'charter_done':
+        if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🧳', text: `Back from ${getCity(e.charter.to).name}: ${shipName(getLivery(), e.aircraftId) ?? 'an aircraft'} is free again` })
+        break
       case 'exec_hired':
         if (e.airline === viewSeat() && state) out.push({ kind: 'victory', icon: '🤝', text: `${execPerson(state, e.exec.id).name} joins your team` })
         break

@@ -47,7 +47,7 @@ function Wing({ type, color }: { type: string; color: string }) {
 const Metal = () => <defs><linearGradient id="seat-metal" x1="0" y1="0" x2=".7" y2="1"><stop offset="0" stopColor="#cfd8de" /><stop offset=".5" stopColor="#aab6be" /><stop offset="1" stopColor="#7f8d96" /></linearGradient></defs>
 
 const LEAST = 360
-export function WindowSeat({ state, route, plane, onClose }: { state: GameState; route: Route; plane: OwnedAircraft; onClose: () => void }) {
+export function WindowSeat({ state, route, plane, onClose }: { state: GameState; route: Pick<Route, 'from' | 'to' | 'lastLoadFactorBp' | 'lastPax' | 'history'>; plane: OwnedAircraft; onClose: () => void }) {
   const [back, setBack] = useState(false)
   const seat = viewSeat(), [from, to] = back ? [route.to, route.from] : [route.from, route.to]
   const flight = useMemo(() => planFlight(state, seat, plane, from, to), [state, seat, plane, from, to])

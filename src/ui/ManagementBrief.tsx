@@ -24,10 +24,11 @@ import { baseCost } from '../engine/bases'
 import { projectCommands } from '../engine/policy'
 import { projectCost, projectStage } from '../engine/projects'
 import { pactQuote } from '../engine/pacts'
+import { charterBlocked, charterBoard } from '../engine/charters'
 import { getEventDef } from '../data/events'
 import { eventImpact } from './toasts'
 
-type BriefTab = 'routes' | 'fleet' | 'finance' | 'rivals' | 'airports' | 'projects' | 'team'
+type BriefTab = 'routes' | 'fleet' | 'finance' | 'rivals' | 'airports' | 'projects' | 'team' | 'charters'
 
 // A campaign's remaining run in words: never "0 quarters remaining".
 export function campaignLeft(quarters: number): string {
@@ -136,6 +137,10 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
   const share = (state.rulesVersion ?? 1) >= 13 && (airline.stakes?.length ?? 0) < AIRPORT_MAX_CITIES
     ? [...new Set(networkCities)].filter((c) => !lotsHeld(airline, c) && !buyLotBlocked(state, airline, c) && lotPrice(state, c) * AIRPORT_LOTS < spareCash).sort((a, b) => airportBooks(state, b).last - airportBooks(state, a).last)[0] : undefined
   if (share) items.push({ priority: 42, title: `Own part of ${getCity(share).name} airport?`, detail: `The treasury has more than it needs. A tenth costs ${money(lotPrice(state, share))} and pays about ${money(stakeIncome(state, share, 1))} a quarter, more as the airport grows.`, action: 'Compare airports', run: () => onTab('airports') })
+  // Rules 14: a parked aircraft and somebody who would pay for it.
+  const parked = airline.fleet.filter((a) => a.routeId === null && !a.charter && !isGrounded(a, state.turn))
+  const job = parked.length ? charterBoard(state, airline).filter((j) => parked.some((a) => !charterBlocked(state, airline, j.id, a.id))).sort((a, b) => b.payK - a.payK)[0] : undefined
+  if (job) items.push({ priority: 62, title: `${job.kind.title}: ${getCity(job.from).name} to ${getCity(job.to).name}`, detail: `You have an aircraft parked that could fly this charter. It pays ${money(job.payK)} a quarter for ${plural(job.quarters, 'quarter')}, fuel included.`, action: 'Read the board', run: () => onTab('charters') })
   if (hire) items.push({ priority: 47, title: `${execPerson(state, hire.id).name} is looking for work`, detail: `${SKILL_NAMES[hire.skill - 1]} ${getExecRole(hire.role).title.toLowerCase()}, asking ${money(hire.pay)} a quarter. ${execEffect(hire.role, hire.skill)}, worth about ${money(hire.gain)} more than the pay.`, action: 'Meet the candidates', run: () => onTab('team') })
   if (!items.length) items.push({ priority: 0, title: 'Choose your next move', detail: 'Compare an expansion with improving the network you already have. Retain enough cash for a difficult quarter.', action: 'Plan route changes', run: () => onTab('routes') })
   return <section className="management-brief" data-testid="management-brief">

@@ -1318,3 +1318,26 @@ standard. Two bots over eight seeds won 15 or 16 of 16 gentle careers in most
 eras (14 in the two hardest). On fierce they won 10 in the Jet Age and the Oil
 Crisis, against 13 on standard, and 1 against 6 in Deregulation; Low-Cost
 Wars stayed at 3 of 16, because load factor rewards poor rivals as much as rich ones.
+
+### Rules 14: charters
+
+A parked aircraft used to be a mistake to fix. Now it can be the reason to say
+yes: from the third quarter each airline has a board of three charter jobs,
+replaced every half year, in Fleet → Charters.
+
+- **A job is written around an aircraft of the day** (`engine/charters.ts`):
+  the board is a stateless hash of seed, airline and half-year that first picks
+  a type on sale, then a flight within its range and a share of its seats. So
+  somebody could always fly it, in every era, and nobody has to hold it.
+- **The fee is for time.** It is a share of a full schedule at the standard
+  fare with no fuel, slots or route overhead to pay. Over four eras a job pays
+  between half and all of what a median aircraft brings in on its route: more
+  than an idle or a weak one, less than a good one. A bigger aircraft than the
+  job needs earns nothing extra. Some jobs insist on a cabin or a young
+  airframe.
+- **The aircraft is gone.** `OwnedAircraft.charter` is set along with `reserve`,
+  so every planner already leaves it alone; it covers nobody, and every command
+  that names it is refused until it is back. Two may be out at once.
+- Forecasts and reports include the fee (`charterIncome`, inside revenue).
+  Charter cities count for postcards and the passport. Bots and rivals do not
+  take charters, so goldens changed only in their rules number.

@@ -112,6 +112,9 @@ npm run dev     # http://localhost:5173
 - **Coast when it is quiet.** From the second year, fly one plan to the year's
   end. The game hands back the controls for any offer, delivery, rival move,
   loss or news that touches your network.
+- **Rent out an aircraft.** Orchestras, away supporters, film crews and oil
+  crews post three charter jobs every half year. Send an aircraft that fits and
+  it earns a fixed fee, fuel paid, until the job is done.
 - **Take the window seat.** Ride along on any route, from its page:
   the real terrain below, the sun where it would be, your paint on the wing, and
   a captain who knows what is out of the left-hand side.

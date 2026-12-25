@@ -152,7 +152,12 @@ export function useRouteLayers({
   const threatArcsLayer = useMemo(() => {
     if (spinning) return null
     const seatId = viewSeat()
-    return state.airlines
+    // Aircraft out on charter fly their own line, away from the network.
+    const charters = state.airlines[seatId]!.fleet.flatMap((a) => {
+      const d = a.charter ? routePathFor(a.charter.from, a.charter.to) : ''
+      return d === '' ? [] : [<path key={`charter-${a.id}`} d={d} className="route-charter" data-testid={`charter-arc-${a.id}`}><title>{`On charter, ${a.charter!.from}–${a.charter!.to}`}</title></path>]
+    })
+    return [...charters, ...state.airlines
       .filter((a) => a.id !== seatId && !a.bankrupt && a.campaign?.kind === 'raid' && a.campaign.target === seatId && a.campaign.pair && state.turn < a.campaign.untilTurn)
       .map((a) => {
         const [from, to] = a.campaign!.pair!.split('-') as [string, string]
@@ -163,7 +168,7 @@ export function useRouteLayers({
             <title>{`${a.name} has announced a raid on ${from}–${to}`}</title>
           </path>
         )
-      })
+      })]
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [spinning, state, isGlobe, globe, projKey])
 

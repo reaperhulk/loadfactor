@@ -29,6 +29,7 @@ export interface OwnedAircraft {
   operations?: AircraftOperations
   secondaryRouteId?: number
   reserve?: boolean
+  charter?: Charter // rules 14: out on a job; `reserve` is set along with it
   maintainedUntil?: number
   id: number
   type: string // AircraftType id
@@ -45,6 +46,8 @@ export interface OwnedAircraft {
   groundedUntil?: number
 }
 
+// Rules 14: a whole aircraft hired by the quarter (data/charters.ts).
+export interface Charter { kind: string; from: string; to: string; payK: number; untilTurn: number }
 export interface AircraftOperations {
   base: string
   flightMinutes: number
@@ -187,6 +190,7 @@ export interface QuarterStats {
   capacity?: number // seats flown (cost-per-seat objectives)
   netWorth: number
   projectIncome?: number // rules 8: freight and booking income inside revenue
+  charterIncome?: number // rules 14: fees for aircraft on hire, inside revenue
   airportIncome?: number // rules 13: airport shares' part of the takings, inside revenue
   pkmM?: number // millions of passenger-kilometres, in the era scored on them
   breakdown: CostBreakdown
@@ -218,6 +222,8 @@ export interface Executive { id: string; role: ExecRole; skill: ExecSkill; payK:
 export interface AirportStake { city: string; lots: number; paidK: number; valueK: number }
 export interface AirportBooks { last: number; average: number } // $k a quarter
 export interface Airline {
+  chartersTaken?: string[] // rules 14: jobs taken from the current board
+  chartersFlown?: number
   stakes?: AirportStake[]
   team?: Executive[]
   projects?: CompanyProjects
@@ -438,6 +444,7 @@ export type Command =
   | { type: 'found_base'; city: string }
   | { type: 'buy_airport'; city: string }
   | { type: 'sell_airport'; city: string }
+  | { type: 'take_charter'; job: string; aircraftId: number }
   | { type: 'hire_exec'; candidate: string }
   | { type: 'dismiss_exec'; exec: string }
   | { type: 'propose_pact'; rival: number; pact: PactKind }
@@ -467,6 +474,8 @@ export type GameEvent =
   | { type: 'used_bought'; airline: number; aircraftId: number; aircraftType: string; price: number; ageQuarters: number }
   | { type: 'fuel_hedged'; airline: number; bp: number; quarters: number; premium: number; coverBp?: number }
   | { type: 'cabin_refit'; airline: number; aircraftId: number; cabin: number; cost: number }
+  | { type: 'charter_taken'; airline: number; aircraftId: number; charter: Charter }
+  | { type: 'charter_done'; airline: number; aircraftId: number; charter: Charter }
   | { type: 'launch_slipped'; airline: number; orderId: number; aircraftType: string; quarters: number; refundK: number }
   | { type: 'aircraft_delivered'; airline: number; aircraftId: number; aircraftType: string }
   | { type: 'aircraft_sold'; airline: number; aircraftId: number; proceeds: number }

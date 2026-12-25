@@ -120,7 +120,7 @@ describe('how hard rivals push (rules 13)', () => {
 
   it('is ignored by earlier rules and by nonsense', () => {
     expect(start('fierce', 12)).toEqual(start(undefined, 12))
-    expect(newGame('jet_age', 'rivalry', { rivals: 'brutal' as never })).toEqual(start())
+    expect(newGame('jet_age', 'rivalry', { rivals: 'brutal' as never }, undefined, 13)).toEqual(start())
   })
 
   it('adds only to rivals’ tickets, and gentle fills the player’s planes', () => {

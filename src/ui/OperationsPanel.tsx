@@ -88,6 +88,7 @@ export function OperationsPanel({
   const plan = weeklyPlan(airline)
   const pools = new Map<string, { aircraft: number; standby: number; hours: number }>()
   for (const a of airline.fleet) {
+    if (a.charter) continue
     const key = `${aircraftBase(airline, a)} · ${crewFamily(a.type)}`
     const pool = pools.get(key) ?? { aircraft: 0, standby: 0, hours: 0 }
     pool.aircraft++

@@ -549,7 +549,7 @@ export function dispatch(command: Command): GameEvent[] {
     reportArchive: resolved
       ? [...session.reportArchive, { turn: session.state.turn, events }]
       : session.reportArchive,
-    postcards: resolved ? collectPostcards(session.postcards, state, session.state.turn, session.seats) : session.postcards,
+    postcards: resolved ? collectPostcards(session.postcards, state, session.state.turn, session.seats, session.state) : session.postcards,
     commandLog: [...session.commandLog, command],
     lastUnlocks: unlocks,
     careerUnlocks: unlocks.length
@@ -729,7 +729,7 @@ function sessionFromEntries(record: RulesIdentity & {
       planningEntries = []
     }
     const turnBefore = state.turn
-    const res = applyCommandFor(state, e.seat, e.command)
+    const res = applyCommandFor(state, e.seat, e.command), before = state
     state = res.state
     quarterBoundary = { state, entryCount: index + 1 }
     if (
@@ -737,7 +737,7 @@ function sessionFromEntries(record: RulesIdentity & {
       res.events.some((ev) => ev.type === 'quarter_report' || ev.type === 'game_over')
     ) {
       reportArchive.push({ turn: turnBefore, events: res.events })
-      postcards = collectPostcards(postcards, state, turnBefore, record.seats)
+      postcards = collectPostcards(postcards, state, turnBefore, record.seats, before)
     }
   }
   if (planningEntries.length > 0) state = applyCommandBatchFor(state, planningEntries).state

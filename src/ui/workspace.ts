@@ -1,13 +1,13 @@
-export type WorkspacePage = 'desk' | 'map' | 'routes' | 'airports' | 'postcards' | 'fleet' | 'operations' | 'orders' | 'catalog' | 'paint' | 'finance' | 'projects' | 'team' | 'outlook' | 'rivals' | 'report'
+export type WorkspacePage = 'desk' | 'map' | 'routes' | 'airports' | 'postcards' | 'fleet' | 'operations' | 'orders' | 'catalog' | 'charters' | 'paint' | 'finance' | 'projects' | 'team' | 'outlook' | 'rivals' | 'report'
 export type WorkspaceArea = 'desk' | 'network' | 'fleet' | 'company'
 
 export const AREA_PAGES: Record<WorkspaceArea, readonly WorkspacePage[]> = {
   desk: ['desk'], network: ['map', 'routes', 'airports', 'postcards'],
-  fleet: ['fleet', 'operations', 'orders', 'catalog', 'paint'], company: ['finance', 'projects', 'team', 'outlook', 'rivals', 'report'],
+  fleet: ['fleet', 'operations', 'charters', 'orders', 'catalog', 'paint'], company: ['finance', 'projects', 'team', 'outlook', 'rivals', 'report'],
 }
 export const PAGE_LABELS: Record<WorkspacePage, string> = {
   desk: 'Operations desk', map: 'Map', routes: 'Routes', airports: 'Airports', postcards: 'Postcards',
-  fleet: 'Owned aircraft', operations: 'Operations', orders: 'Orders', catalog: 'Aircraft market', paint: 'Paint shop',
+  fleet: 'Owned aircraft', operations: 'Operations', orders: 'Orders', catalog: 'Aircraft market', charters: 'Charters', paint: 'Paint shop',
   finance: 'Finances', projects: 'Projects', team: 'Your team', outlook: 'Outlook', rivals: 'Rivals', report: 'Reports',
 }
 // Phone tab strips show a shorter word; the full label stays the button's

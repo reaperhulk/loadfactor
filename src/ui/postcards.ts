@@ -8,12 +8,16 @@ import type { GameState } from '../engine'
 export type Rack = Readonly<Record<string, number>> // city -> turn first flown
 export type Racks = Readonly<Record<number, Rack>> // seat -> rack
 
-export function collectPostcards(racks: Racks, state: GameState, turn: number, seats: readonly number[]): Racks {
+export function collectPostcards(racks: Racks, state: GameState, turn: number, seats: readonly number[], before?: GameState): Racks {
   const next: Record<number, Rack> = { ...racks }
   let changed = false
   for (const seat of seats) {
     const rack = racks[seat] ?? {}
-    const fresh = [...new Set((state.airlines[seat]?.routes ?? []).filter((r) => r.lastCapacity > 0).flatMap((r) => [r.from, r.to]))].filter((c) => !(c in rack))
+    const fresh = [...new Set([
+      ...(state.airlines[seat]?.routes ?? []).filter((r) => r.lastCapacity > 0),
+      // A charter that ended with the quarter has already come home.
+      ...(before?.airlines[seat]?.fleet ?? []).flatMap((a) => a.charter ?? []),
+    ].flatMap((r) => [r.from, r.to]))].filter((c) => !(c in rack))
     if (!fresh.length) continue
     changed = true
     next[seat] = { ...rack, ...Object.fromEntries(fresh.map((c) => [c, turn])) }

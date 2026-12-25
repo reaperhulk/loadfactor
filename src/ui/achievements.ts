@@ -145,6 +145,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     test: (s) => s.phase === 'won' && s.rivalry === 'fierce',
   },
   {
+    id: 'for_hire',
+    icon: '🧳',
+    name: 'For hire',
+    desc: 'Fly ten charters in one career',
+    test: (s) => (s.airlines[0]!.chartersFlown ?? 0) >= 10,
+  },
+  {
     id: 'landlord',
     icon: '🛂',
     name: 'Landlord',

@@ -30,6 +30,7 @@ import {
   HEDGE_HALF_COVER_PRICE_BP_V7,
 } from '../data/constants'
 import { buyLot, buyLotBlocked, lotsHeld, sellLot } from './airports'
+import { charterBlocked, takeCharter } from './charters'
 import { dismissalCost, dismissExec, hireBlocked, hireExec } from './executives'
 import { fundTerminal, slotFee, slotQueue } from './slots'
 import { canWithdrawOrder, ordersPlacedThisQuarter, orderRefund } from './orders'
@@ -87,7 +88,16 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
   if (state.phase !== 'planning') return reject(airlineIdx, command, 'game is over')
   if (airline.bankrupt) return reject(airlineIdx, command, 'airline is bankrupt')
 
+  // Rules 14: an aircraft on charter takes no other orders until it is back.
+  if ('aircraftId' in command && airline.fleet.some((a) => a.id === command.aircraftId && a.charter)) return reject(airlineIdx, command, 'that aircraft is out on charter')
+
   switch (command.type) {
+    case 'take_charter': {
+      if ((state.rulesVersion ?? 1) < 14) return reject(airlineIdx, command, 'requires rules 14')
+      const blocked = charterBlocked(state, airline, command.job, command.aircraftId)
+      if (blocked) return reject(airlineIdx, command, blocked)
+      return { events: [takeCharter(state, airline, command.job, command.aircraftId)] }
+    }
     case 'order_replacement': {
       if ((state.rulesVersion ?? 1) < 2) return reject(airlineIdx, command, 'requires rules 2')
       const ac = airline.fleet.find((a) => a.id === command.aircraftId)

@@ -613,8 +613,8 @@ export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftI
                     </>
                   ) : (
                     <>
-                      <span className="neg" title="idle metal still draws salaries and ownership">
-                        {a.reserve ? 'standby' : isGrounded(a, state.turn) ? 'maintenance' : 'parked'}
+                      <span className={a.charter ? 'dim' : 'neg'} title={a.charter ? `earns ${money(a.charter.payK)} a quarter` : 'idle metal still draws salaries and ownership'}>
+                        {a.charter ? `on charter to ${getCity(a.charter.to).name}` : a.reserve ? 'standby' : isGrounded(a, state.turn) ? 'maintenance' : 'parked'}
                       </span>
                       {(() => {
                         // Best use for this airframe: the in-range route most
@@ -654,7 +654,7 @@ export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftI
                 })()}<span className="dim">{a.operations?.checkStart !== undefined ? 'Check booked' : checkDueIn(player, a, state.turn) === 0 ? 'Check due' : `Check in ${checkDueIn(player, a, state.turn)}q`}</span></td>}
                 <td className="dim">{a.leased ? '—' : money(value)}</td>
                 <td>{['','Dense','Standard','Premium'][a.cabin]}</td>
-                <td>{route ? `${route.from}–${route.to}` : a.reserve ? 'Standby' : isGrounded(a,state.turn) ? 'Maintenance' : 'Unassigned'}</td>
+                <td>{route ? `${route.from}–${route.to}` : a.charter ? `Charter to ${getCity(a.charter.to).name}` : a.reserve ? 'Standby' : isGrounded(a,state.turn) ? 'Maintenance' : 'Unassigned'}</td>
               </tr>
             </Fragment>)
           })}
