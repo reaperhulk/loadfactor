@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
-import { openPanel } from './workspace'
+import { openPanel, skipScene } from './workspace'
 
 for (const width of [1280, 390]) {
   test(`calls a rival, signs a truce, is held to it, and breaks it at ${width}px`, async ({ page }) => {
@@ -15,7 +15,7 @@ for (const width of [1280, 390]) {
       for (let i = 0; i < 8; i++) window.__harness.endQuarter()
     })
     const skip = page.getByTestId('skip-celebration')
-    if (await skip.isVisible()) await skip.click()
+    await skipScene(skip)
     await openPanel(page, 'rivals')
     const id = await page.evaluate(() => window.__harness.getState()!.airlines.find((a) => a.personality === 'fortress')!.id)
     await page.getByTestId(`call-${id}`).click()

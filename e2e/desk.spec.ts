@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { flyQuarter, openPanel } from './workspace'
+import { flyQuarter, openPanel, skipScene } from './workspace'
 
 test('the desk looks out on the airfield, and last quarter’s paper reopens its report', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
@@ -30,7 +30,7 @@ test('an idle aircraft comes with two places to send it', async ({ page }) => {
     window.__harness.dispatch({ type: 'open_route', from: a.hq, to: 'MIA', aircraftId: a.fleet[0]!.id, frequency: 8 })
   })
   const skip = page.getByTestId('skip-celebration')
-  if (await skip.isVisible()) await skip.click()
+  await skipScene(skip)
   await openPanel(page, 'desk')
   await page.getByTestId('next-markets').getByRole('button').first().click()
   await page.getByTestId('route-setup-confirm').click()

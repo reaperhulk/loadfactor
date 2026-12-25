@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openPanel } from './workspace'
+import { openPanel, skipScene } from './workspace'
 
 for (const width of [1440, 390]) test(`dilemma ${width}px: a question arrives, is answered, and stays answered`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 })
@@ -10,7 +10,7 @@ for (const width of [1440, 390]) test(`dilemma ${width}px: a question arrives, i
   await page.locator('[data-testid^=plan-first-]').first().click()
   await page.getByTestId('route-setup-confirm').click()
   const skip = page.getByTestId('skip-celebration')
-  if (await skip.isVisible()) await skip.click()
+  await skipScene(skip)
   await page.evaluate(() => { for (let i = 0; i < 9 && !window.__harness.getState()!.airlines[0]!.dilemma; i++) window.__harness.endQuarter() })
   await openPanel(page, 'desk')
   const card = page.getByTestId('dilemma')

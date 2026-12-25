@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { flyQuarter, openPanel } from './workspace'
+import { flyQuarter, openPanel, skipScene } from './workspace'
 
 for (const width of [1440, 390]) test(`charters ${width}px: read the board, send an aircraft, get it back`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 })
@@ -12,7 +12,7 @@ for (const width of [1440, 390]) test(`charters ${width}px: read the board, send
   await page.locator('[data-testid^=plan-first-]').first().click()
   await page.getByTestId('route-setup-confirm').click()
   const skip = page.getByTestId('skip-celebration')
-  if (await skip.isVisible()) await skip.click()
+  await skipScene(skip)
   for (let i = 0; i < 2; i++) {
     await flyQuarter(page)
     await page.getByTestId('report-card-close').click()

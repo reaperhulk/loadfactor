@@ -1,4 +1,4 @@
-import type { Page } from '@playwright/test'
+import { expect, type Locator, type Page } from '@playwright/test'
 
 export async function openPanel(page: Page, panel: string) {
   const area = panel === 'desk' ? 'desk' : ['map', 'routes', 'airports', 'postcards'].includes(panel) ? 'network' : ['fleet', 'operations', 'charters', 'orders', 'catalog', 'paint'].includes(panel) ? 'fleet' : 'company'
@@ -14,6 +14,13 @@ export async function flyQuarter(page: Page) {
 // Confirm the review and, when anything flew, step past the departure board.
 export async function confirmQuarter(page: Page) {
   await page.getByTestId('confirm-quarter').click()
-  const board = page.getByTestId('skip-board')
-  if (await board.isVisible()) await board.click()
+  await skipScene(page.getByTestId('skip-board'))
+}
+
+// A scene also ends by itself. On a slow machine that can happen between
+// finding its button and pressing it, and either way it has to be gone.
+export async function skipScene(button: Locator) {
+  if (!(await button.isVisible())) return
+  await button.click({ timeout: 5000 }).catch(() => undefined)
+  await expect(button).toHaveCount(0)
 }

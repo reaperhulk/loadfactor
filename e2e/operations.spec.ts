@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { confirmQuarter, openPanel } from './workspace'
+import { confirmQuarter, openPanel, skipScene } from './workspace'
 
 for (const [width, height] of [
   [1440, 900],
@@ -18,7 +18,7 @@ for (const [width, height] of [
       window.__harness.dispatch({ type: 'open_route', from: 'JFK', to: 'ORD', aircraftId: 1, frequency: 16 }),
     )
     const skip = page.getByRole('button', { name: /skip/i })
-    if (await skip.isVisible()) await skip.click()
+    await skipScene(skip)
     await openPanel(page, 'fleet')
     await page.getByText('Fleet policy & actions', { exact: true }).click()
     await page.getByRole('combobox', { name: 'Reserve hours', exact: true }).selectOption('1000')
@@ -60,7 +60,7 @@ for (const [width, height] of [
     await confirmQuarter(page)
     // Celebration preferences are independent of mechanics; finish it if the
     // user's default display settings were active in this browser context.
-    if (await skip.isVisible()) await skip.click()
+    await skipScene(skip)
     await expect(page.getByTestId('report-card').getByTestId('operations-summary')).toContainText(
       'Operations this quarter',
     )

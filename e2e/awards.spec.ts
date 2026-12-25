@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { flyQuarter, openPanel } from './workspace'
+import { flyQuarter, openPanel, skipScene } from './workspace'
 
 test('annual awards close the year and fill the trophy shelf', async ({ page }) => {
   await page.goto('/')
@@ -11,7 +11,7 @@ test('annual awards close the year and fill the trophy shelf', async ({ page }) 
     for (let i = 0; i < 3; i++) window.__harness.endQuarter()
   })
   const skip = page.getByTestId('skip-celebration')
-  if (await skip.isVisible()) await skip.click()
+  await skipScene(skip)
   await flyQuarter(page)
   await expect(page.getByTestId('year-awards')).toContainText('The 1960 airline awards')
   await expect(page.getByTestId('year-awards')).toContainText('Passengers’ Choice')

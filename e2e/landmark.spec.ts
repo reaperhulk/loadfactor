@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { openPanel } from './workspace'
+import { openPanel, skipScene } from './workspace'
 
 for (const width of [1280, 390]) test(`giving a city a landmark, ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 })
@@ -12,7 +12,7 @@ for (const width of [1280, 390]) test(`giving a city a landmark, ${width}px`, as
     window.__harness.dispatch({ type: 'open_route', from: me.hq, to: 'MIA', aircraftId: me.fleet[0]!.id, frequency: 8 })
   })
   const skip = page.getByTestId('skip-celebration')
-  if (await skip.isVisible()) await skip.click()
+  await skipScene(skip)
   await openPanel(page, 'projects')
   const landmarks = page.getByTestId('landmarks')
   await expect(landmarks).toContainText('Landmarks')

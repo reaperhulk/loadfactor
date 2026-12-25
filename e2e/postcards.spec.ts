@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { flyQuarter, openPanel } from './workspace'
+import { flyQuarter, openPanel, skipScene } from './workspace'
 
 for (const width of [1440, 390]) test(`postcards ${width}px: plan by poster, fly, collect, find on the map`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 })
@@ -12,7 +12,7 @@ for (const width of [1440, 390]) test(`postcards ${width}px: plan by poster, fly
   await expect(page.getByTestId('route-setup').getByTestId(`band-${city}`).locator('svg')).toBeVisible()
   await page.getByTestId('route-setup-confirm').click()
   const skip = page.getByTestId('skip-celebration')
-  if (await skip.isVisible()) await skip.click()
+  await skipScene(skip)
   await openPanel(page, 'postcards')
   await expect(page.getByTestId('postcards')).toContainText('0 of 164 cities')
   await flyQuarter(page)
@@ -49,7 +49,7 @@ for (const width of [1440, 390]) test(`route map ${width}px: prints the network 
     window.__harness.dispatch({ type: 'open_route', from: me.hq, to: 'MIA', aircraftId: me.fleet[1]!.id, frequency: 7 })
   })
   const skip = page.getByTestId('skip-celebration')
-  if (await skip.isVisible()) await skip.click()
+  await skipScene(skip)
   await openPanel(page, 'postcards')
   await page.getByTestId('print-route-map').click()
   const sheet = page.getByTestId('route-map').getByRole('img', { name: /3 cities and 2 routes/ })
