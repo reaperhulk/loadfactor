@@ -1,3 +1,4 @@
+import { landmarkInText } from '../data/landmarks'
 import { getCity } from '../data/cities'
 import { getLot, lotInText } from '../data/auctions'
 import { getDilemma } from '../data/dilemmas'
@@ -55,6 +56,10 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return `Forecast: ${EVENT_NAMES[e.eventId] ?? e.eventId}${eventWhere(e)} lands next quarter (${eventImpact(e.eventId)})`
     case 'terminal_funded':
       return `${name(e.airline)} paid ${money(e.cost)} to open ${e.slots} slots at ${e.city} next quarter`
+    case 'landmark_given':
+      return `${name(e.airline)} gave ${getCity(e.city).name} ${landmarkInText(e.landmark)} (${money(e.cost)})`
+    case 'landmark_opened':
+      return `${getCity(e.city).name} opened ${landmarkInText(e.landmark)}, a gift from ${name(e.airline)}`
     case 'project_started':
       return e.airline === viewSeat() ? `Work began on the ${getProject(e.project).stages[e.stage - 1]!.name} (${money(e.cost)})` : null
     case 'pact_ended':

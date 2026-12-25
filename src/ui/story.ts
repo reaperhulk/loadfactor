@@ -1,5 +1,6 @@
 // The company history, written from the record. Reads the archive of resolved
 // quarters and the final books; decides nothing and invents nothing.
+import { getLandmark, landmarkInText } from '../data/landmarks'
 import { getTitle } from '../data/titles'
 import { getAircraftType, isSupersonic, isWidebodyAircraft } from '../data/aircraft'
 import { distanceKm, getCity } from '../data/cities'
@@ -56,6 +57,7 @@ export function careerStory(state: GameState, archive: readonly StoryQuarter[], 
         else if (isSupersonic(e.aircraftType) && once('concorde')) add(turn, 88, 'good', 'Faster than sound', `A ${name} joins the fleet`)
         else if (isWidebodyAircraft(e.aircraftType) && once('widebody')) add(turn, 62, 'plain', 'The first widebody', `A ${name} joins the fleet`)
       }
+      if (e.type === 'landmark_opened' && mine(e)) add(turn, 74, 'good', `${cityName(e.city)} opens ${landmarkInText(e.landmark)}`, getLandmark(e.landmark).text)
       if (e.type === 'project_opened' && mine(e) && e.stage === 3 && once(e.project)) add(turn, 58, 'good', `The ${getProject(e.project).stages[2]!.name.toLowerCase()} opens`, `The ${getProject(e.project).name.toLowerCase()} is complete`)
       if (e.type === 'title_won' && mine(e) && once('title')) add(turn, 44, 'good', `${getTitle(e.title).name} is yours`, `${getTitle(e.title).blurb}, and the first title the airline held`)
       if (e.type === 'base_opened' && mine(e)) add(turn, 76, 'good', `A second home in ${cityName(e.city)}`, 'Another head office, and another crowd at the gate')
@@ -104,6 +106,8 @@ export function epitaph(state: GameState, seat: number): { title: string; becaus
   if (pax === 0) return { title: 'The airline that never flew', because: 'Not one passenger was carried' }
   const bought = state.airlines.filter((a) => a.soldTo?.airline === seat && a.soldTo.merger)
   if (bought.length) return { title: 'The dealmaker', because: `${bought.map((a) => a.name).join(' and ')} fly in your colours` }
+  const gifts = (state.world.landmarks ?? []).filter((l) => l.giver === seat && l.opensTurn <= state.turn)
+  if (gifts.length >= 3) return { title: 'The benefactor', because: `${gifts.length} cities have something to thank you for` }
   if (built >= 10) return { title: 'The builder', because: `${built} project stages opened at ${cityName(me.hq)}` }
   if ((me.bases ?? []).some((b) => b.opensTurn <= state.turn)) return { title: me.bases!.length > 1 ? 'At home everywhere' : 'The airline with two homes', because: `Run from ${[me.hq, ...me.bases!.filter((b) => b.opensTurn <= state.turn).map((b) => b.city)].map(cityName).join(' and ')}` }
   if (transfer * 20 > pax * 7) return { title: 'The great connector', because: `${Math.round((transfer * 100) / pax)}% of your passengers changed planes with you` }

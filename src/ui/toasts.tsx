@@ -2,6 +2,7 @@
 // from GameEvents in the session (the engine stays presentation-free) and
 // auto-dismiss; animations respect prefers-reduced-motion via CSS.
 
+import { landmarkInText } from '../data/landmarks'
 import { getLot } from '../data/auctions'
 import { getTitle } from '../data/titles'
 import { AIRPORT_LOTS } from '../data/airports'
@@ -192,6 +193,12 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
         break
       case 'terminal_funded':
         if (e.airline === viewSeat()) out.push({ kind: 'slots', icon: '🏗️', text: `${e.city} programme funded — ${e.slots} slots open next quarter, the first ones yours` })
+        break
+      case 'landmark_given':
+        if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🏛️', text: `${getCity(e.city).name} accepts ${landmarkInText(e.landmark)}, with thanks` })
+        break
+      case 'landmark_opened':
+        out.push({ kind: e.airline === viewSeat() ? 'victory' : 'event', icon: '🏛️', text: `${getCity(e.city).name} opens ${landmarkInText(e.landmark)}` })
         break
       case 'project_started':
         if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🏗️', text: `Work begins on the ${getProject(e.project).stages[e.stage - 1]!.name}` })

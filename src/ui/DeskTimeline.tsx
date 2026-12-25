@@ -1,3 +1,4 @@
+import { getLandmark } from '../data/landmarks'
 import { getLot } from '../data/auctions'
 import { careerQuarters } from '../engine/encore'
 import { getCity } from '../data/cities'
@@ -18,6 +19,7 @@ export function DeskTimeline({ state, onTab }: { state: GameState; onTab:(page:W
   const entries:{key:string;in:number;title:string;detail:string;page:WorkspacePage}[]=[]
   for(const o of a.orders) entries.push({key:`order-${o.id}`,in:o.quartersLeft,title:`${getAircraftType(o.type).name} delivery`,detail:o.replacesAircraftId ? `Replaces aircraft #${o.replacesAircraftId}` : 'New capacity arriving',page:'orders'})
   for(const b of a.bases ?? []) if(b.opensTurn>state.turn) entries.push({key:`base-${b.city}`,in:b.opensTurn-state.turn,title:`${getCity(b.city).name} base opens`,detail:'Second head office',page:'projects'})
+  for(const l of state.world.landmarks ?? []) if(l.giver===a.id && l.opensTurn>state.turn) entries.push({key:`landmark-${l.id}`,in:l.opensTurn-state.turn,title:`${getLandmark(l.id).name} opens`,detail:`Your gift to ${getCity(l.city).name}`,page:'projects'})
   if(a.projects?.building) { const b=a.projects.building;entries.push({key:'project',in:b.opensTurn-state.turn,title:`${getProject(b.id).stages[b.stage-1]!.name} opens`,detail:getProject(b.id).name,page:'projects'}) }
   for(const e of a.team ?? []) { const served=state.turn-e.sinceTurn,review=EXEC_REVIEW_QUARTERS-served%EXEC_REVIEW_QUARTERS,term=EXEC_TERM_QUARTERS-served;entries.push({key:`exec-${e.id}`,in:Math.min(review,term),title:`${execPerson(state,e.id).name} ${term<=review ? 'retires' : 'is due a review'}`,detail:getExecRole(e.role).title,page:'team'}) }
   for(const f of a.fleet) if(f.charter) entries.push({key:`charter-${f.id}`,in:f.charter.untilTurn-state.turn,title:`${shipName(getLivery(),f.id) ?? getAircraftType(f.type).name} is back`,detail:`Charter to ${getCity(f.charter.to).name}`,page:'charters'})

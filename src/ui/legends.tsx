@@ -134,6 +134,20 @@ export function DilemmasLegend() {
   )
 }
 
+export function LandmarksLegend() {
+  return (
+    <details className="game-legend" data-testid="landmarks-legend">
+      <summary className="dim">What do I do with all this money?</summary>
+      <p className="dim">
+        Give some of it away. Under Company, Projects you can give a city a landmark, from a botanical garden to the tallest
+        tower in the world. It brings more travellers to that city for the rest of the career, for you and for anybody else
+        who flies there. A small one in your busiest city repays its price in a few years. A great one never will, and it
+        comes off your net worth, so watch the goal. What you gave is remembered when the career ends.
+      </p>
+    </details>
+  )
+}
+
 export function AuctionsLegend() {
   return (
     <details className="game-legend" data-testid="auctions-legend">

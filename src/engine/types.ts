@@ -5,6 +5,7 @@ import type { Rivalry } from '../data/rivalry'
 import type { ExecRole, ExecSkill } from '../data/executives'
 import type { TitleId } from '../data/titles'
 import type { LotId } from '../data/auctions'
+import type { LandmarkId } from '../data/landmarks'
 import type { PactKind } from '../data/pacts'
 import type { Rng } from './rng'
 
@@ -363,6 +364,7 @@ export interface ActiveDeal {
 }
 
 // Rules 18: what is under the hammer this quarter, and what somebody won.
+export interface Landmark { id: LandmarkId; city: string; giver: number; opensTurn: number; costK: number }
 export interface Auction { lot: LotId; reserveK: number; payK?: number }
 export interface WonLot { lot: LotId; fromTurn: number; untilTurn: number; paidK: number; payK?: number }
 
@@ -391,6 +393,7 @@ export interface WorldState {
   announced?: ActiveEvent[]
   // Rules 6: building programmes an airline paid to bring forward.
   terminals?: FundedTerminal[]
+  landmarks?: Landmark[] // rules 19: gifts to cities, standing or being built
   // Rules 13: what airports take, for those anyone has used.
   airports?: Record<string, AirportBooks>
 }
@@ -472,6 +475,7 @@ export type Command =
   | { type: 'answer_dilemma'; option: number }
   | { type: 'hire_exec'; candidate: string }
   | { type: 'dismiss_exec'; exec: string }
+  | { type: 'give_landmark'; landmark: LandmarkId; city: string }
   | { type: 'place_bid'; amountK: number } // 0 takes the envelope back
   | { type: 'answer_bid'; exec: string; answer: 'match' | 'release' }
   | { type: 'propose_pact'; rival: number; pact: PactKind }
@@ -523,6 +527,8 @@ export type GameEvent =
   | { type: 'exec_left'; airline: number; exec: Executive; cost: number; reason: 'dismissed' | 'retired' | 'poached'; to?: number }
   | { type: 'exec_bid'; airline: number; exec: Executive; bid: JobOffer }
   | { type: 'exec_kept'; airline: number; exec: Executive }
+  | { type: 'landmark_given'; airline: number; landmark: LandmarkId; city: string; cost: number; opensTurn: number }
+  | { type: 'landmark_opened'; airline: number; landmark: LandmarkId; city: string }
   | { type: 'lot_posted'; lot: LotId; reserveK: number }
   | { type: 'bid_placed'; airline: number; lot: LotId; amountK: number }
   | { type: 'lot_sold'; lot: LotId; winner: number | null; bids: { airline: number; amountK: number }[] }

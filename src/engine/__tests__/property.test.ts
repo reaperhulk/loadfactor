@@ -1,6 +1,7 @@
 // Property-based chaos (PLAN.md §5.4): random command sequences — valid or
 // garbage — must never throw, and every invariant must hold after every step.
 
+import { LANDMARKS } from '../../data/landmarks'
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { hashState } from '../../harness/hash'
@@ -97,6 +98,7 @@ const commandArb: fc.Arbitrary<Command> = fc.oneof(
   fc.record({ type: fc.constant('hire_exec' as const), candidate: fc.constantFrom('0-0', '0-1', '1-2', '', 'x') }),
   fc.record({ type: fc.constant('dismiss_exec' as const), exec: fc.constantFrom('0-0', '0-1', '1-2', 'x') }),
   fc.record({ type: fc.constant('answer_bid' as const), exec: fc.constantFrom('0-0', '0-1', 'x'), answer: fc.constantFrom('match', 'release', 'shrug' as never) }),
+  fc.record({ type: fc.constant('give_landmark' as const), landmark: fc.constantFrom('garden', 'opera', 'tower', 'pyramid' as never), city: cityArb }),
   fc.record({ type: fc.constant('place_bid' as const), amountK: moneyArb }),
   fc.record({ type: fc.constantFrom('accept_offer' as const, 'decline_offer' as const), offerId: idArb }),
   fc.record({ type: fc.constant('set_marketing' as const), level: fc.integer({ min: -1, max: 5 }) }),
@@ -108,6 +110,7 @@ const commandArb: fc.Arbitrary<Command> = fc.oneof(
 type Aim = (state: GameState, n: number) => Command
 const at = <T,>(list: readonly T[], n: number): T | undefined => list[n % Math.max(1, list.length)]
 const AIMED: readonly Aim[] = [
+  (s, n) => ({ type: 'give_landmark', landmark: LANDMARKS[n % LANDMARKS.length]!.id, city: at(s.airlines[0]!.routes, n >> 3)?.to ?? 'JFK' }),
   (s, n) => ({ type: 'place_bid', amountK: s.auction ? [s.auction.reserveK, s.airlines[0]!.cash, s.auction.reserveK * 3, 0, s.airlines[0]!.cash + 1][n % 5]! : n }),
   (s, n) => ({ type: 'answer_bid', exec: at((s.airlines[0]!.team ?? []).filter((e) => e.bid), n)?.id ?? 'x', answer: n % 2 ? 'match' : 'release' }),
   (s, n) => ({ type: 'hire_exec', candidate: at(candidatesFor(s), n)?.id ?? 'x' }),

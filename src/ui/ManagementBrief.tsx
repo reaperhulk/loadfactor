@@ -1,3 +1,5 @@
+import { LANDMARKS, landmarkInText } from '../data/landmarks'
+import { landmarkBlocked, landmarkCost, landmarksOf } from '../engine/landmarks'
 import { routeBreaksHouse } from '../engine/houseRules'
 import { expansionOptions, type ExpansionOption } from '../engine/expansion'
 import { titleInReach, titleMark, titleName, titleNeeds, titleOurs } from './titleText'
@@ -139,6 +141,11 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
   const share = (state.rulesVersion ?? 1) >= 13 && (airline.stakes?.length ?? 0) < AIRPORT_MAX_CITIES
     ? [...new Set(networkCities)].filter((c) => !lotsHeld(airline, c) && !buyLotBlocked(state, airline, c) && lotPrice(state, c) * AIRPORT_LOTS < spareCash).sort((a, b) => airportBooks(state, b).last - airportBooks(state, a).last)[0] : undefined
   if (share) items.push({ priority: 42, title: `Own part of ${getCity(share).name} airport?`, detail: `The treasury has more than it needs. A tenth costs ${money(lotPrice(state, share))} and pays about ${money(stakeIncome(state, share, 1))} a quarter, more as the airport grows.`, action: 'Compare airports', run: () => onTab('airports') })
+  // Rules 19: more money than there is anything to buy with it. Once a year,
+  // until the first gift, it goes near the top of a busy list.
+  const town = [...new Set(networkCities)].sort((a, b) => airline.routes.filter((r) => r.from === b || r.to === b).length - airline.routes.filter((r) => r.from === a || r.to === a).length).find((c) => !(state.world.landmarks ?? []).some((l) => l.city === c))
+  const gift = (state.rulesVersion ?? 1) >= 19 && town ? LANDMARKS.filter((l) => landmarkCost(state, l.id) * 3 < spareCash && !landmarkBlocked(state, airline, l.id, town)).at(-1) : undefined
+  if (gift && town) items.push({ priority: state.turn % 4 === 2 && !landmarksOf(state, seat).length ? 57 : 41, title: `Give ${getCity(town).name} ${landmarkInText(gift.id)}?`, detail: `You have ${money(airline.cash)} and not much left to spend it on. For ${money(landmarkCost(state, gift.id))} the city would have something to remember you by, and ${gift.drawBp / 100}% more travellers.`, action: 'See the landmarks', run: () => onTab('projects') })
   // Rules 14: a parked aircraft and somebody who would pay for it.
   const parked = airline.fleet.filter((a) => a.routeId === null && !a.charter && !isGrounded(a, state.turn))
   const job = parked.length ? charterBoard(state, airline).filter((j) => parked.some((a) => !charterBlocked(state, airline, j.id, a.id))).sort((a, b) => b.payK - a.payK)[0] : undefined

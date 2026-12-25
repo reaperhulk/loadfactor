@@ -2,6 +2,7 @@
 // hurl random command sequences at the engine and assert these; they are cheap
 // enough to run after every step in the harness too.
 
+import { isLandmark } from '../data/landmarks'
 import { isAircraftType } from '../data/aircraft'
 import { BASE_COST_K } from '../data/constants'
 import { AIRPORT_LOTS, AIRPORT_MAX_CITIES } from '../data/airports'
@@ -21,6 +22,8 @@ export function checkInvariants(state: GameState): void {
   assertInv(['planning', 'won', 'lost'].includes(state.phase), 'phase is valid')
   assertInv(state.world.economyBp > 0 && state.world.fuelBp > 0, 'world indexes positive')
 
+  const gifts = state.world.landmarks ?? []
+  assertInv(new Set(gifts.map((l) => l.id)).size === gifts.length && new Set(gifts.map((l) => l.city)).size === gifts.length && gifts.every((l) => isLandmark(l.id) && isCity(l.city) && Number.isInteger(l.costK) && state.airlines[l.giver] !== undefined), 'one of each landmark, one to a city')
   for (const airline of state.airlines) {
     assertInv(Number.isSafeInteger(airline.cash), `airline ${airline.id} cash is an integer`)
     if (airline.operationsPolicy) {

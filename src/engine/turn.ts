@@ -56,6 +56,7 @@ import { endCharters } from './charters'
 import { postDilemmas } from './dilemmas'
 import { judgeTitles } from './titles'
 import { poachTeams, reviewTeams } from './executives'
+import { openLandmarks } from './landmarks'
 import { openProjects } from './projects'
 import { resolvePacts, rivalProposals } from './pacts'
 import { runRivalTurn } from './rivals'
@@ -612,6 +613,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   events.push(...expansionEvents(state, state.turn + 1))
   if ((state.rulesVersion ?? 1) >= 6) openFundedTerminals(state, state.turn + 1, events)
   openProjects(state, state.turn + 1, events)
+  openLandmarks(state, state.turn + 1, events)
   openBases(state, state.turn + 1, events)
   reviewTeams(state, state.turn + 1, events)
   poachTeams(state, state.turn + 1, events, outlook)

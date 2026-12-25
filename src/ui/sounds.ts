@@ -37,6 +37,7 @@ function soundFor(events: GameEvent[]): string | null {
     if (e.type === 'slots_granted' && e.airline === viewSeat()) return 'slots'
   }
   for (const e of events) {
+    if (e.type === 'landmark_opened' && e.airline === viewSeat()) return 'slots'
     if (e.type === 'project_opened' && e.airline === viewSeat()) return 'slots'
     if ((e.type === 'pact_signed' || e.type === 'slots_bought') && e.airline === viewSeat()) return 'slots'
     if ((e.type === 'cartel_fined' || (e.type === 'pact_ended' && e.how === 'broken')) && e.airline === viewSeat()) return 'loss'

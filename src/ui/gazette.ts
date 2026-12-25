@@ -1,6 +1,7 @@
 // The front page: the quarter as a newspaper would tell it. Reads the
 // resolved quarter's events and the books; the words are picked by a stateless
 // hash, so a reload prints the same paper.
+import { getLandmark, landmarkInText } from '../data/landmarks'
 import { lotInText } from '../data/auctions'
 import { getTitle } from '../data/titles'
 import { aircraftFamily, getAircraftType } from '../data/aircraft'
@@ -73,6 +74,7 @@ export function frontPage(state: GameState, events: readonly GameEvent[], seat: 
       if (words) add(`world-${e.eventId}`, 80, words[0].replace('{city}', e.city ? getCity(e.city).name : 'the airport').replace('{region}', e.region ? REGIONS[e.region] ?? 'the region' : 'the region'), words[1], e.city ? { city: e.city } : {})
     } else if (e.type === 'cartel_fined' && e.airline === seat) add('cartel', 95, 'Airlines fixed fares, inquiry finds', `${me.name} and ${name(e.rival)} fined. Neither can recall the meeting`)
     else if (e.type === 'base_opened') add(`base-${e.airline}`, e.airline === seat ? 81 : 60, `${name(e.airline)} makes a second home in ${getCity(e.city).name}`, 'Local hotels report a shortage of rooms and a surplus of accountants', { city: e.city })
+    else if (e.type === 'landmark_opened') add('landmark', 91, `${getCity(e.city).name} opens ${landmarkInText(e.landmark)}`, `A gift from ${name(e.airline)}. ${getLandmark(e.landmark).text}`, { city: e.city })
     else if (e.type === 'project_opened') add(`project-${e.airline}`, e.airline === seat ? 58 : 34, `${name(e.airline)} opens its ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()}`, pick('project', ['Ribbon cut at the second attempt', 'The mayor spoke for forty minutes', 'Band plays on despite the drizzle', 'The paint was dry in most places', 'Staff applaud, then ask where the canteen is', 'On time, on budget, and the architect is in tears']))
     else if (e.type === 'route_opened' && e.airline !== seat && pairs.has(pairKey(e.from, e.to))) add('incursion', 66, `${name(e.airline)} takes on ${me.name}`, `A second name on the board between ${getCity(e.from).name} and ${getCity(e.to).name}`, { city: e.to })
     else if (e.type === 'lot_sold' && e.winner !== null) add('lot', e.winner === seat ? 70 : 36, `${name(e.winner)} wins ${lotInText(e.lot)}`, `The envelope said ${money(e.bids[0]!.amountK)}. ${e.bids[1] ? `The next said ${money(e.bids[1].amountK)}.` : 'Nobody else had written anything.'}`)

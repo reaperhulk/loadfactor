@@ -1,5 +1,9 @@
 // The last screen of a career: what happened, how it compares, and the
 // company history that got it there.
+import { getCity } from '../data/cities'
+import { getLandmark } from '../data/landmarks'
+import { landmarksOf } from '../engine/landmarks'
+import { LandmarkArt } from './LandmarkArt'
 import { lazy, Suspense, useMemo } from 'react'
 import { ACHIEVEMENTS } from './achievements'
 import { getAircraftType } from '../data/aircraft'
@@ -25,6 +29,7 @@ import { RaceChart } from './Sparkline'
 import { article, shipName } from './shipNames'
 import { careerStory, epitaph } from './story'
 import './ending.css'
+import './landmarks.css'
 
 const RouteMap = lazy(() => import('./RouteMap').then((m) => ({ default: m.RouteMap })))
 
@@ -42,6 +47,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
   const archive = getSession()?.reportArchive
   const story = useMemo(() => careerStory(state, archive ?? [], seat), [state, archive, seat])
   const legacy = epitaph(state, seat)
+  const gifts = landmarksOf(state, seat).filter((l) => l.opensTurn <= state.turn)
   const veteran = me.fleet.filter((a) => !a.leased).reduce<(typeof me.fleet)[number] | null>((old, a) => (old && old.ageQuarters >= a.ageQuarters ? old : a), null)
   const best = ranked.find((a) => a.id !== seat && !a.bankrupt)
   const word = best && best.controller === 'rival' ? endingWord(state, best, won) : null
@@ -118,6 +124,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
             series={state.airlines.map((a, i) => ({ label: a.id === seat ? `${a.name} (you)` : a.name, className: i === seat ? 'race-me' : `race-rival-${i}`,
               points: [...Array<number>(span - a.history.length).fill(0), ...a.history.map((_, q) => objectiveScoreAt(a, obj.kind, q + 1))] }))} />
         </section>}
+        {gifts.length > 0 && <section data-testid="ending-gifts"><h3>What you left behind</h3><ul className="ending-gifts">{gifts.map((l) => <li key={l.id}><LandmarkArt id={l.id} built={1} /><div><strong>{getCity(l.city).name}</strong><span>{getLandmark(l.id).name}, {date(l.opensTurn)}</span></div></li>)}</ul></section>}
         {story.length > 1 && <section><h3>The company history</h3>
           <ol className="ending-story" data-testid="ending-story">{story.map((c) => <li key={`${c.turn}-${c.title}`} className={c.tone}><time>{date(c.turn)}</time><div><strong>{c.title}</strong><span>{c.detail}</span></div></li>)}</ol>
         </section>}

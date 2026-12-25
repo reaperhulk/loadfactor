@@ -33,6 +33,8 @@ import { buyLot, buyLotBlocked, lotsHeld, sellLot } from './airports'
 import { houseBlocks } from './houseRules'
 import { flyOn, flyOnBlocked } from './encore'
 import { bidBlocked } from './auctions'
+import { isLandmark } from '../data/landmarks'
+import { giveLandmark, landmarkBlocked } from './landmarks'
 import { answerBlocked, answerDilemma } from './dilemmas'
 import { charterBlocked, takeCharter } from './charters'
 import { dismissalCost, dismissExec, hireBlocked, answerBid, hireExec } from './executives'
@@ -745,6 +747,15 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       const blocked = projectBlocked(state, airline, command.project)
       if (blocked) return reject(airlineIdx, command, blocked)
       return { events: [startProject(state, airline, command.project)] }
+    }
+
+    // Rules 19: leave a city something it will keep.
+    case 'give_landmark': {
+      if ((state.rulesVersion ?? 1) < 19) return reject(airlineIdx, command, 'landmarks require rules 19')
+      if (!isLandmark(command.landmark)) return reject(airlineIdx, command, 'unknown landmark')
+      const blocked = landmarkBlocked(state, airline, command.landmark, command.city)
+      if (blocked) return reject(airlineIdx, command, blocked)
+      return { events: [giveLandmark(state, airline, command.landmark, command.city)] }
     }
 
     // Rules 10: a second head office for a network one cannot run alone.

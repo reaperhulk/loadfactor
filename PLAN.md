@@ -1423,6 +1423,30 @@ hammer every six quarters from turn 6 (`data/auctions.ts`, `engine/auctions.ts`)
   operator would; wins then match rules 17. Goldens were regenerated, and rules
   17 goldens are pinned.
 
+### Rules 19: landmarks
+
+Measured with the reference bot, 80 to 92% of an airline's worth is idle cash
+from the middle of a career on. Funding a terminal every quarter for twenty
+years costs under a tenth of it. From rules 19 a player can give a city a
+landmark (`data/landmarks.ts`, `engine/landmarks.ts`).
+
+- **Six gifts,** $30M to $750M in opening-year money, inflating with the era.
+  One of each in the world, one to a city, one at a time for each giver, and
+  only to a city it flies to. None can start that would open after the end.
+- **The money is gone.** A landmark is not an asset, so it comes off net worth
+  on the day. In exchange it draws 6 to 30% more travellers to every pair that
+  touches the city, for every airline that flies there, for good.
+- **Priced as a slope.** In mid-career at the best city, the garden repays in
+  roughly 13 to 32 quarters, the opera house in 30 to 60, and the tower not
+  within a career. Each card says which, from a real forecast.
+- **Found.** Once a year, until the first gift, the desk suggests one to an
+  airline with several times its price to spare.
+- **Legacy.** The ending shows what was left behind, and three gifts change what
+  the airline is remembered as.
+- **Balance.** Rivals and the reference bots do not give, so their careers are
+  the ones rules 18 played. Goldens were regenerated for the new version number,
+  and rules 18 goldens are pinned.
+
 ### Two more mandates, and a daily that never rewrites itself
 
 **Over the Andes** (Bogota, 1970, net worth) and **Savanna Star** (Nairobi, 1995,

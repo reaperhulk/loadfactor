@@ -9,6 +9,7 @@ import { recurringFinancials } from './accounting'
 import { resolveMarket } from './market'
 import { getAircraftType } from '../data/aircraft'
 import { getProject, type ProjectId } from '../data/projects'
+import type { LandmarkId } from '../data/landmarks'
 import type { PactKind } from '../data/pacts'
 import { execPay, type Candidate } from './executives'
 import { projectStage } from './projects'
@@ -89,6 +90,12 @@ export function forecastLot(previous: GameState, seat: number): number {
   const open = previous.auction!
   const won = { lot: open.lot, fromTurn: previous.turn, untilTurn: previous.turn + 1, paidK: 0, ...(open.payK ? { payK: open.payK } : {}) }
   return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a.id === seat ? { ...a, lots: [...(a.lots ?? []), won] } : a) }, seat).profit
+}
+
+// The quarter with a landmark already standing in `city`.
+export function forecastLandmark(previous: GameState, seat: number, id: LandmarkId, city: string): number {
+  const gift = { id, city, giver: seat, opensTurn: previous.turn, costK: 0 }
+  return evaluateQuarter({ ...previous, world: { ...previous.world, landmarks: [...(previous.world.landmarks ?? []), gift] } }, seat).profit
 }
 
 // The same for a second base in `city`, as if it were already open.

@@ -125,6 +125,8 @@ npm run dev     # http://localhost:5173
 - **Seal an envelope.** Every year and a half the mail contract, an air fair or a
   film’s product placement goes to auction: one bid each, unseen, against rival
   bosses who want some lots more than others.
+- **Leave something behind.** Give a city a landmark, from a botanical garden to
+  the tallest tower in the world. It draws visitors for good, and costs a fortune.
 - **Keep the airline.** When an era ends and the score is settled, a solvent
   airline can fly on, five years at a time. The verdict stands either way.
 - **Set yourself a house rule.** No loans and no leases, twelve aircraft at most,

@@ -2,6 +2,8 @@
 // session after every engine call — pure checks over state/events, stored as
 // unlock flags in localStorage. Presentation-only; the engine knows nothing.
 
+import { LANDMARKS } from '../data/landmarks'
+import { landmarksOf } from '../engine/landmarks'
 import { TITLES } from '../data/titles'
 import { titlesHeld } from '../engine/titles'
 import { distanceKm, getCity, pairKey } from '../data/cities'
@@ -187,6 +189,20 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     name: 'By a whisker',
     desc: 'Win an auction by less than 5%',
     test: (_s, events) => events.some((e) => e.type === 'lot_sold' && e.winner === 0 && e.bids.length > 1 && (e.bids[0]!.amountK - e.bids[1]!.amountK) * 20 < e.bids[0]!.amountK),
+  },
+  {
+    id: 'patron',
+    icon: '🏛️',
+    name: 'Something to keep',
+    desc: 'Give a city a landmark',
+    test: (_s, events) => events.some((e) => e.type === 'landmark_opened' && e.airline === 0),
+  },
+  {
+    id: 'skyline',
+    icon: '🗼',
+    name: 'From every window',
+    desc: 'Give the world all six landmarks',
+    test: (s) => landmarksOf(s, 0).filter((l) => l.opensTurn <= s.turn).length === LANDMARKS.length,
   },
   {
     id: 'landlord',

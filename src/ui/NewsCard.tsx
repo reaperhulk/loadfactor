@@ -4,8 +4,9 @@ import { useState } from 'react'
 import './news.css'
 
 const KEY = 'loadfactor:news:v1'
-export const NEWS_EDITION = 2
+export const NEWS_EDITION = 3
 const NEWS: readonly { title: string; text: string; anyCareer?: boolean; edition?: number }[] = [
+  { title: 'Landmarks', text: 'A late fortune finally has somewhere to go. Give a city an opera house, and be remembered for it.', edition: 3 },
   { title: 'The saleroom', text: 'A mail contract, a film, a famous chef: one sealed bid each, against rival bosses who want them too.', edition: 2 },
   { title: 'Job offers', text: 'Rivals have noticed your team. Match what they offer, or let somebody go with a handshake and a fee.', edition: 2 },
   { title: 'Titles', text: 'Longest route, most cities, busiest route: five things only one airline can be. Win one and rivals come after it.' },

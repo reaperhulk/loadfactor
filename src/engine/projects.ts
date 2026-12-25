@@ -7,6 +7,7 @@ import { BASE_DEMAND_BP } from '../data/constants'
 import { RIVALRY } from '../data/rivalry'
 import { lotBp } from './auctions'
 import { execValue } from './executives'
+import { landmarkBp } from './landmarks'
 import { inflationBp } from './market'
 import { yearOf } from './queries'
 import type { Airline, GameEvent, GameState } from './types'
@@ -58,7 +59,7 @@ export function projectDemandBp(state: GameState, sellers: Iterable<number>, fro
   }
   // Rules 13: routes no player flies, on a setting other than standard.
   if (state.rivalry && ![...sellers].some((id) => state.airlines[id]!.controller === 'player')) best += RIVALRY[state.rivalry].rivalDemandBp
-  return 10000 + best
+  return 10000 + best + landmarkBp(state, from, to)
 }
 
 // $k a quarter on top of ticket sales: better-sold last seats, and freight in

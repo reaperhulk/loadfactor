@@ -1,3 +1,4 @@
+import { landmarkInText } from '../data/landmarks'
 import { rulesOf } from '../engine/version'
 // Watch a finished (or in-progress) game re-run itself — determinism as a
 // feature. The full career is refolded through the engine once, snapshotting
@@ -46,6 +47,9 @@ function headlinesFor(state: GameState, events: GameEvent[]): string[] {
         break
       case 'title_won':
         if (e.airline === 0 || e.from === 0) out.push(`🎗️ ${name(e.airline)} ${e.from === undefined ? 'wins' : 'takes'} ${getTitle(e.title).name}${e.from === undefined ? '' : ` from ${name(e.from)}`}`)
+        break
+      case 'landmark_opened':
+        out.push(`🏛️ ${getCity(e.city).name} opens ${landmarkInText(e.landmark)}, a gift from ${name(e.airline)}`)
         break
       case 'project_opened':
         if (e.airline === 0) out.push(`🏗️ The ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()} opens`)
