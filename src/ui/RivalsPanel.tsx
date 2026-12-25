@@ -1,6 +1,7 @@
 // Competitor intelligence: the net-worth race and a dossier card per rival —
 // personality, hubs, fleet composition, network size, momentum.
 
+import { paceTo } from './pace'
 import { CustomerIdentity } from './CustomerIdentity'
 import { useState } from 'react'
 import { getAircraftType } from '../data/aircraft'
@@ -348,17 +349,16 @@ export function RivalsPanel({ state }: { state: GameState }) {
         const remaining = scenario.quarters - state.turn
         if (h.length < 8 || remaining <= 0 || state.encore) return null
         const now = objectiveScore(me, scenario.objective.kind)
-        const then = objectiveScoreAt(me, scenario.objective.kind, h.length - 7)
-        const slope = Math.floor((now - then) / 7)
-        const projected = Math.max(0, Math.min(scenario.objective.kind === 'loadFactor' ? 10000 : Number.MAX_SAFE_INTEGER, now + slope * remaining))
+        const lately = Array.from({ length: 7 }, (_, i) => objectiveScoreAt(me, scenario.objective.kind, h.length - 7 + i))
+        const projected = Math.min(scenario.objective.kind === 'loadFactor' ? 10000 : Number.MAX_SAFE_INTEGER, paceTo([...lately, now], remaining))
         const leader = Math.max(
           ...state.airlines.filter((a) => !a.bankrupt).map((a) => objectiveScore(a, scenario.objective.kind)),
         )
         return (
           <p className="dim" data-testid="race-pace">
-            Pace: at the current trend you finish ~
+            Pace: at the current trend you finish near{' '}
             <strong className={projected >= objectiveOf(scenario.id, state.rulesVersion).target ? 'pos' : 'neg'}>{objectiveValue(projected, scenario.objective.unit)}</strong>{' '}
-            in {Math.floor(remaining / 4)}y {remaining % 4}q — this era is won on{' '}
+            in {Math.floor(remaining / 4)}y {remaining % 4}q. This era is won on{' '}
             <strong>{scenario.objective.label}</strong> ({objectiveValue(objectiveOf(scenario.id, state.rulesVersion).target, scenario.objective.unit)} plus #1)
             {now < leader && <span className="neg"> (currently behind the leader)</span>}
           </p>
