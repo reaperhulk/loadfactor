@@ -278,7 +278,7 @@ export function FinancePanel({ state }: { state: GameState }) {
                 </tr>
               </thead>
               <tbody>
-                {player.history.slice(-12).map((h) => {
+                {player.history.slice(-12).reverse().map((h) => {
                   const m = h.revenue > 0 ? Math.floor((h.profit * 10000) / h.revenue) : 0
                   return (
                     <tr key={h.turn}>
@@ -520,29 +520,6 @@ export function FinancePanel({ state }: { state: GameState }) {
           ))}
         </tbody>
       </table></div>}
-      <h3>History</h3>
-      <div className="table-scroll"><table>
-        <thead>
-          <tr>
-            <th>Q</th>
-            <th>Revenue</th>
-            <th>Costs</th>
-            <th>Profit</th>
-            <th>Net worth</th>
-          </tr>
-        </thead>
-        <tbody>
-          {player.history.slice(-8).reverse().map((h) => (
-            <tr key={h.turn}>
-              <td>{h.turn + 1}</td>
-              <td>{money(h.revenue)}</td>
-              <td>{money(h.costs)}</td>
-              <td className={tone(h.profit)}>{money(h.profit)}</td>
-              <td>{money(h.netWorth)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table></div>
     </div>
   )
 }

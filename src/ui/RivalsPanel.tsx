@@ -126,7 +126,7 @@ function StandingsTable({ state }: { state: GameState }) {
             )
           }
         >
-          ⎘ copy as spreadsheet
+          ⎘ Copy as spreadsheet
         </button>
       </p>
       <table data-testid="standings">
@@ -458,7 +458,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
                     </p>
                   )}
                   <div className="trend-row">
-                    <span className="dim">profit</span>
+                    <span className="dim">Profit</span>
                     <Sparkline points={rival.history.slice(-16).map((h) => h.profit)} className="sparkline spark-profit" label={`${rival.name} profit per quarter`} />
                     <span className={tone(last?.profit ?? 0)}>
                       {last ? `${money(last.profit)}/q` : '—'}
