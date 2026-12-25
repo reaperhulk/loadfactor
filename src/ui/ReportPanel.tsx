@@ -19,7 +19,7 @@ import { getScenario } from '../data/scenarios'
 import type { Executive, GameEvent, GameState } from '../engine'
 import { viewSeat, type QuarterRecord } from './session'
 import { execPerson } from './bosses'
-import { money, tone } from './format'
+import { money, plural, tone } from './format'
 import { EVENT_NAMES, eventImpact, eventWhere } from './toasts'
 
 function describeEvent(state: GameState, e: GameEvent): string | null {
@@ -113,9 +113,9 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
     case 'aircraft_introduced':
       return `New type on the market: ${e.name} — its seats carry extra appeal while it is news`
     case 'strike_hit':
-      return e.airline === viewSeat() ? `Strike at ${e.city}: ${e.trips} round trips cancelled` : null
+      return e.airline === viewSeat() ? `Strike at ${e.city}: ${plural(e.trips, 'round trip')} cancelled` : null
     case 'operations_report':
-      return e.airline === viewSeat() && e.summary.affectedPassengers > 0 ? `Operations: ${e.summary.cancelledTrips} round trips cancelled; ${e.summary.coveredTrips} covered by other aircraft` : null
+      return e.airline === viewSeat() && e.summary.affectedPassengers > 0 ? `Operations: ${plural(e.summary.cancelledTrips, 'round trip')} cancelled; ${e.summary.coveredTrips} covered by other aircraft` : null
     case 'aircraft_grounded':
       return e.airline === viewSeat()
         ? `${getAircraftType(e.aircraftType).name} grounded for maintenance — ${money(e.repairK)} repair`

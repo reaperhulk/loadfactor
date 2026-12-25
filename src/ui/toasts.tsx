@@ -339,7 +339,7 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
         out.push({ kind: 'event', icon: '🆕', text: `${e.name} enters service — new types win extra appeal for two years` })
         break
       case 'strike_hit':
-        if (e.airline === viewSeat()) out.push({ kind: 'error', icon: '✊', text: `Strike at ${e.city}: ${e.trips} round trips cancelled this quarter` })
+        if (e.airline === viewSeat()) out.push({ kind: 'error', icon: '✊', text: `Strike at ${e.city}: ${plural(e.trips, 'round trip')} cancelled this quarter` })
         break
       case 'flew_on':
         out.push({ kind: 'event', icon: '🛫', text: `The score is settled. ${plural(e.quarters / 4, 'more year')} for the love of it` })

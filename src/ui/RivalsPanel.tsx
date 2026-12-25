@@ -403,7 +403,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
                 <>
                   <dl className="rival-stats">
                     <div><dt>Net worth</dt><dd>{money(netWorth(rival))}</dd></div>
-                    <div><dt>Network</dt><dd>{rival.routes.length} routes<small>{slotCities(rival).length} cities, hub {rival.hq}</small></dd></div>
+                    <div><dt>Network</dt><dd>{plural(rival.routes.length, 'route')}<small>{plural(slotCities(rival).length, 'city', 'cities')}, hub {rival.hq}</small></dd></div>
                     <div><dt>Seats / week</dt><dd>{fieldedSeats(rival, state.turn).toLocaleString('en-US')}{mySeats > 0 && <small>{Math.round((fieldedSeats(rival, state.turn) * 100) / mySeats)}% of yours</small>}</dd></div>
                     <div><dt>Passengers</dt><dd>{(last?.pax ?? 0).toLocaleString('en-US')}{(() => {
                       // Momentum: passengers now vs a year ago.
