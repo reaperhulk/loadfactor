@@ -13,3 +13,4 @@
 .title-sign.unheld { opacity: .45; }
 .title-sign .title-mark { fill: none; stroke: #0b1418; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .rival-titles { display: flex; gap: 4px; margin-left: auto; align-self: flex-start; }
+.game-shell .launch-title { display: flex; align-items: center; gap: 10px; margin: 10px 0; }

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
+import { distanceKm } from '../../data/cities'
 import { applyCommand, endQuarter, newGame, type GameState } from '../../engine'
 import { botCommands } from '../../harness/bots'
 import { titleBar } from '../../engine/titles'
-import { titleInReach, titleMark, titleNeeds, titleRoute, titleStandings } from '../titleText'
+import { titleInReach, titleMark, titleNeeds, titleRoute, titlesFromRoute, titleStandings } from '../titleText'
 
 function play(quarters: number): GameState {
   let state = newGame('jet_age', 'shelf')
@@ -47,5 +48,18 @@ describe('titles in words', () => {
     expect(titleInReach(state, 0)).toBeNull()
     state.titles = { cities: { airline: 0, score: 9, sinceTurn: 5 } }
     expect(titleInReach(state, 0)).toBeNull()
+  })
+
+  it('says which titles a new route would win', () => {
+    const state = play(10)
+    const longest = distanceKm('JFK', 'SYD')
+    state.titles = { reach: { airline: 1, score: longest - 1, sinceTurn: 5 } }
+    const by = (from: string, to: string, pax = 0) => titlesFromRoute(state, 0, from, to, pax).filter((t) => t.id === 'reach')
+    expect(by('JFK', 'SYD')).toEqual([{ id: 'reach', from: 1 }])
+    expect(by('JFK', 'ORD')).toEqual([])
+    state.titles.reach!.airline = 0
+    expect(by('JFK', 'SYD')).toEqual([])
+    delete state.titles
+    expect(titlesFromRoute(state, 0, 'JFK', 'SYD', 1e6)).toEqual([])
   })
 })

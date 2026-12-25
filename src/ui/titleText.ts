@@ -50,3 +50,17 @@ export function titleInReach(state: GameState, seat: number): TitleStanding | nu
 }
 export const titleName = (id: TitleId): string => getTitle(id).name
 export const TITLE_WORTH = `${(TITLE_FARES_BP / 100).toFixed(1)}%`
+
+// Titles that opening this route would win as rivals stand today: the longest,
+// the busiest, or the city that makes the widest network.
+export function titlesFromRoute(state: GameState, seat: number, from: string, to: string, pax: number): { id: TitleId; from: number | null }[] {
+  if (!state.titles) return []
+  const cities = new Set(state.airlines[seat]!.routes.flatMap((r) => [r.from, r.to])), before = cities.size
+  cities.add(from).add(to)
+  const mine: Partial<Record<TitleId, number>> = { reach: distanceKm(from, to), bridge: pax, ...(cities.size > before ? { cities: cities.size } : {}) }
+  return titleStandings(state, seat).flatMap((t) => {
+    const score = mine[t.id]
+    if (score === undefined || t.holder === seat || score < (t.holder === null ? getTitle(t.id).least : titleBar(t.id, t.held))) return []
+    return [{ id: t.id, from: t.holder }]
+  })
+}

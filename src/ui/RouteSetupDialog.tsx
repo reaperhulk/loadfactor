@@ -1,5 +1,7 @@
 import type { ExpansionOption } from '../engine/expansion'
 import { Dialog } from './Dialog'
+import { TitleSign } from './TitleShelf'
+import { titleName, titlesFromRoute } from './titleText'
 import { PosterBand } from './PosterBand'
 // Opening a route is a scheduling decision: pick the launch aircraft and the
 // weekly round-trip frequency it will fly (bounded by its speed and the
@@ -143,6 +145,7 @@ export function RouteSetupDialog({ state, from, to, onClose, preset }: RouteSetu
               <div className="forecast-card" data-testid="route-setup-estimate" aria-live="polite">
                 <p className="launch-verdict"><strong className={tone(gain)}>{signedMoney(gain)}</strong> a quarter for the airline</p>
                 <div className="launch-seats" role="img" aria-label={`${filled}% of seats filled`}>{Array.from({ length: 24 }, (_, i) => <i key={i} className={i < Math.round(filled * 24 / 100) ? 'taken' : ''} />)}<span>{filled}% full{filled >= 99 && demand > seats ? ', and turning people away' : ''}</span></div>
+                {titlesFromRoute(state, seat, from, to, launch.lastPax).map((t) => <p key={t.id} className="launch-title" data-testid={`launch-title-${t.id}`}><TitleSign id={t.id} color="var(--livery, var(--accent))" size={26} /><span>Would win you <strong>{titleName(t.id)}</strong>{t.from !== null && ` from ${state.airlines[t.from]!.name}`}</span></p>)}
                 <dl className="decision-metrics">
                   <div><dt>Ticket sales</dt><dd>{money(launch.lastRevenue)}</dd></div>
                   <div><dt>Flight costs</dt><dd>{money(launch.lastCost)}</dd></div>
