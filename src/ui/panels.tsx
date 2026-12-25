@@ -78,11 +78,11 @@ type RouteSortKey =
 // The questions this table gets asked, as one control.
 type RouteFilter = 'all' | 'losing' | 'contested' | 'ramping' | 'long'
 const ROUTE_FILTERS: { key: RouteFilter; label: string; title: string }[] = [
-  { key: 'all', label: 'all', title: 'every route' },
-  { key: 'losing', label: 'losing', title: 'routes that lost money last quarter' },
-  { key: 'contested', label: 'contested', title: 'pairs a rival also flies' },
-  { key: 'ramping', label: 'ramping', title: 'new markets still attaching their share' },
-  { key: 'long', label: 'long-haul', title: '4,500km and up' },
+  { key: 'all', label: 'All', title: 'every route' },
+  { key: 'losing', label: 'Losing', title: 'routes that lost money last quarter' },
+  { key: 'contested', label: 'Contested', title: 'pairs a rival also flies' },
+  { key: 'ramping', label: 'Ramping', title: 'new markets still attaching their share' },
+  { key: 'long', label: 'Long-haul', title: '4,500km and up' },
 ]
 
 export function RoutesPanel({

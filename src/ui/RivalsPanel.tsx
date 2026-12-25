@@ -180,10 +180,10 @@ function StandingsTable({ state }: { state: GameState }) {
 }
 
 const RACE_METRICS = [
-  { key: 'objective', label: 'scenario objective' },
-  { key: 'netWorth', label: 'net worth' },
-  { key: 'revenue', label: 'revenue' },
-  { key: 'pax', label: 'passengers' },
+  { key: 'objective', label: 'Scenario objective' },
+  { key: 'netWorth', label: 'Net worth' },
+  { key: 'revenue', label: 'Revenue' },
+  { key: 'pax', label: 'Passengers' },
 ] as const
 
 // Where the fighting actually happens. Standings say who is bigger; this says
@@ -323,7 +323,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
         series={series}
         fit={metric === 'objective' && getScenario(state.scenario).objective.unit === 'rate'}
         xLabel={raceDate}
-        label={`Race chart: ${RACE_METRICS.find((m) => m.key === metric)?.label ?? 'objective'} by airline, quarter by quarter`}
+        label={`Race chart: ${RACE_METRICS.find((m) => m.key === metric)?.label.toLowerCase() ?? 'objective'} by airline, quarter by quarter`}
         format={metric === 'objective' ? (v) => objectiveValue(v, getScenario(state.scenario).objective.unit) : metric === 'pax' ? (v) => v.toLocaleString('en-US') : undefined}
         target={(() => {
           // A duel career races the challenger's ghost — their final net

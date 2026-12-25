@@ -418,7 +418,7 @@ export function FinancePanel({ state }: { state: GameState }) {
               if (player.marketing !== level) dispatch({ type: 'set_marketing', level })
             }}
           >
-            {['off', 'low', 'mid', 'high'][level]}
+            {['Off', 'Low', 'Mid', 'High'][level]}
             {level > 0 &&
               ` ${money(
                 level *

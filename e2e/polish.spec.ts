@@ -45,7 +45,7 @@ test('airports and reports never run words together', async ({ page }) => {
     expect(cell).toMatch(/^\d+ \/ \d+\s+(⚠\s)?hand back \d+$/)
   }
   // Plain words for the building programme: "+3 slots in 37 quarters".
-  await expect(page.locator('[data-testid^="expansion-"]').first()).toHaveText(/^\+\d+ slots (this quarter|next quarter|in \d+ quarters)$/)
+  await expect(page.locator('[data-testid^="expansion-"]').first()).toHaveText(/^\+\d+ slots? (this quarter|next quarter|in \d+ quarters)$/)
   await flyQuarter(page)
   await page.getByTestId('report-card-close').click()
   await openPanel(page, 'report')

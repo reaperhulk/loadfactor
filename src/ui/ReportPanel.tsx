@@ -147,12 +147,12 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
 
 // The newspaper's sections: which events land under which filter.
 const LOG_FILTERS = [
-  { key: 'all', label: 'all news' },
-  { key: 'network', label: 'routes' },
-  { key: 'airports', label: 'airports' },
-  { key: 'fleet', label: 'fleet' },
-  { key: 'world', label: 'world' },
-  { key: 'money', label: 'money' },
+  { key: 'all', label: 'All news' },
+  { key: 'network', label: 'Routes' },
+  { key: 'airports', label: 'Airports' },
+  { key: 'fleet', label: 'Fleet' },
+  { key: 'world', label: 'World' },
+  { key: 'money', label: 'Money' },
 ] as const
 type LogFilter = (typeof LOG_FILTERS)[number]['key']
 
