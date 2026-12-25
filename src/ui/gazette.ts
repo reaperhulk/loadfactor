@@ -35,6 +35,19 @@ const WORLD: Record<string, readonly [string, string]> = {
   oil_glut: ['Oil nobody wants', 'Tankers wait offshore while fuel bills shrink'],
   currency_crisis: ['Currencies tumble', 'Holidays abroad suddenly cost a great deal more'],
 }
+// What comes round more than once in a career is told differently each time.
+const AGAIN: Record<string, readonly (readonly [string, string])[]> = {
+  recession: [['The money stops', 'First class is quiet, and the bar on the ground is not'], ['Hard times, says everyone', 'Economists agree for once, and are sorry about it']],
+  boom: [['Everybody is hiring', 'And everybody they hire needs to be in another city by Tuesday'], ['The good years are back', 'Champagne sales outpace aircraft orders, narrowly']],
+  oil_shock: [['Fuel bills double back', 'Accountants are seen running'], ['Oil jumps overnight', 'Airlines that bought ahead say very little, and smile']],
+  oil_glut: [['Too much oil', 'The old thirsty jets get one more summer'], ['Fuel is cheap again', 'Nobody believes it will last, and everybody fills the tanks']],
+  alliance_boom: [['Meetings everywhere', 'The world shakes hands, and flies there to do it']],
+  tourism_wave: [['{region} is the place to be', 'Sun hats sell out in three capitals']],
+  travel_slump: [['{region} falls out of fashion', 'Hoteliers wave at passing aircraft']],
+  ash_cloud: [['Volcano stops the traffic in {region}', 'Stranded travellers discover the train']],
+  controllers_strike: [['Towers fall silent across {region}', 'Talks continue, unlike the flights']],
+  currency_crisis: [['Money is worth less this morning', 'Travellers rediscover the charms of home']],
+}
 const REGIONS: Record<string, string> = { na: 'North America', sa: 'South America', eu: 'Europe', af: 'Africa', me: 'the Middle East', as: 'Asia', oc: 'Oceania' }
 
 export function frontPage(state: GameState, events: readonly GameEvent[], seat: number): FrontPage | null {
@@ -56,18 +69,18 @@ export function frontPage(state: GameState, events: readonly GameEvent[], seat: 
   for (const e of events) {
     if (e.type === 'airline_bankrupt') add('bankrupt', e.airline === seat ? 100 : 90, `${name(e.airline)} is no more`, 'Aircraft impounded, crews paid off, last orders at the staff bar')
     else if (e.type === 'world_event_started') {
-      const words = WORLD[e.eventId]
+      const told = [WORLD[e.eventId], ...(AGAIN[e.eventId] ?? [])], words = told[roll('world', told.length)]
       if (words) add(`world-${e.eventId}`, 80, words[0].replace('{city}', e.city ? getCity(e.city).name : 'the airport').replace('{region}', e.region ? REGIONS[e.region] ?? 'the region' : 'the region'), words[1], e.city ? { city: e.city } : {})
     } else if (e.type === 'cartel_fined' && e.airline === seat) add('cartel', 95, 'Airlines fixed fares, inquiry finds', `${me.name} and ${name(e.rival)} fined. Neither can recall the meeting`)
     else if (e.type === 'base_opened') add(`base-${e.airline}`, e.airline === seat ? 81 : 60, `${name(e.airline)} makes a second home in ${getCity(e.city).name}`, 'Local hotels report a shortage of rooms and a surplus of accountants', { city: e.city })
-    else if (e.type === 'project_opened') add(`project-${e.airline}`, e.airline === seat ? 58 : 34, `${name(e.airline)} opens its ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()}`, pick('project', ['Ribbon cut at the second attempt', 'The mayor spoke for forty minutes', 'Band plays on despite the drizzle']))
+    else if (e.type === 'project_opened') add(`project-${e.airline}`, e.airline === seat ? 58 : 34, `${name(e.airline)} opens its ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()}`, pick('project', ['Ribbon cut at the second attempt', 'The mayor spoke for forty minutes', 'Band plays on despite the drizzle', 'The paint was dry in most places', 'Staff applaud, then ask where the canteen is', 'On time, on budget, and the architect is in tears']))
     else if (e.type === 'route_opened' && e.airline !== seat && pairs.has(pairKey(e.from, e.to))) add('incursion', 66, `${name(e.airline)} takes on ${me.name}`, `A second name on the board between ${getCity(e.from).name} and ${getCity(e.to).name}`, { city: e.to })
     else if (e.type === 'lot_sold' && e.winner !== null) add('lot', e.winner === seat ? 70 : 36, `${name(e.winner)} wins ${lotInText(e.lot)}`, `The envelope said ${money(e.bids[0]!.amountK)}. ${e.bids[1] ? `The next said ${money(e.bids[1].amountK)}.` : 'Nobody else had written anything.'}`)
-    else if (e.type === 'title_won' && (e.airline === seat || e.from !== undefined)) add('title', e.airline === seat || e.from === seat ? 72 : 38, `${name(e.airline)} takes ${getTitle(e.title).name}`, e.from !== undefined ? `${name(e.from)} hands over the pennant, and asks for it back by spring` : `${getTitle(e.title).blurb}, and a pennant to prove it`)
+    else if (e.type === 'title_won' && (e.airline === seat || e.from !== undefined)) add('title', e.airline === seat || e.from === seat ? 72 : 38, `${name(e.airline)} takes ${getTitle(e.title).name}`, e.from !== undefined ? pick('pennant', [`${name(e.from)} hands over the pennant, and asks for it back by spring`, `${name(e.from)} is asked to take the poster down`, `${name(e.from)} says it was never about the pennant`, `${name(e.from)} demands a recount, and gets the same number`]) : `${getTitle(e.title).blurb}, and a pennant to prove it`)
     else if (e.type === 'launch_slipped') add('slip', 79, `${getAircraftType(e.aircraftType).name} delayed`, `${name(e.airline)} must wait ${e.quarters} more quarters. The maker blames “the rivets”`, { aircraft: e.aircraftType })
     else if (e.type === 'aircraft_delivered' && e.airline === seat && introducedNow(e.aircraftType)) add('launch', 77, `${me.name} flies the first ${getAircraftType(e.aircraftType).name}`, 'Champagne on the nose wheel, and rivals watching from the terrace', { aircraft: e.aircraftType })
-    else if (e.type === 'aircraft_introduced') add('type', 74, `The ${e.name} is here`, `${count(getAircraftType(e.aircraftType).seats)} seats, and every airline wants to be seen in one`, { aircraft: e.aircraftType })
-    else if (e.type === 'aircraft_delivered' && e.airline === seat && me.fleet.filter((a) => a.type === e.aircraftType).length === 1) add('delivery', 52, `${me.name} shows off its first ${aircraftFamily(e.aircraftType)}`, 'Crowds at the fence, and one small boy who knew every number', { aircraft: e.aircraftType })
+    else if (e.type === 'aircraft_introduced') add('type', 74, `The ${e.name} is here`, pick('type', [`${count(getAircraftType(e.aircraftType).seats)} seats, and every airline wants to be seen in one`, `${count(getAircraftType(e.aircraftType).seats)} seats. The salesmen have stopped sleeping`, `${count(getAircraftType(e.aircraftType).seats)} seats, and the hangar doors will need widening`, 'Test pilots call it “polite”. The brochure says “thrilling”']), { aircraft: e.aircraftType })
+    else if (e.type === 'aircraft_delivered' && e.airline === seat && me.fleet.filter((a) => a.type === e.aircraftType).length === 1) add('delivery', 52, `${me.name} shows off its first ${aircraftFamily(e.aircraftType)}`, pick('delivery', ['Crowds at the fence, and one small boy who knew every number', 'It still smells of new carpet', 'The crew drew straws for the first flight', 'Neighbours remark that it is quieter, or louder, than the last one']), { aircraft: e.aircraftType })
   }
 
   // The race, on the era's own measure, before and after this quarter.
@@ -86,8 +99,9 @@ export function frontPage(state: GameState, events: readonly GameEvent[], seat: 
     add('first', 92, `${me.name} takes to the air`, r ? `First passengers fly between ${getCity(r.from).name} and ${getCity(r.to).name}` : 'The first passengers are aboard', r ? { city: r.to } : {})
   } else if (now.profit < 0) add('loss', prev && prev.profit >= 0 ? 78 : 48, `${me.name} loses ${money(-now.profit)}`, pick('loss', ['The chairman calls it “an investment in the future”', 'Management blames the weather', 'The board meets, and the sandwiches are smaller']))
   else if (prev && prev.profit < 0 && now.profit > 0) add('black', 76, `${me.name} back in the black`, `${money(now.profit)} profit, and a sigh of relief on the top floor`)
-  else if (older.length >= 4 && now.profit > Math.max(...older.map((h) => h.profit)) && now.profit * 100 > (prev?.profit ?? 0) * 110) add('record', 56, `Record quarter for ${me.name}`, `${money(now.profit)} profit, the best in its history`)
-  else if (older.length >= 4 && now.pax > Math.max(...older.map((h) => h.pax)) && roll('pax', 3) === 0) add('pax', 42, `${count(now.pax)} fly with ${me.name}`, 'More passengers than in any quarter before')
+  else if (older.length >= 4 && now.profit > Math.max(...older.map((h) => h.profit)) && now.profit * 100 > (prev?.profit ?? 0) * 110) add('record', 56, pick('record', [`Record quarter for ${me.name}`, `${me.name} has never had it so good`, `${me.name} beats its own best`, `Best yet, says ${me.name}`]),
+    pick('recordDeck', [`${money(now.profit)} profit, the best in its history`, `${money(now.profit)} profit, and the finance director was seen to smile`, `${money(now.profit)} profit. The old record lasted ${older.length - older.findIndex((h) => h.profit === Math.max(...older.map((x) => x.profit)))} quarters`.replace(/lasted 1 quarters$/, 'lasted one quarter')]))
+  else if (older.length >= 4 && now.pax > Math.max(...older.map((h) => h.pax)) && roll('pax', 3) === 0) add('pax', 42, `${count(now.pax)} fly with ${me.name}`, pick('paxDeck', ['More passengers than in any quarter before', 'The most it has ever carried, and it only lost one umbrella', 'A new high, and a longer queue for the coffee']))
   const best = [...me.routes].filter((r) => r.lastPax > 0).sort((a, b) => (b.lastRevenue - b.lastCost) - (a.lastRevenue - a.lastCost) || a.id - b.id)
   const feature = best.length ? best[roll('feature', Math.min(best.length, 6))]! : null
   if (feature) {
