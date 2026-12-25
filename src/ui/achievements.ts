@@ -175,6 +175,20 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     test: (s) => titlesHeld(s, 0).length === TITLES.length,
   },
   {
+    id: 'hammer',
+    icon: '🔨',
+    name: 'Going, going',
+    desc: 'Win something at auction',
+    test: (_s, events) => events.some((e) => e.type === 'lot_sold' && e.winner === 0),
+  },
+  {
+    id: 'whisker',
+    icon: '✉️',
+    name: 'By a whisker',
+    desc: 'Win an auction by less than 5%',
+    test: (_s, events) => events.some((e) => e.type === 'lot_sold' && e.winner === 0 && e.bids.length > 1 && (e.bids[0]!.amountK - e.bids[1]!.amountK) * 20 < e.bids[0]!.amountK),
+  },
+  {
     id: 'landlord',
     icon: '🛂',
     name: 'Landlord',

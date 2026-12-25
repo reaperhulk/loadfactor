@@ -102,7 +102,7 @@ export function Shop({ state }: { state: GameState }) {
                   <td data-label="Seats">{t.seats}</td>
                   <td data-label="Range">{kmText(t.rangeKm)}</td>
                   <td data-label="Speed">{t.speedKmh} km/h</td>
-                  <td data-label="Fuel / km">${t.fuelPerKm}</td>
+                  <td data-label="Fuel / km">${t.fuelPerKm}<small className="dim fuel-seat">${((t.fuelPerKm * 100) / t.seats).toFixed(1)} a seat, 100 km</small></td>
                   <td data-label="Maintenance / q">{money(t.maintBase)}</td>
                   <td data-label="Delivery">{t.deliveryQuarters}q</td>
                   <td data-label="Price">{money(t.price)}</td>

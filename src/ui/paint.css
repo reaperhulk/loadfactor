@@ -48,3 +48,4 @@
 .orders-quiet :is(.aircraft-art figcaption, .aircraft-art text, .aircraft-datum) { display: none; } .orders-quiet h3 { margin: 0 0 8px; }
 .game-shell .log-filter { flex-wrap: wrap; margin: 18px 0 10px; }
 @media (max-width: 700px) { .game-shell .orders-quiet { grid-template-columns: 1fr; gap: 12px; } }
+.fuel-seat { display: block; white-space: nowrap; }
