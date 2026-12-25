@@ -74,13 +74,15 @@ button[aria-disabled='true'] {
 /* --- Primary actions stay primary inside dialogs ------------------------
    The dialog button rule (.gameover-card button) outranked .primary-action,
    so "Open route" looked like its neighbours. */
-button.primary-action:not(:disabled) {
+button.primary-action:not(:disabled),
+.report-card button.end-quarter:not(:disabled) {
   background: var(--accent);
   color: #06101f;
   border-color: var(--accent);
   font-weight: 700;
 }
-button.primary-action:not(:disabled):hover { filter: brightness(1.08); }
+button.primary-action:not(:disabled):hover,
+.report-card button.end-quarter:not(:disabled):hover { filter: brightness(1.08); }
 
 /* --- Route launch dialog: full-width controls -------------------------- */
 .route-launch-review .setup-field { display: grid; gap: 4px; margin-bottom: 10px; }

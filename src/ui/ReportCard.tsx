@@ -422,7 +422,7 @@ export function ReportCard({ state, events, onClose, onInspect, flownOn }: Repor
         )}
         </details>
         </div>
-        <div className="dialog-actions"><button data-testid="report-card-close" onClick={onClose}>
+        <div className="dialog-actions"><button className="primary-action" data-testid="report-card-close" onClick={onClose}>
           Continue (space)
         </button></div>
       </div>
