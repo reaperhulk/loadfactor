@@ -576,3 +576,10 @@ main.game-shell { padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 
 /* Reset the native dialog box; the existing overlay owns the viewport. */
 dialog.gameover-overlay,dialog.celebration-overlay { width:100%; height:100dvh; max-width:none; max-height:none; margin:0; padding:0; border:0; color:inherit; }
 dialog.gameover-overlay::backdrop,dialog.celebration-overlay::backdrop { background:transparent; }
+
+.settings-card.handbook { width:min(640px,calc(100vw - 20px)); }
+.handbook p { line-height:1.5; margin:0 0 12px; }
+.handbook h3 { margin:20px 0 4px; font-size:.95rem; }
+.handbook .report-lines td { text-align:left; }
+.handbook .report-lines td:first-child { width:1%; white-space:nowrap; padding-right:24px; }
+@media (hover:none) and (pointer:coarse) { .handbook .shortcuts { display:none; } }

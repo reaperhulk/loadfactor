@@ -659,8 +659,9 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
 <button onClick={() => { setShowSettings(false); setShowHelp(true) }}>Open handbook</button></div></div></Dialog>}
       {showHelp && (
         <Dialog label="Airline handbook" className="gameover-overlay" testId="help-overlay" onClose={() => setShowHelp(false)}>
-          <div className="gameover-card report-card handbook" onClick={(e) => e.stopPropagation()}>
-            <h2>Handbook</h2>
+          <div className="settings-card handbook">
+            <div className="dialog-heading"><h2>Handbook</h2><button data-testid="help-close" onClick={() => setShowHelp(false)} aria-label="Close handbook">×</button></div>
+            <div className="settings-scroll">
             <p className="dim" data-testid="handbook-intro">
               Each quarter you plan: open routes, assign aircraft, set fares, ask for airport slots. Then everyone
               flies. Travellers choose between airlines on schedule, cabin, fare, service and name, and the world
@@ -671,30 +672,34 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               gold ask for more, and the goal bar shows the next mark.
             </p>
             <div data-testid="handbook-systems">
+              <h3>Routes and aircraft</h3>
               <HubLegend />
               <SpoolLegend />
               <SeasonLegend />
-              <SlotLegend />
-              {(state.rulesVersion ?? 1) >= 13 && <SharesLegend />}
-              <MarketingLegend />
-              {(state.rulesVersion ?? 1) >= 8 && <ProjectsLegend />}
-              {(state.rulesVersion ?? 1) >= 9 && <PactsLegend />}
-              {(state.rulesVersion ?? 1) >= 10 && <BasesLegend />}
-              {(state.rulesVersion ?? 1) >= 12 && <TeamLegend offers={(state.rulesVersion ?? 1) >= 17} />}
-              {(state.rulesVersion ?? 1) >= 14 && <ChartersLegend />}
-              {(state.rulesVersion ?? 1) >= 15 && <TitlesLegend />}
-              {(state.rulesVersion ?? 1) >= 16 && <DilemmasLegend />}
-              {(state.rulesVersion ?? 1) >= 18 && <AuctionsLegend />}
-              {(state.rulesVersion ?? 1) >= 19 && <LandmarksLegend />}
-              <HedgeLegend modern={(state.rulesVersion ?? 1) >= 6} />
-              <ReliabilityLegend />
-              <RivalryLegend />
-              <TakeoverLegend />
               <CabinLegend modern={(state.rulesVersion ?? 1) >= 5} />
               <ServiceLegend />
+              <ReliabilityLegend />
+              {(state.rulesVersion ?? 1) >= 14 && <ChartersLegend />}
+              <h3>Airports</h3>
+              <SlotLegend />
+              {(state.rulesVersion ?? 1) >= 13 && <SharesLegend />}
+              {(state.rulesVersion ?? 1) >= 10 && <BasesLegend />}
+              <h3>Money</h3>
+              <MarketingLegend />
+              <HedgeLegend modern={(state.rulesVersion ?? 1) >= 6} />
+              {(state.rulesVersion ?? 1) >= 8 && <ProjectsLegend />}
+              {(state.rulesVersion ?? 1) >= 18 && <AuctionsLegend />}
+              {(state.rulesVersion ?? 1) >= 19 && <LandmarksLegend />}
+              <h3>People and rivals</h3>
+              {(state.rulesVersion ?? 1) >= 12 && <TeamLegend offers={(state.rulesVersion ?? 1) >= 17} />}
+              {(state.rulesVersion ?? 1) >= 16 && <DilemmasLegend />}
+              <RivalryLegend />
+              {(state.rulesVersion ?? 1) >= 9 && <PactsLegend />}
+              {(state.rulesVersion ?? 1) >= 15 && <TitlesLegend />}
+              <TakeoverLegend />
             </div>
-            <h2>Shortcuts</h2>
-            <table className="report-lines">
+            <h3 className="shortcuts">Shortcuts</h3>
+            <table className="report-lines shortcuts">
               <tbody>
                 <tr>
                   <td>Space / E</td>
@@ -722,9 +727,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
                 </tr>
               </tbody>
             </table>
-            <button data-testid="help-close" onClick={() => setShowHelp(false)}>
-              Close
-            </button>
+            </div>
           </div>
         </Dialog>
       )}
