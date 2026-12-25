@@ -60,3 +60,6 @@
 .achievement-gallery li div { display: grid; } .achievement-gallery li span { color: var(--dim); font-size: .88rem; }
 .achievement-gallery li.won { border-color: #ffd36b77; background: #ffd36b14; }
 .achievement-gallery li.locked i { filter: grayscale(1); opacity: .45; }
+.medal-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font-size: .82rem; color: var(--dim); font-variant-numeric: tabular-nums; } .medal-marks i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
+.mark-bronze { background: #b87443; } .mark-silver { background: #c3ced5; } .mark-gold { background: #e9bb46; }
+.scenario-card .medal { vertical-align: -9px; margin-left: 10px; }

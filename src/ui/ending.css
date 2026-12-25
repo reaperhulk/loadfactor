@@ -31,3 +31,4 @@
 .ending .boss-quote { margin-block: 0; }
 .ending-standings li > svg { margin: 0; flex: none; }
 
+.ending-medal { display: flex; align-items: center; gap: 14px; } .ending .ending-medal { margin: 12px 0; } .ending-medal span { color: var(--dim); } .ending-medal strong { display: block; color: var(--ink); font: 500 1.25rem Georgia, "Times New Roman", serif; }

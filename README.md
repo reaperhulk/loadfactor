@@ -98,6 +98,8 @@ npm run dev     # http://localhost:5173
 - **Paint your fleet.** The paint shop sets a colour, trim, scheme and tail
   emblem that your aircraft wear everywhere. Rivals have liveries of their own,
   and aircraft on order move down the maker's line until they get your paint.
+- **Play for a medal.** Beating the target and finishing first is bronze. Silver
+  and gold ask for more, and the goal bar aims at the next one all career.
 - **Read all about it.** Each quarter closes with a newspaper front page written
   from what actually happened, above the result and what moved it.
 - **Talk to your rivals.** Every rival boss has an opinion of you. Call one to

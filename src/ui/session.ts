@@ -1,3 +1,4 @@
+import { MEDALS, medalFor, type Medal } from '../data/medals'
 import { readLivery, type Livery } from './livery'
 import { collectPostcards, type Racks } from './postcards'
 import { clearPlanningDraft } from './planningDrafts'
@@ -32,7 +33,7 @@ import {
   nextActor,
   type MpGame,
 } from './mp'
-import { getScenario, type ObjectiveKind } from '../data/scenarios'
+import { getScenario, objectiveOf, type ObjectiveKind } from '../data/scenarios'
 import { checkAchievements, type AchievementDef } from './achievements'
 
 // One resolved quarter's full event batch — the newspaper archive's unit.
@@ -428,6 +429,7 @@ export function clearAllData(): void {
   for (let i = 0; i < SAVE_SLOTS; i++) clearSaveAt(i)
   try {
     localStorage.removeItem(FAME_KEY)
+    localStorage.removeItem(MEDALS_KEY)
     localStorage.removeItem(MP_KEY)
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith('loadfactor:coach:')) localStorage.removeItem(key)
@@ -451,6 +453,23 @@ export function loadFame(): FameEntry[] {
   }
 }
 
+// The best medal won in each scenario. Kept apart from the hall of fame,
+// which only remembers the last ten careers.
+const MEDALS_KEY = 'loadfactor:medals:v1'
+export function loadMedals(): Partial<Record<string, Medal>> {
+  const best: Partial<Record<string, Medal>> = {}
+  const keep = (scenario: string, medal: Medal | null) => {
+    if (medal && MEDALS.indexOf(medal) > (best[scenario] ? MEDALS.indexOf(best[scenario]!) : -1)) best[scenario] = medal
+  }
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(MEDALS_KEY) ?? '{}')
+    if (raw && typeof raw === 'object') for (const [k, v] of Object.entries(raw)) keep(k, MEDALS.find((m) => m === v) ?? null)
+  } catch { /* no storage, no medals */ }
+  // Wins from before there were medals.
+  for (const f of loadFame()) if (f.won) { try { keep(f.scenario, f.score === undefined ? 'bronze' : medalFor(f.scenario, objectiveOf(f.scenario, RULES_VERSION).target, f.score) ?? 'bronze') } catch { /* a scenario this build no longer has */ } }
+  return best
+}
+
 function recordFame(state: GameState): void {
   const me = state.airlines[0]!
   const entry: FameEntry = {
@@ -464,6 +483,7 @@ function recordFame(state: GameState): void {
   }
   try {
     localStorage.setItem(FAME_KEY, JSON.stringify([entry, ...loadFame()].slice(0, 10)))
+    localStorage.setItem(MEDALS_KEY, JSON.stringify(loadMedals()))
   } catch {
     // no storage, no fame
   }

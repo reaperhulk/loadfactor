@@ -21,6 +21,7 @@ import { identityOf } from '../engine/version'
 import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AIRCRAFT, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
+import { nextMark } from '../data/medals'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { netWorth, networkCities, objectiveQualified, objectiveScore, quarterOf, yearOf } from '../engine/queries'
 import { nextExpansion } from '../engine/slots'
@@ -119,17 +120,18 @@ function MuteToggle() {
 // Final standings, ranked — the scenario is a race, show the podium.
 // The objective as a bar, not just two numbers: how far along the era's own
 // scoring you are, read in one glance from the HUD.
-function ObjectiveBar({ value, target, qualified }: { value: number; target: number; qualified: boolean }) {
-  const pct = target > 0 ? Math.max(0, Math.min(100, Math.round((value * 100) / target))) : 0
-  // Past the target the bar rescales, so a lead keeps growing instead of a
-  // full bar saying nothing for the rest of the career.
-  const mark = value > target && target > 0 ? Math.round((target * 100) / value) : null
+function ObjectiveBar({ scenario, value, target, unit, qualified }: { scenario: string; value: number; target: number; unit: 'money' | 'count' | 'rate'; qualified: boolean }) {
+  // Past the target the bar aims at the next medal, so a lead still has
+  // somewhere to go.
+  const met = target > 0 && value >= target, next = met ? nextMark(scenario, target, value) : null
+  const goal = next?.at ?? target
+  const pct = goal > 0 ? Math.max(0, Math.min(100, Math.floor((value * 100) / goal))) : 0
   return (<>
     <span className="objective-bar" data-testid="objective-bar" aria-hidden="true">
-      <span className={`objective-fill${pct >= 100 ? ' met' : ''}`} style={{ width: `${pct}%` }} />
-      {mark !== null && <i style={{ left: `${mark}%` }} />}
+      <span className={`objective-fill${met ? ' met' : ''}`} style={{ width: `${pct}%` }} />
+      {next && <i style={{ left: `${Math.round((target * 100) / goal)}%` }} />}
     </span>
-    {pct >= 100 && qualified && <span className="objective-met" data-testid="objective-met">✓ met{value >= target * 2 ? `, ×${(value / target).toFixed(1)}` : ''}</span>}
+    {met && qualified && <span className="objective-met" data-testid="objective-met" title="medals are for winning careers: finish first to take one home">✓ met · {next ? `${next.medal} at ${objectiveValue(next.at, unit)}` : 'gold standard'}</span>}
   </>)
 }
 
@@ -390,7 +392,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
           {scenario.objective.kind === 'netWorth' ? (
             <>
               <AnimatedMoney value={netWorth(player)} /> <span className="hud-target">/ {money(objectiveOf(scenario.id, state.rulesVersion).target)}</span>
-              <ObjectiveBar value={netWorth(player)} target={objectiveOf(scenario.id, state.rulesVersion).target} qualified={objectiveQualified(state, player)} />
+              <ObjectiveBar scenario={scenario.id} unit="money" value={netWorth(player)} target={objectiveOf(scenario.id, state.rulesVersion).target} qualified={objectiveQualified(state, player)} />
             </>
           ) : (
             <>
@@ -402,6 +404,8 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
                 </span>
               </span>
               <ObjectiveBar
+                scenario={scenario.id}
+                unit={scenario.objective.unit}
                 value={objectiveScore(player, scenario.objective.kind)}
                 target={objectiveOf(scenario.id, state.rulesVersion).target}
                 qualified={objectiveQualified(state, player)}

@@ -3,6 +3,8 @@
 import { useMemo } from 'react'
 import { ACHIEVEMENTS } from './achievements'
 import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
+import { medalFor, nextMark } from '../data/medals'
+import { MedalArt } from './MedalArt'
 import type { GameState, Replay } from '../engine'
 import { netWorth, objectiveQualified, objectiveScore, objectiveScoreAt } from '../engine/queries'
 import { rulesOf } from '../engine/version'
@@ -41,6 +43,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
     : won ? (best ? `First on ${obj.label}, ${objectiveValue(gap, obj.unit)} clear of ${best.name}.` : `Nobody else was left standing.`)
     : ranked[0]?.id === seat ? `First on ${obj.label}, but short of the ${objectiveValue(obj.target, obj.unit)} the era asked for.`
     : `${objectiveValue(gap, obj.unit)} short on ${obj.label}.`
+  const medal = won ? medalFor(state.scenario, obj.target, score(me)) ?? 'bronze' : null, higher = won ? nextMark(state.scenario, obj.target, score(me)) : null
   const span = Math.max(...state.airlines.map((a) => a.history.length), 0)
   const top = Math.max(1, ...ranked.map(score))
   const duel = getChallengeTarget()
@@ -63,6 +66,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
           <span className="eyebrow">{scenario.name}, {date(0)} to {date(Math.max(0, state.turn - 1))}</span>
           <h2 data-testid="ending-headline" className={won ? 'pos' : ''}>{headline}</h2>
           <p>{verdict}</p>
+          {medal && <p className="ending-medal" data-testid="ending-medal"><MedalArt medal={medal} size={52} /><span><strong>{medal[0]!.toUpperCase() + medal.slice(1)} medal</strong>{higher ? `${higher.medal[0]!.toUpperCase() + higher.medal.slice(1)} was ${objectiveValue(higher.at - score(me), obj.unit)} away.` : 'There is nothing higher to win here.'}</span></p>}
           {duel && (() => {
             const mine = objectiveScore(me, duel.kind ?? 'netWorth')
             const value = (n: number) => objectiveValue(n, duel.kind ? obj.unit : 'money')

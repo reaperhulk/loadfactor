@@ -1,4 +1,6 @@
 // The start screen: pick up a saved career, or found an airline.
+import { MEDALS, marksOf } from '../data/medals'
+import { MedalArt } from './MedalArt'
 import { useReducer, useState } from 'react'
 import { CITIES } from '../data/cities'
 import { SCENARIOS, SHORT_SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
@@ -13,7 +15,8 @@ import { copyText, objectiveValue } from './format'
 import { Icon } from './Icon'
 import { randomSeed } from './seeds'
 import {
-  clearAllData, clearSaveAt, exportSave, importSave, listMpGames, listSaves, loadFame, nextFreeSlot,
+  clearAllData, clearSaveAt, exportSave, importSave, listMpGames, listSaves, loadFame,
+  loadMedals, nextFreeSlot,
   resumeMpGame, resumeSave, startGame, startLinkGame, type AnySave,
 } from './session'
 import { LIVERY_COLORS } from './livery'
@@ -21,6 +24,11 @@ import { LIVERY_COLORS } from './livery'
 // How each rival plays, in a word a new player understands.
 const RIVAL_STYLE: Record<string, string> = {
   balanced: 'all-rounder', price_war: 'discounter', premium: 'luxury', fortress: 'home fortress',
+}
+
+function MedalMarks({ scenario, unit }: { scenario: string; unit: 'money' | 'count' | 'rate' }) {
+  const marks = marksOf(scenario, objectiveOf(scenario, RULES_VERSION).target)
+  return <p className="medal-marks">Finish first with {MEDALS.map((m) => <span key={m}><i className={`mark-${m}`} />{objectiveValue(marks[m], unit)}</span>)}</p>
 }
 
 function quartersFlown(save: AnySave): number {
@@ -52,7 +60,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
   const { overwrites } = nextFreeSlot()
   // The career to offer first: the most recently played one still in the air.
   const latest = savedRows.filter((r) => !r.save!.finished).sort((a, b) => (b.save!.savedAt ?? 0) - (a.save!.savedAt ?? 0))[0]
-  const fame = loadFame()
+  const fame = loadFame(), medals = loadMedals()
   const seedOrRandom = () => seed.trim() || randomSeed()
   const custom = () => ({
     name: airlineName.trim() !== '' ? airlineName.trim() : undefined,
@@ -289,8 +297,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
       {SCENARIOS.map((s, si) => {
         // The unlock chain: each era opens when the previous one is WON —
         // but it's an invitation, not a wall (start anyway, twice).
-        const wonIds = new Set(fame.filter((f) => f.won).map((f) => f.scenario))
-        const won = wonIds.has(s.id)
+        const wonIds = new Set([...fame.filter((f) => f.won).map((f) => f.scenario), ...Object.keys(medals)])
         const scores = fame.filter((f) => f.scenario === s.id && f.score !== undefined).map((f) => f.score!)
         const best = scores.length > 0 ? Math.max(...scores) : undefined
         const prev = si > 0 ? SCENARIOS[si - 1]! : null
@@ -304,7 +311,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
           <EraScene year={s.startYear} />
           <h2>
             {s.name}
-            {won && <span className="pos" title="you have won this era"> ✓</span>}
+            {medals[s.id] && <MedalArt medal={medals[s.id]!} size={30} title={`${medals[s.id]} medal won`} />}
             {locked && (
               <span className="dim" data-testid={`locked-${s.id}`} title={`unlocks when you win ${prev!.name}`}>
                 {' '}
@@ -326,6 +333,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
             {(s.eventWeightMult?.['boom'] ?? 1) > 1 && <span className="event-chip">📈 boom era</span>}
             {(s.eventWeightMult?.['conflict'] ?? 1) > 1 && <span className="event-chip">⚠️ unstable regions</span>}
           </p>
+          <MedalMarks scenario={s.id} unit={s.objective.unit} />
           {best !== undefined && <p className="scenario-best">Your best: {objectiveValue(best, s.objective.unit)}</p>}
           <div className="scenario-actions">
           {overwrites !== null || locked ? (
@@ -387,7 +395,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
       </section>
       <section className="short-scenarios"><h2>Short-haul sessions</h2><p className="dim">Focused challenges in 16–24 quarters. Every mandate uses the full simulation.</p>
         {SHORT_SCENARIOS.map((s) => <article className="scenario-card" key={s.id} data-testid={`scenario-${s.id}`}>
-          <h3>{s.name}</h3><p>{s.description}</p><p>{objectiveOf(s.id, RULES_VERSION).blurb}</p>
+          <h3>{s.name}{medals[s.id] && <MedalArt medal={medals[s.id]!} size={26} title={`${medals[s.id]} medal won`} />}</h3><p>{s.description}</p><p>{objectiveOf(s.id, RULES_VERSION).blurb}</p><MedalMarks scenario={s.id} unit={s.objective.unit} />
           <ConfirmButton label={`Start · ${s.quarters} quarters`} confirmLabel={overwrites ? 'Replace oldest save and start?' : 'Take the mandate?'} onConfirm={() => startGame(s.id, seedOrRandom(), custom(), undefined, players)} />
         </article>)}
       </section>

@@ -6,7 +6,9 @@ import { distanceKm, getCity, pairKey } from '../data/cities'
 import { isWidebodyAircraft } from '../data/aircraft'
 import type { GameEvent, GameState } from '../engine'
 import { yearAwards } from './awards'
-import { netWorth, slotCities } from '../engine/queries'
+import { netWorth, objectiveScore, slotCities } from '../engine/queries'
+import { medalFor } from '../data/medals'
+import { getScenario, objectiveOf } from '../data/scenarios'
 
 export interface AchievementDef {
   id: string
@@ -96,6 +98,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     name: 'Cut the ribbon',
     desc: 'Finish all three stages of a company project',
     test: (s) => Object.values(s.airlines[0]!.projects?.built ?? {}).includes(3),
+  },
+  {
+    id: 'gold_standard',
+    icon: '🥇',
+    name: 'Gold standard',
+    desc: 'Win any career with a gold medal',
+    test: (s) => s.phase === 'won' && medalFor(s.scenario, objectiveOf(s.scenario, s.rulesVersion).target, objectiveScore(s.airlines[0]!, getScenario(s.scenario).objective.kind)) === 'gold',
   },
   {
     id: 'handshake',
