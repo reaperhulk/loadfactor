@@ -30,8 +30,10 @@ export function useQuarterResult({
   useEffect(() => {
     if (pendingResult === null) return
     let timer = 0
+    // Any dialog, open or not: a new one is on the page for a moment before it
+    // opens, and a flash let through then would play out behind the report.
     const poll = (): void => {
-      if (active && !document.hidden && document.querySelector('dialog[open]') === null) {
+      if (active && !document.hidden && document.querySelector('dialog') === null) {
         setPendingResult(null)
         setShownResult(pendingResult)
         return
