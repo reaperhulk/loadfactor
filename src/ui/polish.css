@@ -226,3 +226,7 @@ button.primary-action:not(:disabled):hover,
 @media (max-width: 700px) {
   .route-launch-review .dialog-actions .primary-action { flex: 1.5; }
 }
+
+/* A key to press is no help without a keyboard. */
+@media (pointer: coarse), (max-width: 700px) { .key-hint { display: none; } }
+@media (max-width: 400px) { .trend-row { gap: 8px; } .trend-row .sparkline { flex: 0 1 180px; min-width: 0; } }
