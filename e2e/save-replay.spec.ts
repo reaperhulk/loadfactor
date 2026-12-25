@@ -158,4 +158,12 @@ test('the start screen offers the career still in the air first', async ({ page 
   await expect(page.getByTestId('resume-career')).toContainText('1960 Q2')
   await page.getByTestId('hero-continue').click()
   await expect(page.getByTestId('date')).toHaveText('1960 Q2')
+  // The introduction stays through the first years, and then steps aside.
+  await page.reload()
+  await expect(page.getByTestId('start-first-career')).toBeVisible()
+  await page.getByTestId('hero-continue').click()
+  await page.evaluate(() => { const h = (window as unknown as { __harness: { endQuarter(): void } }).__harness; for (let i = 0; i < 7; i++) h.endQuarter() })
+  await page.reload()
+  await expect(page.getByTestId('resume-career')).toContainText('1962 Q1')
+  await expect(page.getByTestId('start-first-career')).toHaveCount(0)
 })
