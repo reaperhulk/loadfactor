@@ -445,7 +445,6 @@ export function MapView({
           it still now that the whole SVG moves. */}
       <div className="map-vignette" />
       <MapControls camera={camera} showRivals={showRivals} setShowRivals={setShowRivals} />
-      <QuarterResultCaption quarterResult={quarterResult} />
       <GlobeStatus camera={camera} />
       <MapColors
         lens={lens}
@@ -455,7 +454,9 @@ export function MapView({
           .filter((a) => !a.bankrupt && (a.id === seat || (showRivals && a.routes.length > 0)))
           .map((a) => ({ id: a.id, name: a.name, color: rivalColor(a.id), you: a.id === seat }))}
         events={halos.legend}
-      />
+      >
+        <QuarterResultCaption quarterResult={quarterResult} />
+      </MapColors>
       <Minimap isGlobe={isGlobe} view={view} frameAspect={frameAspect} minimapRef={minimapRef} targetRef={targetRef} applyView={applyView} />
     </div>
   )

@@ -271,6 +271,15 @@ test('the map shows the quarter result once the report closes', async ({ page })
   await page.clock.runFor(300)
   await expect(page.getByTestId('map-quarter-result')).toBeVisible()
   await expect(page.getByTestId('map-quarter-result')).toContainText('Last quarter')
+  // Clear of the map key, which grows with the rivals and the news.
+  for (const width of [390, 1280]) {
+    await page.setViewportSize({ width, height: 844 })
+    const box = async (sel: string) => (await page.locator(sel).boundingBox())!
+    const key = await box('.map-data-legend'), caption = await box('.map-quarter-result')
+    expect(caption.y).toBeGreaterThanOrEqual(key.y + key.height)
+    expect(caption.x).toBeGreaterThanOrEqual(0)
+    expect(caption.x + caption.width).toBeLessThanOrEqual(width)
+  }
   await expect.poll(() => page.locator('.route-result-up, .route-result-down').count()).toBeGreaterThan(0)
   // And it is transient.
   await page.clock.runFor(8000)

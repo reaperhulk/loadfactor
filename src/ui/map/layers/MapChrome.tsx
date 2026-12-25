@@ -117,7 +117,9 @@ export function MapColors({
   opportunities,
   owners,
   events,
+  children,
 }: {
+  children?: React.ReactNode
   lens: MapLens
   setLens: (lens: MapLens) => void
   opportunities: readonly unknown[]
@@ -135,6 +137,7 @@ export function MapColors({
         owners={owners}
         events={events}
       />
+      {children}
     </div>
   )
 }

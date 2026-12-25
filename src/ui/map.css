@@ -170,11 +170,12 @@
 }
 .map-quarter-result {
   position: absolute;
-  /* Beside the zoom column, clear of the map key in the other corner. */
-  top: 10px;
-  left: 56px;
-  z-index: 3;
-  max-width: calc(50% - 60px);
+  /* Hung from the map key, however many lines the key runs to. */
+  top: calc(100% + 6px);
+  right: 0;
+  width: max-content;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 5px 10px;
   border: 1px solid var(--rule, #38505e);
   border-radius: 4px;
@@ -188,13 +189,6 @@
 }
 .map-quarter-result .neg {
   color: #ff9a3c;
-}
-@media (max-width: 700px) {
-  .map-quarter-result {
-    top: 64px;
-    left: 8px;
-    max-width: calc(100% - 16px);
-  }
 }
 
 /* Keyboard: the map is one tab stop; the focused airport wears a bright rim
