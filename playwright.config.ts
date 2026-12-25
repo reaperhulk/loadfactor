@@ -7,6 +7,9 @@ export default defineConfig({
   maxFailures: process.env.CI ? 0 : 1,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
+    // Only release.spec.ts is about the worker. Elsewhere it would download
+    // the whole build in the background of every test.
+    serviceWorkers: 'block',
     baseURL: 'http://localhost:4173',
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
