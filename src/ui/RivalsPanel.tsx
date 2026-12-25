@@ -10,6 +10,7 @@ import { netWorth, objectiveScore, objectiveScoreAt, routeWeeklyCapacity, slotCi
 import { ENTRANT_GRACE_QUARTERS, TAKEOVER_BASE_K, TAKEOVER_PREMIUM_BP } from '../data/constants'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { ConfirmButton } from './ConfirmButton'
+import { AwardsHistory } from './Awards'
 import { BossPortrait } from './BossPortrait'
 import { campaignLeft } from './ManagementBrief'
 import { bossOf, campaignTitle, standingWord } from './bosses'
@@ -448,6 +449,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
           )
         })}
       </div>
+      <AwardsHistory state={state} seat={viewSeat()} />
       <StandingsTable state={state} />
       <HeadToHead state={state} />
       <TakeoverLegend />

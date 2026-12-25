@@ -6,6 +6,7 @@ import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
 import type { GameState, Replay } from '../engine'
 import { netWorth, objectiveQualified, objectiveScore, objectiveScoreAt } from '../engine/queries'
 import { rulesOf } from '../engine/version'
+import { trophiesOf } from './awards'
 import { BossPortrait, BossQuote } from './BossPortrait'
 import { bossOf, endingWord } from './bosses'
 import { Dialog } from './Dialog'
@@ -106,6 +107,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
           <div><dt>Passengers flown</dt><dd>{count(total((h) => h.pax))}</dd></div>
           <div><dt>Lifetime profit</dt><dd>{money(total((h) => h.profit))}</dd></div>
           <div><dt>Peak net worth</dt><dd>{money(me.history.reduce((n, h) => Math.max(n, h.netWorth), 0))}</dd></div>
+          <div><dt>Annual awards</dt><dd>{trophiesOf(state, seat).length}</dd></div>
           <div><dt>Final network</dt><dd>{plural(me.routes.length, 'route')}</dd></div>
           <div><dt>Final fleet</dt><dd>{me.fleet.length} aircraft</dd></div>
         </dl>

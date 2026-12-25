@@ -13,6 +13,7 @@ import { getEventDef } from '../data/events'
 import type { GameEvent, GameState } from '../engine'
 import { objectiveScoreAt, quarterOf, yearOf } from '../engine/queries'
 import { COST_LABELS, money, pct, tone } from './format'
+import { YearAwards } from './Awards'
 import { BossQuote } from './BossPortrait'
 import { bossOf, wordOfTheQuarter } from './bosses'
 import { rivalColor } from './mapStyle'
@@ -115,6 +116,7 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
           const boss = bossOf(state, rival)
           return <BossQuote testId="boss-word" name={boss.name} airline={rival.name} look={boss.look} ring={rivalColor(rival.id)} mood={word.mood} text={word.text} />
         })()}
+        <YearAwards state={state} seat={viewSeat()} />
         <PlanReview plan={approvedPlan(now.turn)} actual={now} events={events} onInspect={onInspect} />
         <p className="profit-bridge" data-testid="profit-bridge">
           Route contribution {money(now.revenue - now.breakdown.fuel - now.breakdown.fees - now.breakdown.flightPay - now.breakdown.service)}

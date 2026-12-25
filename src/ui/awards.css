@@ -1,0 +1,14 @@
+.trophy { flex: none; } .trophy path { fill: none; stroke: #8d9aa0; stroke-width: 2.4; stroke-linejoin: round; stroke-linecap: round; }
+.trophy.won path { stroke: #ffd36b; fill: #ffd36b2e; }
+.year-awards { text-align: left; margin: 18px 0; padding: 16px 18px; border-radius: 10px; background: var(--panel); border: 1px solid var(--rule); }
+.year-awards h3 { margin: 0 0 2px; font: 500 1.35rem Georgia, 'Times New Roman', serif; } .year-awards p { margin: 0 0 12px; color: var(--dim); }
+.year-awards ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 8px; }
+.year-awards li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #0002; }
+.year-awards li.won { background: #ffd36b1f; box-shadow: inset 0 0 0 1px #ffd36b66; }
+.year-awards li > div { display: grid; flex: 1; min-width: 0; } .year-awards small, .year-awards li span { color: var(--dim); font-size: .86rem; }
+.year-awards li.won .trophy { animation: trophy-pop .6s .25s cubic-bezier(.2, .9, .3, 1.6) backwards; }
+@keyframes trophy-pop { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
+[data-motion=reduced] .year-awards li.won .trophy { animation: none; }
+.trophy-shelf { list-style: none; display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 10px; padding: 0; }
+.trophy-shelf li { display: grid; grid-template-columns: auto auto; align-items: center; justify-content: start; gap: 2px 10px; padding: 10px 14px; border: 1px solid var(--rule); border-radius: 8px; background: var(--panel); min-width: 130px; }
+.trophy-shelf b { font-size: 1.4rem; } .trophy-shelf small { grid-column: 1 / -1; color: var(--dim); } .trophy-shelf li:not(.won) b { color: var(--dim); }

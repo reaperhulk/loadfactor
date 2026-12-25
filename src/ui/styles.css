@@ -624,11 +624,6 @@ html.map-gesture {
   flex-wrap: wrap;
 }
 
-.achievement-locked {
-  opacity: 0.45;
-  filter: grayscale(1);
-}
-
 .scenario-chips {
   display: flex;
   gap: 6px;

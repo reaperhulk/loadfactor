@@ -50,3 +50,13 @@
   .menu .livery-row { gap: 6px; }
   .menu .livery-row .livery-label { flex-basis: 100%; }
 }
+
+.achievement-gallery summary { display: flex; align-items: baseline; gap: 12px; cursor: pointer; }
+.achievement-gallery summary h2 { margin: 0; } .achievement-gallery summary::after { content: 'Show all'; margin-left: auto; color: var(--accent); }
+.achievement-gallery[open] summary::after { content: 'Hide'; }
+.achievement-gallery ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 8px; }
+.achievement-gallery li { display: flex; gap: 12px; align-items: center; padding: 10px 12px; border: 1px solid var(--rule); border-radius: 8px; }
+.achievement-gallery li i { font-style: normal; font-size: 1.5rem; width: 1.6em; text-align: center; }
+.achievement-gallery li div { display: grid; } .achievement-gallery li span { color: var(--dim); font-size: .88rem; }
+.achievement-gallery li.won { border-color: #ffd36b77; background: #ffd36b14; }
+.achievement-gallery li.locked i { filter: grayscale(1); opacity: .45; }

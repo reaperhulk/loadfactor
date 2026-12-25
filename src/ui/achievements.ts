@@ -2,9 +2,10 @@
 // session after every engine call — pure checks over state/events, stored as
 // unlock flags in localStorage. Presentation-only; the engine knows nothing.
 
-import { getCity } from '../data/cities'
+import { distanceKm, getCity, pairKey } from '../data/cities'
 import { isWidebodyAircraft } from '../data/aircraft'
 import type { GameEvent, GameState } from '../engine'
+import { yearAwards } from './awards'
 import { netWorth, slotCities } from '../engine/queries'
 
 export interface AchievementDef {
@@ -14,6 +15,10 @@ export interface AchievementDef {
   desc: string
   test: (state: GameState, events: GameEvent[]) => boolean
 }
+
+// The prizes just handed out, in the call that closed a calendar year.
+const yearClosed = (s: GameState, events: GameEvent[]) =>
+  s.turn > 0 && s.turn % 4 === 0 && events.some((e) => e.type === 'quarter_report') ? yearAwards(s, s.turn - 4) : []
 
 export const ACHIEVEMENTS: readonly AchievementDef[] = [
   { id: 'across_regions', icon: '🌐', name: 'Beyond the horizon', desc: 'Fly a route between two world regions', test: (s) => s.airlines[0]!.routes.some((r) => r.lastPax > 0 && getCity(r.from).region !== getCity(r.to).region) },
@@ -84,6 +89,77 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     name: 'Magnate',
     desc: 'Acquire a distressed rival',
     test: (_s, events) => events.some((e) => e.type === 'rival_acquired' && e.airline === 0),
+  },
+  {
+    id: 'ribbon',
+    icon: '🎀',
+    name: 'Cut the ribbon',
+    desc: 'Finish all three stages of a company project',
+    test: (s) => Object.values(s.airlines[0]!.projects?.built ?? {}).includes(3),
+  },
+  {
+    id: 'ten_million',
+    icon: '💐',
+    name: 'Passenger ten million',
+    desc: 'Carry ten million passengers in one career',
+    test: (s) => s.airlines[0]!.history.reduce((n, h) => n + h.pax, 0) >= 10_000_000,
+  },
+  {
+    id: 'first_prize',
+    icon: '🥇',
+    name: 'Airline of the Year',
+    desc: 'Make the most profit of any airline in a calendar year',
+    test: (s, events) => yearClosed(s, events).some((a) => a.id === 'profit' && a.airline === 0),
+  },
+  {
+    id: 'clean_sweep',
+    icon: '🧹',
+    name: 'Clean sweep',
+    desc: 'Win four annual awards in the same year',
+    test: (s, events) => yearClosed(s, events).filter((a) => a.airline === 0).length >= 4,
+  },
+  {
+    id: 'debt_free',
+    icon: '🕊️',
+    name: 'Owes nobody',
+    desc: 'Be worth $100M without a loan to your name',
+    test: (s) => s.airlines[0]!.loans.length === 0 && netWorth(s.airlines[0]!) >= 100_000,
+  },
+  {
+    id: 'comeback',
+    icon: '🐦‍🔥',
+    name: 'Back from the brink',
+    desc: 'Turn a profit in the quarter after running out of cash',
+    test: (s, events) => {
+      const [before, now] = s.airlines[0]!.history.slice(-2)
+      return events.some((e) => e.type === 'quarter_report' && e.airline === 0) && !!before && !!now && before.cash < 0 && now.cash >= 0 && now.profit > 0
+    },
+  },
+  {
+    id: 'grand_hub',
+    icon: '🕸️',
+    name: 'Grand Central',
+    desc: 'Carry 100,000 connecting passengers in a quarter',
+    test: (s) => (s.airlines[0]!.history.at(-1)?.transferPax ?? 0) >= 100_000,
+  },
+  {
+    id: 'long_haul',
+    icon: '🌙',
+    name: 'Two breakfasts',
+    desc: 'Fly passengers on a route of 10,000 km or more',
+    test: (s) => s.airlines[0]!.routes.some((r) => r.lastPax > 0 && distanceKm(r.from, r.to) >= 10_000),
+  },
+  {
+    id: 'stood_ground',
+    icon: '🛡️',
+    name: 'Stood your ground',
+    desc: 'Out-carry a rival on the very pair it raided',
+    test: (s) => s.airlines.some((rival) => {
+      const pair = rival.campaign?.kind === 'raid' && rival.campaign.target === 0 ? rival.campaign.pair : undefined
+      const theirs = pair && rival.routes.find((r) => pairKey(r.from, r.to) === pair)
+      const mine = pair && s.airlines[0]!.routes.find((r) => pairKey(r.from, r.to) === pair)
+      return !!theirs && !!mine && theirs.lastPax > 0 && mine.lastPax > theirs.lastPax
+    }),
   },
   {
     id: 'tycoon',

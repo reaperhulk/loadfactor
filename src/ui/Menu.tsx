@@ -418,23 +418,17 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
       })()}
       {(() => {
         const unlocked = loadAchievements()
-        const anyUnlocked = ACHIEVEMENTS.some((a) => unlocked[a.id])
-        if (!anyUnlocked) return null
+        const have = ACHIEVEMENTS.filter((a) => unlocked[a.id]).length
+        if (!have) return null
         return (
-          <div className="scenario-card" data-testid="achievements">
-            <h2>Achievements</h2>
-            <p className="achievement-row">
-              {ACHIEVEMENTS.map((a) => (
-                <span
-                  key={a.id}
-                  className={`event-chip${unlocked[a.id] ? '' : ' achievement-locked'}`}
-                  title={unlocked[a.id] ? `${a.name} — ${a.desc}` : `locked — ${a.desc}`}
-                >
-                  {a.icon} {unlocked[a.id] ? a.name : '???'}
-                </span>
-              ))}
-            </p>
-          </div>
+          <details className="scenario-card achievement-gallery" data-testid="achievements">
+            <summary><h2>Achievements</h2><span className="dim">{have} of {ACHIEVEMENTS.length}</span></summary>
+            <ul>{[...ACHIEVEMENTS].sort((a, b) => Number(!!unlocked[b.id]) - Number(!!unlocked[a.id])).map((a) => (
+              <li key={a.id} className={unlocked[a.id] ? 'won' : 'locked'}>
+                <i aria-hidden="true">{a.icon}</i><div><strong>{a.name}</strong><span>{a.desc}</span></div>
+              </li>
+            ))}</ul>
+          </details>
         )
       })()}
       {(savedRows.length > 0 || fame.length > 0) && (
