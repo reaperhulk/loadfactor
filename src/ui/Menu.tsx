@@ -34,7 +34,7 @@ const RIVAL_STYLE: Record<string, string> = {
 
 function MedalMarks({ scenario, unit }: { scenario: string; unit: 'money' | 'count' | 'rate' }) {
   const marks = marksOf(scenario, objectiveOf(scenario, RULES_VERSION).target)
-  return <p className="medal-marks">{getScenario(scenario).short ? 'Reach' : 'Finish first with'} {MEDALS.map((m) => <span key={m}><i className={`mark-${m}`} />{objectiveValue(marks[m], unit)}</span>)}</p>
+  return <p className="medal-marks"><em>{getScenario(scenario).short ? 'Reach' : 'Finish first with'}</em>{MEDALS.map((m) => <span key={m}><i className={`mark-${m}`} />{objectiveValue(marks[m], unit)}</span>)}</p>
 }
 
 function quartersFlown(save: AnySave): number {
@@ -136,7 +136,8 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         </section>
       )}
       <NewsCard returning={savedRows.length > 0 || fame.length > 0} />
-      <section className="first-career" aria-labelledby="first-career-heading">
+      {/* Two years into an airline of their own, nobody is new here. */}
+      {!(latest && quartersFlown(latest.save!) >= 8) && <section className="first-career" aria-labelledby="first-career-heading">
         <div><span className="eyebrow">New here? Start with The Jet Age</span>
           <h2 id="first-career-heading">Build your first airline</h2>
           <p>Choose a route, fill its seats, and keep the airline profitable. Plan at your own pace; time moves only when you fly a quarter.</p>
@@ -144,7 +145,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         </div>
         {overwrites !== null ? <ConfirmButton data-testid="start-first-career" label="Start flying" confirmLabel="All slots full — replace oldest save?" onConfirm={() => startGame('jet_age', seedOrRandom(), custom(), undefined, players)} />
           : <button className={latest ? undefined : 'primary-action'} data-testid="start-first-career" onClick={() => startGame('jet_age', seedOrRandom(), custom(), undefined, players)}>Start flying <span aria-hidden="true">→</span></button>}
-      </section>
+      </section>}
       {listMpGames().length > 0 && (
         <div className="scenario-card continue-card" data-testid="mp-games">
           <h2>Link duels</h2>
@@ -184,7 +185,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         </div>
       )}
       {savedRows.length > 0 && (
-        <div className="scenario-card continue-card">
+        <div className="scenario-card continue-card saved-games">
           <h2>Saved games</h2>
           {savedRows.map(({ save, slot }, i) => (
             <p key={slot} className="save-row" data-testid={`save-slot-${slot}`}>
@@ -192,9 +193,9 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
                 {save!.finished && (
                   <span title="this career is finished — a replayable record">🏁 </span>
                 )}
-                {saveName(save!)}{' '}
+                <strong>{saveName(save!)}</strong>{' '}
                 <span className="dim">
-                  — {(() => {
+                  {(() => {
                     try {
                       return getScenario(save!.scenario).name
                     } catch {
@@ -224,12 +225,12 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
                   if (json) copyText(json, 'Career JSON')
                 }}
               >
-                export
+                Export
               </button>{' '}
               <ConfirmButton
                 data-testid={`delete-save-${slot}`}
-                label="delete"
-                confirmLabel="really delete?"
+                label="Delete"
+                confirmLabel="Really delete?"
                 onConfirm={() => {
                   clearSaveAt(slot)
                   bumpSaves()
@@ -413,7 +414,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
                 title="start a two-player game by link: you open the first quarter, then send the turn link to your opponent — no server, the link is the game"
                 onClick={() => startLinkGame(s.id, seedOrRandom())}
               >
-                <Icon name="duel" /> duel
+                <Icon name="duel" /> Duel
               </button>
             </>
           )}

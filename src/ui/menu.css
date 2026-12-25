@@ -76,9 +76,11 @@
 .achievement-gallery li div { display: grid; } .achievement-gallery li span { color: var(--dim); font-size: .88rem; }
 .achievement-gallery li.won { border-color: #ffd36b77; background: #ffd36b14; }
 .achievement-gallery li.locked i { filter: grayscale(1); opacity: .45; }
-.medal-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font-size: .82rem; color: var(--dim); font-variant-numeric: tabular-nums; } .medal-marks i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
+.medal-marks em { flex-basis: 100%; font-style: normal; } .medal-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font-size: .82rem; color: var(--dim); font-variant-numeric: tabular-nums; } .medal-marks i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
 .mark-bronze { background: #b87443; } .mark-silver { background: #c3ced5; } .mark-gold { background: #e9bb46; }
 .scenario-card .medal { vertical-align: -9px; margin-left: 10px; }
 .menu .short-scenarios .scenario-card > h3 { margin: 0 0 4px; } .menu .short-scenarios .scenario-card > p { margin: 4px 0 6px; }
 .fierce-mark { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: #d8574766; border: 1px solid #ef8a78; color: #ffe4dd; font-family: Inter, system-ui, sans-serif; font-size: .7rem; font-weight: 600; line-height: 1.5; vertical-align: middle; letter-spacing: .03em; }
 .house-mark { white-space: nowrap; display: inline-block; margin-left: 6px; background: #3e8e7e66; border-color: #7fd0bd; color: #def7f0; }
+.menu .saved-games { box-sizing: border-box; width: 100%; max-width: 960px; margin: 16px auto; padding: 18px 22px; border-radius: 12px; }
+.menu .saved-games .save-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 10px 0; } .menu .saved-games .save-row > span { flex: 1 1 320px; }

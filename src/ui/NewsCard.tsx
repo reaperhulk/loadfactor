@@ -34,7 +34,7 @@ export function NewsCard({ returning }: { returning: boolean }) {
     <section className="news-card" data-testid="news-card" aria-labelledby="news-heading">
       <header><h2 id="news-heading">New since you last flew</h2><button data-testid="news-dismiss" onClick={dismiss}>Got it</button></header>
       <ul tabIndex={0} aria-label="What is new">{NEWS.filter((n) => (n.edition ?? 1) > last).map((n) => <li key={n.title}><strong>{n.title}</strong><span>{n.text}</span>{n.anyCareer && <small>In every career</small>}</li>)}</ul>
-      <p>The rest needs a new career. The ones you have keep the rules they began with.</p>
+      <p>{NEWS.some((n) => n.anyCareer && (n.edition ?? 1) > last) ? 'The rest needs' : 'That needs'} a new career. The ones you have keep the rules they began with.</p>
     </section>
   )
 }
