@@ -67,9 +67,11 @@ export function CityMarkers({
         const r = dotRadius(c)
         const load = pressure(c.id)
         const served = player.routes.some((rt) => rt.from === c.id || rt.to === c.id)
+        const base = player.bases?.some((b) => b.city === c.id && b.opensTurn <= state.turn)
         const status =
           c.id === player.hq
             ? 'your headquarters'
+            : base ? 'your base'
             : served
               ? 'served by you'
               : held > 0
@@ -121,16 +123,16 @@ export function CityMarkers({
               />
             )}
             {inNetwork && <circle cx={p.X} cy={p.Y} r={r + 2.5 / uiScale} className="city-network-ring" />}
-            {c.id === player.hq && (
+            {(c.id === player.hq || base) && (
               <text
                 x={p.X}
                 y={p.Y - r - 4 / uiScale}
                 className="hq-marker"
                 fontSize={11 / uiScale}
                 textAnchor="middle"
-                data-testid="hq-marker"
+                data-testid={base ? 'base-marker' : 'hq-marker'}
               >
-                ★
+                {base ? '☆' : '★'}
               </text>
             )}
             <circle

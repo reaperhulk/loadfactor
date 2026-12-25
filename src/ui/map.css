@@ -346,5 +346,5 @@
   stroke-dasharray:4 3;
 }
 .city[data-hq] .city-network-ring { stroke:#ffdc91; stroke-width:2px; }
-.city[data-hq] .hq-marker { fill:#ffe099; font-weight:700; }
+.city .hq-marker { fill:#ffe099; font-weight:700; }
 .map .city:hover .city-network-ring { stroke:#fff; }
