@@ -10,7 +10,7 @@ import { getScenario } from '../data/scenarios'
 import { catalogFor, getAircraftType } from '../data/aircraft'
 import { pairKey } from '../data/cities'
 import { getEventDef } from '../data/events'
-import type { GameEvent, GameState } from '../engine'
+import type { GameEvent, GameState, QuarterStats } from '../engine'
 import { objectiveScoreAt, quarterOf, yearOf } from '../engine/queries'
 import { COST_LABELS, count, money, pct, plural, tone } from './format'
 import { Gazette } from './Gazette'
@@ -41,6 +41,12 @@ interface ReportCardProps {
   onClose: () => void
   onInspect?: (id: number) => void
   flownOn?: FlownOn | null // several quarters flown in one go, ending here
+}
+
+// What came in besides fares. Nothing to say while fares are all there is.
+function extraIncome(q: QuarterStats): [string, number][] {
+  const extra: [string, number | undefined][] = [['of it, freight and bookings', q.projectIncome], ['of it, charters', q.charterIncome], ['of it, airport shares', q.airportIncome], ['of it, for titles held', q.titleIncome]]
+  return extra.filter((e): e is [string, number] => (e[1] ?? 0) > 0)
 }
 
 export function ReportCard({ state, events, onClose, onInspect, flownOn }: ReportCardProps) {
@@ -275,6 +281,7 @@ export function ReportCard({ state, events, onClose, onInspect, flownOn }: Repor
               <td>{money(now.revenue)}</td>
               <td className="dim">{delta(now.revenue, prev?.revenue)}</td>
             </tr>
+            {extraIncome(now).map(([label, amount]) => <tr key={label} data-testid="report-income"><td className="dim">{label}</td><td>{money(amount)}</td><td /></tr>)}
             <tr>
               <td>Costs</td>
               <td>{money(now.costs)}</td>
