@@ -80,7 +80,7 @@ for (const width of [1440, 360]) test(`launch dialog ${width}px: Open route is t
   expect(await select.evaluate((el: HTMLSelectElement) => el.scrollWidth <= el.clientWidth + 1)).toBe(true)
   await expect(page.getByTestId('route-setup-max')).toContainText('round trips a week')
   // No "$0k" for a launch that costs nothing up front.
-  await expect(page.getByTestId('route-setup-estimate')).toContainText('launch cash —')
+  await expect(page.getByTestId('route-setup-estimate')).toContainText('Nothing to pay up front')
   // One line for the primary action, even on the narrowest phones.
   expect(await lines(page, 'route-setup-confirm')).toBe(1)
 })

@@ -162,3 +162,10 @@
 .ticket ul { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 10px 0 0; padding: 0; list-style: none; font-size: .82rem; } .ticket li i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border-radius: 2px; }
 .ticket li.pos { color: #175e3e; } .ticket li.neg { color: #a3271c; }
 @media (max-width: 600px) { .ticket { grid-template-columns: 1fr; } .ticket-face { border-right: 0; border-bottom: 2px dashed #b9ab8a; padding-bottom: 10px; } }
+/* The launch quote: one answer, a cabin to fill, then the arithmetic. */
+.game-shell [data-testid=route-setup-estimate] { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); }
+.game-shell .launch-verdict { margin: 0 0 10px; } .launch-verdict strong { font-size: 1.6rem; }
+.launch-seats { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-bottom: 12px; }
+.launch-seats i { width: 9px; height: 13px; border: 1px solid var(--dim); border-radius: 4px 4px 2px 2px; } .launch-seats i:nth-child(4n):not(:nth-child(24)) { margin-right: 6px; } .launch-seats i.taken { background: var(--accent); border-color: var(--accent); }
+.launch-seats span { flex-basis: 100%; margin-top: 3px; font-size: .84rem; color: var(--dim); }
+.game-shell [data-testid=route-setup-estimate] .hint { margin: 0; font-size: .82rem; }

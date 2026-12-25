@@ -15,7 +15,7 @@ import { forecastQuarter } from '../engine/forecast'
 import { viewSeat } from './session'
 import { stagePlanningCommands, usePlanningCommands, mergePlanningCommands } from './planningDrafts'
 import { applyPlanningDraft } from './planActions'
-import { money, moneyOrNone, signedMoney, tone } from './format'
+import { money, signedMoney, tone } from './format'
 
 interface RouteSetupDialogProps {
   state: GameState
@@ -59,6 +59,9 @@ export function RouteSetupDialog({ state, from, to, onClose, preset }: RouteSetu
     type: 'open_route', from, to, aircraftId, frequency: clampedFreq, fareLevel, serviceLevel,
   }])), [state, seat, draft, from, to, aircraftId, clampedFreq, fareLevel, serviceLevel])
   const launch = preview?.routes.find((route) => [route.from,route.to].sort().join('-') === [from,to].sort().join('-'))
+
+  const gain = (preview?.profit ?? 0) - baseline.profit
+  const filled = launch && launch.lastCapacity > 0 ? Math.round(launch.lastPax * 100 / launch.lastCapacity) : 0
 
   return (
     <Dialog label={`Plan ${from} to ${to}`} className="gameover-overlay" testId="route-setup" onClose={onClose}>
@@ -105,7 +108,7 @@ export function RouteSetupDialog({ state, from, to, onClose, preset }: RouteSetu
             <div className="freq-row">
               <label htmlFor="freq-slider">
                 Frequency <strong data-testid="route-setup-freq">{clampedFreq} rt/wk</strong>{' '}
-                <span className="dim">({seats} seats/wk)</span>
+                <span className="dim">({seats.toLocaleString('en-US')} seats/wk)</span>
               </label>
               <input
                 id="freq-slider"
@@ -138,11 +141,15 @@ export function RouteSetupDialog({ state, from, to, onClose, preset }: RouteSetu
             </div>
             {preview && launch && (
               <div className="forecast-card" data-testid="route-setup-estimate" aria-live="polite">
-                <p>First-quarter revenue <strong>{money(launch.lastRevenue)}/q</strong> · flight costs {money(launch.lastCost)}/q</p>
-                <p>Route contribution <strong className={tone(launch.lastRevenue - launch.lastCost)}>{money(launch.lastRevenue - launch.lastCost)}/q</strong></p>
-                <p>Airline net profit <strong>{money(preview.profit)}/q</strong> · change <span className={tone(preview.profit - baseline.profit)}>{signedMoney(preview.profit - baseline.profit)}/q</span></p>
-                <p>Cash after quarter {money(preview.cashAfter)} · launch cash {moneyOrNone(preview.cashRequired)}</p>
-                <p className="dim">Includes the selected schedule, cabin, current maintenance, lease payments, hedges and connecting traffic. Holds today's economy and rival schedules fixed; new routes ramp over 3 quarters.</p>
+                <p className="launch-verdict"><strong className={tone(gain)}>{signedMoney(gain)}</strong> a quarter for the airline</p>
+                <div className="launch-seats" role="img" aria-label={`${filled}% of seats filled`}>{Array.from({ length: 24 }, (_, i) => <i key={i} className={i < Math.round(filled * 24 / 100) ? 'taken' : ''} />)}<span>{filled}% full{filled >= 99 && demand > seats ? ', and turning people away' : ''}</span></div>
+                <dl className="decision-metrics">
+                  <div><dt>Ticket sales</dt><dd>{money(launch.lastRevenue)}</dd></div>
+                  <div><dt>Flight costs</dt><dd>{money(launch.lastCost)}</dd></div>
+                  <div><dt>Airline profit</dt><dd className={tone(preview.profit)}>{money(preview.profit)}</dd></div>
+                  <div><dt>Ending cash</dt><dd className={preview.cashAfter < 0 ? 'neg' : ''}>{money(preview.cashAfter)}</dd></div>
+                </dl>
+                <p className="hint">{preview.cashRequired ? `${money(preview.cashRequired)} to pay now. ` : 'Nothing to pay up front. '}A new route takes three quarters to become known. Rivals and the economy are held as they are today.</p>
               </div>
             )}
             {!!preview?.errors.length && <p role="alert">{preview.errors.map(e => e.reason).join(' · ')}</p>}
