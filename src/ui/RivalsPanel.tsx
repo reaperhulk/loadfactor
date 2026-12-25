@@ -20,6 +20,7 @@ import { RIVAL_COLORS, rivalColor } from './mapStyle'
 import { RaceChart, Sparkline } from './Sparkline'
 import { PactsLegend, TakeoverLegend } from './legends'
 import { viewSeat, dispatch, getChallengeTarget } from './session'
+import { nextMark } from '../data/medals'
 import { getProject, PROJECTS } from '../data/projects'
 import { copyTsv, joinParts, leaderTone, money, objectiveValue, pct, signedMoney, tone } from './format'
 
@@ -315,6 +316,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
       </h3>
       <RaceChart
         series={series}
+        fit={metric === 'objective' && getScenario(state.scenario).objective.unit === 'rate'}
         xLabel={raceDate}
         label={`Race chart: ${RACE_METRICS.find((m) => m.key === metric)?.label ?? 'objective'} by airline, quarter by quarter`}
         format={metric === 'objective' ? (v) => objectiveValue(v, getScenario(state.scenario).objective.unit) : metric === 'pax' ? (v) => v.toLocaleString('en-US') : undefined}
@@ -323,7 +325,12 @@ export function RivalsPanel({ state }: { state: GameState }) {
           // worth as a dashed line the player climbs toward.
           if (metric !== 'objective' && metric !== 'netWorth') return undefined
           const duel = getChallengeTarget()
-          return duel && (metric === 'objective' ? duel.kind === getScenario(state.scenario).objective.kind : !duel.kind || duel.kind === 'netWorth') ? { v: duel.worth, label: `⚔ ${duel.by ?? 'challenger'}` } : undefined
+          const duelTarget = duel && (metric === 'objective' ? duel.kind === getScenario(state.scenario).objective.kind : !duel.kind || duel.kind === 'netWorth') ? { v: duel.worth, label: `⚔ ${duel.by ?? 'challenger'}` } : undefined
+          if (duelTarget || metric !== 'objective') return duelTarget || undefined
+          // Otherwise the next medal is the line to cross.
+          const next = nextMark(state.scenario, objectiveOf(state.scenario, state.rulesVersion).target, objectiveScore(state.airlines[viewSeat()]!, getScenario(state.scenario).objective.kind))
+          // A line far overhead would only flatten the race below it.
+          return next && next.at <= 1.6 * Math.max(...series.flatMap((s) => s.points)) ? { v: next.at, label: `${next.medal[0]!.toUpperCase()}${next.medal.slice(1)} at` } : undefined
         })()}
       />
       {(() => {

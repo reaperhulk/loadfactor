@@ -160,6 +160,7 @@ export function RaceChart({
   height = 220,
   format = money,
   target,
+  fit = false,
   xLabel = (i) => `Q${i + 1}`,
   label = 'The race by airline over time',
 }: {
@@ -169,6 +170,8 @@ export function RaceChart({
   // A ghost line to race against (e.g. a challenger's final net worth) —
   // always kept inside the y-scale so the number to beat stays visible.
   target?: { v: number; label: string }
+  // Scale to the settled range instead of from zero.
+  fit?: boolean
   // The date under point i ("1961 Q1").
   xLabel?: (i: number) => string
   label?: string
@@ -177,11 +180,17 @@ export function RaceChart({
   const all = series.flatMap((s) => s.points)
   if (all.length < 2) return <p className="hint">Play a few quarters to see the race.</p>
   const count = Math.max(...series.map((s) => s.points.length))
-  const lo = Math.min(0, ...all)
-  const hi = Math.max(...all, target?.v ?? -Infinity)
+  // A rate settles into a narrow band after its first year; fitting the scale
+  // to that band is what makes the race readable. Earlier swings run off the
+  // floor of the chart.
+  const settled = fit ? series.flatMap((s) => s.points.slice(4)) : []
+  const lo = settled.length > 1 ? Math.max(0, Math.floor(Math.min(...settled, target?.v ?? Infinity) / 500 - 1) * 500) : Math.min(0, ...all)
+  const peak = Math.max(...(settled.length > 1 ? settled : all), target?.v ?? -Infinity)
+  // Headroom above a target line, so its label clears the lines below it.
+  const hi = target ? peak + Math.round((peak - lo) * 0.1) : peak
   const span = hi - lo || 1
   const top = 10, bottom = height - 22 // room for the date axis
-  const yFor = (v: number) => bottom - ((v - lo) / span) * (bottom - top)
+  const yFor = (v: number) => bottom - ((Math.max(lo, Math.min(hi, v)) - lo) / span) * (bottom - top)
   const gridLines = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ v: lo + span * f, y: yFor(lo + span * f) }))
   const endText = series.map((s) => (s.points.length >= 2 ? format(Math.round(s.points[s.points.length - 1]!)) : ''))
   const plotX0 = Math.max(...gridLines.map((g) => labelWidth(format(Math.round(g.v))))) + 10
@@ -212,7 +221,7 @@ export function RaceChart({
           {target && (
             <g data-testid="race-target">
               <line x1={plotX0} x2={plotX1} y1={yFor(target.v)} y2={yFor(target.v)} className="race-target-line" />
-              <text x={plotX0 + 4} y={Math.max(top + 10, yFor(target.v) - 4)} className="race-target-label">
+              <text x={plotX1 - 4} y={Math.max(top + 10, yFor(target.v) - 5)} textAnchor="end" className="race-target-label">
                 {target.label} {format(Math.round(target.v))}
               </text>
             </g>
@@ -224,7 +233,7 @@ export function RaceChart({
                 x={xFor(i)}
                 y={height - 5}
                 className="chart-axis-label"
-                textAnchor={i === count - 1 ? 'end' : 'middle'}
+                textAnchor="middle"
               >
                 {xLabel(i)}
               </text>
