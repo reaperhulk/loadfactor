@@ -1,0 +1,52 @@
+/* The start screen. Loaded last: it owns the menu's layout outright. */
+.menu { padding-top: 3vh; }
+.menu h1 { letter-spacing: -.03em; line-height: 1.05; text-shadow: 0 2px 30px #f2dcac30; }
+.menu > section, .menu > div { text-align: left; }
+.menu-heading { max-width: 1320px; margin: 34px auto 0; }
+.menu-heading h2, .short-scenarios > h2 { font-size: 1.6rem; margin: 0; color: #f2dcac; }
+.menu-heading p { margin: 4px 0 0; }
+
+/* Resume: the boarding pass of the career still in the air. */
+.resume-career { display: flex; align-items: center; justify-content: space-between; gap: 18px; max-width: 960px; margin: 18px auto 0; padding: 16px 22px; border-radius: 10px; border: 1px solid #7fb6c6; background: linear-gradient(100deg, #1d4c5e, #16333f 70%); position: relative; }
+.resume-career::before, .resume-career::after { content: ''; position: absolute; top: calc(50% - 8px); width: 16px; height: 16px; border-radius: 50%; background: #0b212d; }
+.resume-career::before { left: -9px; } .resume-career::after { right: -9px; }
+.resume-career h2 { margin: 2px 0; font-size: 1.5rem; }
+.resume-career p { margin: 0; color: #c5d8dc; }
+.resume-career button { min-height: 46px; padding-inline: 22px; flex-shrink: 0; }
+
+/* Airline identity: labels over fields on an even grid. */
+.menu .airline-setup { max-width: 960px; padding: 18px 22px; border-radius: 10px; }
+.menu .airline-setup h2 { margin: 0 0 10px; font-size: 1.15rem; text-align: left; }
+.airline-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 16px; }
+.airline-fields label { display: grid; gap: 4px; font-size: .8rem; color: #b4c6cc; min-width: 0; }
+.airline-fields :is(input, select) { width: 100%; min-height: 36px; }
+.menu .livery-row { display: flex; align-items: center; gap: 10px; margin-top: 12px; justify-content: flex-start; }
+.menu .livery-row .livery-label { flex-basis: auto; font-size: .8rem; color: #b4c6cc; }
+.menu .airline-setup > p { margin: 10px 0 0; font-size: .82rem; }
+@media (min-width: 900px) { .menu .airline-setup { padding-left: 290px; } .menu .paint-preview { left: 1%; width: 270px; } }
+@media (max-width: 420px) { .airline-fields { grid-template-columns: minmax(0, 1fr); } }
+
+/* Campaign posters. */
+.menu .era-scenarios { margin-top: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: stretch; }
+.menu .scenario-era { display: flex; flex-direction: column; padding: 0 22px 20px; border-top-width: 1px; border-radius: 12px; }
+.menu .scenario-era > p { margin: 6px 0; }
+.menu .scenario-era > h2 { font-size: 1.45rem; margin: 14px 0 0; }
+.menu .scenario-era .scenario-actions { margin-top: auto; padding-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+.era-scene { position: relative; margin: 0 -22px; height: 138px; overflow: hidden; }
+.era-scene svg { display: block; width: 100%; height: 100%; }
+.era-scene > span { position: absolute; right: 16px; top: 8px; font: 700 1.7rem/1 Georgia, 'Times New Roman', serif; color: #fff8e6; text-shadow: 0 1px 8px #0008; letter-spacing: .02em; }
+.scenario-locked .era-scene svg { filter: saturate(.6) brightness(.82); }
+.era-jet { transition: transform 700ms cubic-bezier(.2, .7, .3, 1); }
+.scenario-era:hover .era-jet { transform: translate(34px, 0); }
+.scenario-best { color: var(--pos); font-size: .85rem; }
+.menu .short-scenarios { margin-top: 34px; }
+.menu .short-scenarios .scenario-card { display: flex; flex-direction: column; align-items: flex-start; }
+.menu .short-scenarios .scenario-card > button { margin-top: auto; }
+.menu .daily-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; border: 1px dashed #7fb6c680; border-radius: 12px; padding: 22px; background: radial-gradient(circle at 80% 10%, #2a5a6b, #14303c 65%); }
+.menu .daily-card h2 { margin: 0; font-size: 1.45rem; } .menu .daily-card p { margin: 4px 0; }
+.daily-dial { display: grid; justify-items: center; min-width: 92px; padding: 8px 14px; border-radius: 8px; background: #f7ecd2; color: #17303b; border-top: 8px solid #d87457; }
+.daily-dial strong { font: 700 2.2rem/1 Georgia, 'Times New Roman', serif; } .daily-dial span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+@media (max-width: 560px) {
+  .menu .livery-row { gap: 6px; }
+  .menu .livery-row .livery-label { flex-basis: 100%; }
+}

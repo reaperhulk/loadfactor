@@ -84,40 +84,6 @@ h1 {
 .scenario-era-1995 { --era-card: #63c6e0; }
 .scenario-era-2005 { --era-card: #59d6c4; }
 
-.era-mark {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 44px;
-  margin: -7px 0 3px;
-  color: var(--era-card);
-}
-
-.era-mark svg {
-  width: 180px;
-  height: 44px;
-}
-
-.era-mark-route {
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.2;
-  stroke-dasharray: 3 5;
-  opacity: 0.52;
-}
-
-.era-mark-plane {
-  fill: currentColor;
-  opacity: 0.9;
-}
-
-.era-mark span {
-  margin-left: auto;
-  font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.16em;
-}
-
 header {
   display: flex;
   align-items: flex-end;

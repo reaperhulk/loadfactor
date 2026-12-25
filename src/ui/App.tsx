@@ -1,4 +1,5 @@
-import { AircraftArt } from './AircraftArt'
+import { ScenarioSelect } from './Menu'
+import { BuildStamp, SaveWarning } from './Chrome'
 import { needsFullReport } from './quarterPacing'
 import { useDisplayPreferences } from './display'
 import type { FlowFocus } from './PassengerFlows'
@@ -14,12 +15,10 @@ import { Dialog } from './Dialog'
 import { AudioSettings } from './AudioSettings'
 import { ManagementBrief } from './ManagementBrief'
 import { rulesOf, identityOf } from '../engine/version'
-import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useReducer, useRef, useState, useSyncExternalStore } from 'react'
-import { CITIES } from '../data/cities'
+import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AIRCRAFT, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
-import { SCENARIOS, SHORT_SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
-import { RULES_VERSION } from '../engine/version'
+import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
 import { netWorth, networkCities, objectiveQualified, objectiveScore, quarterOf, yearOf } from '../engine/queries'
 import { nextExpansion } from '../engine/slots'
 // Inspectors and the launch dialog are lazy like the report surfaces: they
@@ -29,7 +28,6 @@ import { CityPanel } from './CityPanel'
 import { RouteDossier } from './RouteDossier'
 import { RouteSetupDialog } from './RouteSetupDialog'
 import { CoachMarks } from './CoachMarks'
-import { ConfirmButton } from './ConfirmButton'
 import { useCountUp } from './countUp'
 import { isMuted, setMuted } from './sounds'
 import { ActiveDeals, OfferCard } from './OfferCard'
@@ -38,25 +36,14 @@ import { AircraftDossier } from './AircraftDossier'
 import { AirportsPanel, FleetPanel, RoutesPanel } from './panels'
 const loadRivalsPanel = () => import('./RivalsPanel').then(m=>({default:m.RivalsPanel}))
 const RivalsPanel = lazy(loadRivalsPanel)
-import { ACHIEVEMENTS, loadAchievements } from './achievements'
-import { canEndQuarter, getLastSentLink, listMpGames, mpStatus, passSeat, receiveTurn, resumeMpGame, seatOrder, sendSitting, startLinkGame, viewSeat,
-  clearAllData,
-  clearSaveAt,
+import { ACHIEVEMENTS } from './achievements'
+import { canEndQuarter, getLastSentLink, mpStatus, passSeat, receiveTurn, seatOrder, sendSitting, viewSeat,
   canUndo,
-  exportSave,
-  exportCurrentCareer,
-  getStorageWarning,
-  importSave,
   dispatch,
   getChallengeTarget,
   getPlayerColor,
   getReplay,
   getSession,
-  listSaves,
-  loadFame,
-  nextFreeSlot,
-  resumeSave,
-  startGame,
   reset,
   undoLastAction,
 } from './session'
@@ -100,436 +87,6 @@ const RouteTable = memo(RoutesPanel)
 const DeskBrief = memo(ManagementBrief)
 const MapView = memo(lazy(() => import('./MapView').then(({ MapView }) => ({ default: MapView }))))
 const ReplayViewer = lazy(() => import('./ReplayViewer').then(({ ReplayViewer }) => ({ default: ReplayViewer })))
-
-// Livery choices: the player's accent color across the whole UI.
-const LIVERY_COLORS = ['#4fa3ff', '#4fae62', '#d0636e', '#d8a052', '#9d7bd8', '#3fbfb0'] as const
-
-function EraMark({ year }: { year: number }) {
-  return (
-    <div className="era-mark" aria-hidden="true">
-      <svg viewBox="0 0 180 44">
-        <path className="era-mark-route" d="M7 35C48 4 111 4 173 27" />
-        <path className="era-mark-plane" d="m99 13 18 4 10-7 4 1-7 9 14 5-2 4-16-3-5 10-4-1 1-11-14-6Z" />
-      </svg>
-      <span>{year}s</span>
-    </div>
-  )
-}
-
-function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Replay) => void }) {
-  const [seed, setSeed] = useState('')
-  const [players, setPlayers] = useState(1) // hot-seat seats at this device
-
-  const [airlineName, setAirlineName] = useState('')
-  const [color, setColor] = useState<string>(LIVERY_COLORS[0])
-  const [hq, setHq] = useState('') // '' = the scenario's authored HQ
-  const [, bumpSaves] = useReducer((n: number) => n + 1, 0)
-  const [importText, setImportText] = useState('')
-  const saves = listSaves()
-  const savedRows = saves.map((s, slot) => ({ save: s, slot })).filter((r) => r.save !== null)
-  const { overwrites } = nextFreeSlot()
-  const custom = () => ({
-    name: airlineName.trim() !== '' ? airlineName.trim() : undefined,
-    hq: hq !== '' ? hq : undefined,
-    color: color !== LIVERY_COLORS[0] ? color : undefined,
-  })
-  // A challenge link carries (scenario, seed) in the URL — determinism makes
-  // the same seed the same world for everyone who opens it. `target`/`by`
-  // upgrade it to a duel: the challenger's net worth is the number to beat.
-  const challenge = (() => {
-    const params = new URLSearchParams(window.location.search)
-    const scenario = params.get('scenario')
-    const chSeed = params.get('seed')
-    if (!scenario || !chSeed) return null
-    const rawTarget = Number.parseInt(params.get('target') ?? '', 10)
-    const by = params.get('by')?.trim() || undefined
-    const rulesVersion = Number(params.get('rules') ?? 1)
-    try {
-      return {
-        scenario: getScenario(scenario),
-        seed: chSeed,
-        rulesVersion: rulesOf({ rulesVersion }),
-        duel: Number.isFinite(rawTarget) && (rawTarget > 0 || params.has('metric')) ? { worth: rawTarget, by, ...(params.get('metric') === getScenario(scenario).objective.kind ? { kind: getScenario(scenario).objective.kind } : {}) } : null,
-      }
-    } catch {
-      return null
-    }
-  })()
-  return (
-    <main className="menu">
-      <SaveWarning />
-      <h1>Load Factor</h1>
-      <p className="tagline">
-        Routes. Jets. Margins. Fill the seats. <BuildStamp />
-      </p>
-      {listMpGames().length > 0 && (
-        <div className="scenario-card continue-card" data-testid="mp-games">
-          <h2>Link duels</h2>
-          {listMpGames().map((g) => (
-            <p key={g.gameId}>
-              seed “{g.seed}” · seat {g.mySeat + 1} · {g.awaiting ? 'waiting for their turn' : 'your move'}{' '}
-              <button data-testid={`mp-resume-${g.gameId}`} onClick={() => resumeMpGame(g.gameId)}>
-                Open
-              </button>
-            </p>
-          ))}
-        </div>
-      )}
-      {challenge && (
-        <div className="scenario-card continue-card" data-testid="challenge-card">
-          <h2>⚔ Challenge accepted?</h2>
-          <p className="dim">
-            {challenge.scenario.name} · seed “{challenge.seed}” — same seed, same world.{' '}
-            {challenge.duel ? (
-              <span data-testid="duel-target">
-                Beat {challenge.duel.by ? <strong>{challenge.duel.by}</strong> : 'their'}{' '}
-                <strong className="pos">{objectiveValue(challenge.duel.worth, challenge.duel.kind ? challenge.scenario.objective.unit : 'money')}</strong> before the deadline.
-              </span>
-            ) : (
-              'Build the strongest airline on this seed.'
-            )}
-          </p>
-          <button
-            data-testid="start-challenge"
-            onClick={() => {
-              window.history.replaceState(null, '', window.location.pathname)
-              startGame(challenge.scenario.id, challenge.seed, custom(), challenge.duel ?? undefined, 1, challenge.rulesVersion)
-            }}
-          >
-            ▶ Fly the challenge
-          </button>
-        </div>
-      )}
-      {savedRows.length > 0 && (
-        <div className="scenario-card continue-card">
-          <h2>Saved games</h2>
-          {savedRows.map(({ save, slot }, i) => (
-            <p key={slot} className="save-row" data-testid={`save-slot-${slot}`}>
-              <span>
-                {save!.finished && (
-                  <span title="this career is finished — a replayable record">🏁 </span>
-                )}
-                {save!.player?.name ?? 'Your airline'}{' '}
-                <span className="dim">
-                  — {(() => {
-                    try {
-                      return getScenario(save!.scenario).name
-                    } catch {
-                      return save!.scenario
-                    }
-                  })()}{' '}
-                  · seed “{save!.seed}” ·{' '}
-                  {(save!.version === 1 ? save!.commands : save!.entries.map((e) => e.command)).filter(
-                    (c) => c.type === 'end_quarter',
-                  ).length}{' '}
-                  quarters{save!.version === 2 ? ' · hot-seat' : ''}
-                </span>
-              </span>{' '}
-              <button data-testid={i === 0 ? 'continue-save' : `continue-save-${slot}`} onClick={() => resumeSave(slot)}>
-                Continue
-              </button>{' '}
-              {(
-                <button
-                  data-testid={i === 0 ? 'watch-save-replay' : `watch-save-replay-${slot}`}
-                  onClick={() => { try { rulesOf(save!); onWatchReplay(save!.version === 1 ? save! : { ...save!, commands: [] }) } catch (error) { alert(String(error)) } }}
-                >
-                  Watch replay
-                </button>
-              )}{' '}
-              <button
-                data-testid={`export-save-${slot}`}
-                title="copy this career as JSON — paste it into Import on any browser"
-                onClick={() => {
-                  const json = exportSave(slot)
-                  if (json) copyText(json, 'Career JSON')
-                }}
-              >
-                export
-              </button>{' '}
-              <ConfirmButton
-                data-testid={`delete-save-${slot}`}
-                label="delete"
-                confirmLabel="really delete?"
-                onConfirm={() => {
-                  clearSaveAt(slot)
-                  bumpSaves()
-                }}
-              />
-            </p>
-          ))}
-          <details>
-            <summary className="dim">Import a career</summary>
-            <textarea
-              data-testid="import-save-text"
-              placeholder="paste exported save JSON here"
-              rows={3}
-              value={importText}
-              onChange={(e) => setImportText(e.target.value)}
-            />{' '}
-            <button
-              data-testid="import-save"
-              disabled={importText.trim() === ''}
-              onClick={() => {
-                const { slot, overwrites: taken } = nextFreeSlot()
-                if (taken !== null) {
-                  setImportText('— all slots full — delete one first —')
-                  return
-                }
-                if (importSave(importText.trim(), slot)) {
-                  setImportText('')
-                  bumpSaves()
-                } else {
-                  setImportText('— that JSON did not replay cleanly —')
-                }
-              }}
-            >
-              import into a slot
-            </button>
-          </details>
-        </div>
-      )}
-      <section className="first-career" aria-labelledby="first-career-heading">
-        <div><span className="eyebrow">New here? Start with The Jet Age</span>
-          <h2 id="first-career-heading">Build your first airline</h2>
-          <p>Choose a route, fill its seats, and keep the airline profitable. Plan at your own pace; time moves only when you fly a quarter.</p>
-          <p className="dim">Your Desk compares two first routes and guides your opening three quarters. Airline details below are optional.</p>
-        </div>
-        {overwrites !== null ? <ConfirmButton data-testid="start-first-career" label="Start flying" confirmLabel="All slots full — replace oldest save?" onConfirm={() => startGame('jet_age', seed || new Date().toISOString().slice(0, 10), custom(), undefined, players)} />
-          : <button className="primary-action" data-testid="start-first-career" onClick={() => startGame('jet_age', seed || new Date().toISOString().slice(0, 10), custom(), undefined, players)}>Start flying <span aria-hidden="true">→</span></button>}
-      </section>
-      <div className="airline-setup" data-testid="airline-setup">
-        <div className="paint-preview" aria-hidden="true" style={{ '--livery': color } as React.CSSProperties}>
-          <AircraftArt type="dc8_62" />
-        </div>
-        <h2>Your airline</h2>
-        <label>
-          Name:{' '}
-          <input
-            value={airlineName}
-            placeholder="scenario default"
-            maxLength={40}
-            onChange={(e) => setAirlineName(e.target.value)}
-            data-testid="airline-name"
-          />
-        </label>{' '}
-        <label>
-          HQ:{' '}
-          <select value={hq} onChange={(e) => setHq(e.target.value)} data-testid="airline-hq">
-            <option value="">scenario default</option>
-            {[...CITIES]
-              .sort((a, b) => a.name.localeCompare(b.name))
-              .map((c) => (
-                <option key={c.id} value={c.id}>
-                  {c.name} ({c.id})
-                </option>
-              ))}
-          </select>
-        </label>
-        <div className="livery-row">
-          <span className="livery-label">Livery:</span>{' '}
-          {LIVERY_COLORS.map((c) => (
-            <button
-              key={c}
-              className={`livery-swatch${color === c ? ' active' : ''}`}
-              style={{ background: c }}
-              aria-label={`livery color ${c}`}
-              aria-pressed={color === c}
-              data-testid={`livery-${c.slice(1)}`}
-              onClick={() => setColor(c)}
-            />
-          ))}
-        </div>
-        <p className="dim">
-          A custom HQ starts you with slots there plus footholds at the strongest nearby cities.
-        </p>
-      </div>
-      <div className="seed-field">
-        <label>
-        Seed (optional):{' '}
-        <input
-          value={seed}
-          placeholder="random each day"
-          onChange={(e) => setSeed(e.target.value)}
-          data-testid="seed-input"
-        />{' '}
-        </label>
-        <label className="dim">
-          players{' '}
-          <select
-            data-testid="players-select"
-            value={players}
-            onChange={(e) => setPlayers(Number(e.target.value))}
-            title="more than one: hot-seat — each quarter, every player plans in turn at this device"
-          >
-            {[1, 2, 3, 4].map((n) => (
-              <option key={n} value={n}>
-                {n}
-              </option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="scenario-card continue-card">
-        <h2>Daily challenge</h2>
-        <p className="dim">Everyone flies the same seed today. Compare final net worth with your friends.</p>
-        {overwrites !== null ? (
-          <ConfirmButton
-            data-testid="start-daily"
-            label="▶ Fly today’s seed"
-            confirmLabel="all slots full — overwrite your oldest save?"
-            onConfirm={() => startGame('jet_age', `daily-${new Date().toISOString().slice(0, 10)}`, custom())}
-          />
-        ) : (
-          <button
-            data-testid="start-daily"
-            onClick={() => startGame('jet_age', `daily-${new Date().toISOString().slice(0, 10)}`, custom())}
-          >
-            ▶ Fly today’s seed
-          </button>
-        )}
-      </div>
-      {(() => {
-        const fame = loadFame()
-        if (fame.length === 0) return null
-        return (
-          <div className="scenario-card" data-testid="hall-of-fame">
-            <h2>Past careers</h2>
-            <ul className="fame-list">
-              {fame.slice(0, 5).map((f, i) => (
-                <li key={i}>
-                  {f.won ? '🏆' : '🕯'} {f.name} — {objectiveValue(f.score ?? f.netWorth, f.score === undefined ? 'money' : getScenario(f.scenario).objective.unit)} ·{' '}
-                  {(() => {
-                    try {
-                      return getScenario(f.scenario).name
-                    } catch {
-                      return f.scenario
-                    }
-                  })()}{' '}
-                  · “{f.seed}” · {f.years}y
-                </li>
-              ))}
-            </ul>
-          </div>
-        )
-      })()}
-      {(() => {
-        const unlocked = loadAchievements()
-        const anyUnlocked = ACHIEVEMENTS.some((a) => unlocked[a.id])
-        if (!anyUnlocked) return null
-        return (
-          <div className="scenario-card" data-testid="achievements">
-            <h2>Achievements</h2>
-            <p className="achievement-row">
-              {ACHIEVEMENTS.map((a) => (
-                <span
-                  key={a.id}
-                  className={`event-chip${unlocked[a.id] ? '' : ' achievement-locked'}`}
-                  title={unlocked[a.id] ? `${a.name} — ${a.desc}` : `locked — ${a.desc}`}
-                >
-                  {a.icon} {unlocked[a.id] ? a.name : '???'}
-                </span>
-              ))}
-            </p>
-          </div>
-        )
-      })()}
-      {(savedRows.length > 0 || loadFame().length > 0) && (
-        <p className="dim menu-housekeeping">
-          <ConfirmButton
-            data-testid="clear-all-data"
-            label="clear all data"
-            confirmLabel="delete every save and the hall of fame?"
-            onConfirm={() => {
-              clearAllData()
-              bumpSaves()
-            }}
-          />
-        </p>
-      )}
-      <section className="short-scenarios"><h2>Short-haul sessions</h2><p className="dim">Focused challenges in 16–24 quarters. Every mandate uses the full simulation.</p>
-        {SHORT_SCENARIOS.map((s) => <article className="scenario-card" key={s.id} data-testid={`scenario-${s.id}`}>
-          <h3>{s.name}</h3><p>{s.description}</p><p>{objectiveOf(s.id, RULES_VERSION).blurb}</p>
-          <ConfirmButton label={`Start · ${s.quarters} quarters`} confirmLabel={overwrites ? 'Replace oldest save and start?' : 'Take the mandate?'} onConfirm={() => startGame(s.id, seed.trim() || crypto.randomUUID().slice(0, 8), custom(), undefined, players)} />
-        </article>)}
-      </section>
-      <section className="era-scenarios" aria-label="Full careers">
-      {SCENARIOS.map((s, si) => {
-        // The unlock chain: each era opens when the previous one is WON —
-        // but it's an invitation, not a wall (start anyway, twice).
-        const wonIds = new Set(loadFame().filter((f) => f.won).map((f) => f.scenario))
-        const won = wonIds.has(s.id)
-        const prev = si > 0 ? SCENARIOS[si - 1]! : null
-        const locked = prev !== null && !wonIds.has(prev.id)
-        return (
-        <div
-          key={s.id}
-          className={`scenario-card scenario-era scenario-era-${s.startYear}`}
-          data-testid={`scenario-${s.id}`}
-        >
-          <EraMark year={s.startYear} />
-          <h2>
-            {s.name}
-            {won && <span className="pos" title="you have won this era"> ✓</span>}
-            {locked && (
-              <span className="dim" data-testid={`locked-${s.id}`} title={`unlocks when you win ${prev!.name}`}>
-                {' '}
-                🔒
-              </span>
-            )}
-          </h2>
-          <p>{s.description}</p>
-          <p className="dim scenario-facts">
-            {s.startYear}–{s.startYear + Math.floor(s.quarters / 4)} · {s.quarters} quarters · target{' '}
-            {objectiveValue(objectiveOf(s.id, RULES_VERSION).target, s.objective.unit)} {s.objective.label} · vs{' '}
-            {s.rivals.map((r) => `${r.name} (${r.personality ?? 'balanced'})`).join(', ')}
-          </p>
-          <p className="scenario-chips">
-            <span className="event-chip scenario-rule">{s.rules.blurb}</span>
-            <span className="event-chip">✈ {s.player.name} — {s.player.hq}</span>
-            <span className="event-chip">⚔ {s.rivals.length} rival{s.rivals.length > 1 ? 's' : ''}</span>
-            {(s.eventWeightMult?.['oil_shock'] ?? 1) > 1 && <span className="event-chip">🛢️ volatile fuel</span>}
-            {(s.eventWeightMult?.['boom'] ?? 1) > 1 && <span className="event-chip">📈 boom era</span>}
-            {(s.eventWeightMult?.['conflict'] ?? 1) > 1 && <span className="event-chip">⚠️ unstable regions</span>}
-          </p>
-          {overwrites !== null || locked ? (
-            <ConfirmButton
-              data-testid={`start-${s.id}`}
-              label={locked ? '🔒 Start' : 'Start'}
-              confirmLabel={
-                locked
-                  ? `${prev!.name} not yet won — start anyway?`
-                  : 'all slots full — overwrite your oldest save?'
-              }
-              onConfirm={() =>
-                startGame(s.id, seed || new Date().toISOString().slice(0, 10), custom(), undefined, players)
-              }
-            />
-          ) : (
-            <>
-              <button
-                data-testid={`start-${s.id}`}
-                onClick={() =>
-                  startGame(s.id, seed || new Date().toISOString().slice(0, 10), custom(), undefined, players)
-                }
-              >
-                <Icon name="play" /> Start
-              </button>{' '}
-              <button
-                data-testid={`duel-${s.id}`}
-                title="start a two-player game by link: you open the first quarter, then send the turn link to your opponent — no server, the link is the game"
-                onClick={() => startLinkGame(s.id, seed || new Date().toISOString().slice(0, 10))}
-              >
-                <Icon name="duel" /> duel
-              </button>
-            </>
-          )}
-        </div>
-        )
-      })}
-      </section>
-    </main>
-  )
-}
 
 const TABS: readonly Tab[] = ['routes', 'fleet', 'airports', 'rivals', 'finance', 'report']
 
@@ -1235,22 +792,6 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
   </main>
 }
 
-// Which build is running. Small, dim, and selectable, in the footer of the
-// menu and of the game — the deployed page and the repo are otherwise
-// impossible to line up by eye. A trailing "+" means the build was made from
-// a working tree with uncommitted changes, so the hash alone would be a lie.
-function BuildStamp() {
-  return (
-    <span
-      className="build-stamp"
-      data-testid="build-stamp"
-      title={`build ${__BUILD_SHA__} · ${__BUILD_TIME__}`}
-    >
-      {__BUILD_SHA__}
-    </span>
-  )
-}
-
 export function App() {
   const session = useSyncExternalStore(subscribe, getSession)
   const [replay, setReplay] = useState<Replay | null>(null)
@@ -1291,15 +832,3 @@ export function App() {
   )
 }
 
-function SaveWarning() {
-  const warning = useSyncExternalStore(subscribe, getStorageWarning)
-  if (!warning) return null
-  return <aside role="alert" className="save-warning">{warning} <button onClick={() => {
-    const text = exportCurrentCareer()
-    if (!text) return
-    const url = URL.createObjectURL(new Blob([text], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url; a.download = 'loadfactor-career.json'; a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 1000)
-  }}>Download career</button></aside>
-}

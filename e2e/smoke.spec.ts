@@ -625,6 +625,8 @@ test.describe('touch', () => {
       })
     }
 
+    // A loaded machine may not have painted a frame since the sampler went in.
+    await expect.poll(async () => (await sampled()).length).toBeGreaterThan(0)
     const startVb = (await page.getByTestId('map').getAttribute('viewBox'))!
     const start = (await sampled()).at(-1)!
     await touch('touchStart', y0)

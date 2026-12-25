@@ -83,7 +83,7 @@ export const SCENARIOS: readonly Scenario[] = [
     id: 'jet_age',
     name: 'The Jet Age',
     description:
-      'New York, 1960. The jets are here, the Atlantic is the prize, and two ' +
+      'New York, 1960. The jets are here, the Atlantic is the prize, and three ' +
       'rivals are racing you for every slot. Finish 1980 as the #1 airline by ' +
       'net worth — and be worth at least $550M.',
     startYear: 1960,

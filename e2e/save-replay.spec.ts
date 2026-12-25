@@ -138,3 +138,18 @@ test('game over offers a replay of the whole career', async ({ page }) => {
   await expect(page.getByTestId('replay-viewer')).toBeVisible()
   await expect(page.getByTestId('replay-date')).toBeVisible()
 })
+
+test('the start screen offers the career still in the air first', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('resume-career')).toHaveCount(0)
+  await page.getByTestId('airline-name').fill('Kestrel Air')
+  await page.getByTestId('seed-input').fill('resume-hero')
+  await page.getByTestId('start-first-career').click()
+  await expect(page.getByTestId('date')).toHaveText('1960 Q1')
+  await page.evaluate(() => (window as unknown as { __harness: { endQuarter(): void } }).__harness.endQuarter())
+  await page.reload()
+  await expect(page.getByTestId('resume-career')).toContainText('Kestrel Air')
+  await expect(page.getByTestId('resume-career')).toContainText('1960 Q2')
+  await page.getByTestId('hero-continue').click()
+  await expect(page.getByTestId('date')).toHaveText('1960 Q2')
+})
