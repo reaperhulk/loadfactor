@@ -223,7 +223,9 @@ export interface CompanyProjects {
 }
 // Rules 12: somebody on the management team. `id` names the market they came
 // from ('<year>-<place>'), which is also what their name and face hash from.
-export interface Executive { id: string; role: ExecRole; skill: ExecSkill; payK: number; sinceTurn: number }
+export interface Executive { id: string; role: ExecRole; skill: ExecSkill; payK: number; sinceTurn: number; bid?: JobOffer }
+// Rules 17: what a rival has offered one of your people.
+export interface JobOffer { rival: number; payK: number }
 // Rules 13: tenths of an airport company. `valueK` is what they would sell for,
 // marked at the end of every quarter.
 export interface AirportStake { city: string; lots: number; paidK: number; valueK: number }
@@ -235,6 +237,7 @@ export interface Airline {
   dilemmasHeard?: string[]
   stakes?: AirportStake[]
   team?: Executive[]
+  poachedTurn?: number // rules 17: when a rival last came for one of them
   projects?: CompanyProjects
   mergedTurn?: number // rules 11: when it last bought a healthy rival
   soldTo?: { airline: number; turn: number; priceK: number; merger: boolean } // rules 11: who owns it now
@@ -460,6 +463,7 @@ export type Command =
   | { type: 'answer_dilemma'; option: number }
   | { type: 'hire_exec'; candidate: string }
   | { type: 'dismiss_exec'; exec: string }
+  | { type: 'answer_bid'; exec: string; answer: 'match' | 'release' }
   | { type: 'propose_pact'; rival: number; pact: PactKind }
   | { type: 'end_pact'; rival: number; pact: PactKind }
   | { type: 'buy_slots'; rival: number; city: string }
@@ -506,7 +510,9 @@ export type GameEvent =
   | { type: 'airport_sold'; airline: number; city: string; lots: number; price: number }
   | { type: 'exec_hired'; airline: number; exec: Executive }
   | { type: 'exec_review'; airline: number; exec: Executive; before: number; improved: boolean }
-  | { type: 'exec_left'; airline: number; exec: Executive; cost: number; reason: 'dismissed' | 'retired' }
+  | { type: 'exec_left'; airline: number; exec: Executive; cost: number; reason: 'dismissed' | 'retired' | 'poached'; to?: number }
+  | { type: 'exec_bid'; airline: number; exec: Executive; bid: JobOffer }
+  | { type: 'exec_kept'; airline: number; exec: Executive }
   | { type: 'project_started'; airline: number; project: ProjectId; stage: number; cost: number; opensTurn: number }
   | { type: 'project_opened'; airline: number; project: ProjectId; stage: number }
   | { type: 'pact_signed'; airline: number; rival: number; pact: PactKind; untilTurn: number; priceK: number }

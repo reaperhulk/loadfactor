@@ -35,5 +35,15 @@ export const EXEC_REVIEW_QUARTERS = 12 // one step better, and pay agreed afresh
 export const EXEC_TERM_QUARTERS = 40 // then they retire
 export const EXEC_SEVERANCE_QUARTERS = 2
 
+// Rules 17: a rival with cash and no agreement with you may ask one of yours
+// to join them. Match it, or release them for a fee and some goodwill. Left
+// alone, they go for nothing when the quarter is flown.
+export const POACH_FROM_SERVED = 4
+export const POACH_CHANCE = 5 // in a hundred, each quarter, for each seasoned or renowned person
+export const POACH_REST_QUARTERS = 8 // between one offer and the next
+export const POACH_RAISE_BP = 13000
+export const POACH_FEE_QUARTERS = 4 // of today's pay
+export const POACH_GOODWILL = 8
+
 export const isExecRole = (id: unknown): id is ExecRole => EXEC_ROLES.some((r) => r.id === id)
 export const getExecRole = (id: ExecRole): ExecRoleDef => EXEC_ROLES.find((r) => r.id === id)!

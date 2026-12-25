@@ -1,0 +1,121 @@
+{
+  "greedy-alpha": {
+    "checkpointHashes": {
+      "10": "dcf6ad81",
+      "20": "73797402",
+      "30": "3ace5d76",
+      "40": "f9b282ac"
+    },
+    "summary": {
+      "turn": 40,
+      "phase": "planning",
+      "cash": 1451686,
+      "netWorth": 1625519,
+      "routes": 19,
+      "fleet": 29,
+      "quarterlyProfit": 144757
+    }
+  },
+  "greedy-beta": {
+    "checkpointHashes": {
+      "10": "3e5cf84c",
+      "20": "60324ba4",
+      "30": "55d3be6a",
+      "40": "47fea2b4"
+    },
+    "summary": {
+      "turn": 40,
+      "phase": "planning",
+      "cash": 1213395,
+      "netWorth": 1410939,
+      "routes": 23,
+      "fleet": 36,
+      "quarterlyProfit": 148994
+    }
+  },
+  "naive-alpha": {
+    "checkpointHashes": {
+      "10": "c949b346",
+      "20": "4b081f30",
+      "30": "6fc7bce7",
+      "40": "2ef1aadb"
+    },
+    "summary": {
+      "turn": 40,
+      "phase": "planning",
+      "cash": 77486,
+      "netWorth": 81566,
+      "routes": 2,
+      "fleet": 2,
+      "quarterlyProfit": 2029
+    }
+  },
+  "oil-crisis-greedy": {
+    "checkpointHashes": {
+      "10": "13622f92",
+      "20": "b261894d",
+      "30": "04e58f54",
+      "40": "292123d6"
+    },
+    "summary": {
+      "turn": 40,
+      "phase": "planning",
+      "cash": 1210686,
+      "netWorth": 1512521,
+      "routes": 12,
+      "fleet": 13,
+      "quarterlyProfit": 90712
+    }
+  },
+  "deregulation-greedy": {
+    "checkpointHashes": {
+      "10": "cc68fb3e",
+      "20": "99c024d5",
+      "30": "268e7fe5",
+      "40": "623c8443"
+    },
+    "summary": {
+      "turn": 40,
+      "phase": "planning",
+      "cash": 858488,
+      "netWorth": 1160643,
+      "routes": 12,
+      "fleet": 12,
+      "quarterlyProfit": 103241
+    }
+  },
+  "open-skies-greedy": {
+    "checkpointHashes": {
+      "10": "62c2e0c7",
+      "20": "a8a0a085",
+      "30": "36a1ce5b",
+      "40": "dbaefa0e"
+    },
+    "summary": {
+      "turn": 40,
+      "phase": "planning",
+      "cash": 999904,
+      "netWorth": 1238661,
+      "routes": 11,
+      "fleet": 11,
+      "quarterlyProfit": 111378
+    }
+  },
+  "lcc-wars-greedy": {
+    "checkpointHashes": {
+      "10": "8730ebf9",
+      "20": "2d72be57",
+      "30": "ba21facd",
+      "40": "5423d280"
+    },
+    "summary": {
+      "turn": 40,
+      "phase": "planning",
+      "cash": 876290,
+      "netWorth": 1333066,
+      "routes": 14,
+      "fleet": 14,
+      "quarterlyProfit": 36758
+    }
+  }
+}

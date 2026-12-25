@@ -79,6 +79,7 @@ export function TeamPanel({ state, active }: { state: GameState; active: boolean
       <Skill skill={exec.skill} />
       <p>{execEffect(exec.role, exec.skill)}.</p>
       <Worth role={exec.role} gain={gains?.get(exec.id)} joining={false} />
+      {exec.bid && <p className="project-worth neg">{state.airlines[exec.bid.rival]!.name} has offered {money(exec.bid.payK)}. Answer at your desk.</p>}
       <p className="dim">{money(exec.payK)} a quarter. {served === 0 ? 'Starts with your next quarter.' : next >= left ? 'Here until the end.' : `${term <= review ? 'Retires' : 'Next review'} in ${plural(next, 'quarter')}.`}</p>
       <ConfirmButton className="secondary" data-testid={`dismiss-${exec.role}`} disabled={!planning || airline.cash < cost} label={served === 0 ? 'Call it off' : 'Let go'} confirmLabel={cost ? `Pay ${money(cost)} and part?` : 'Withdraw the offer?'} title={cost ? `${EXEC_SEVERANCE_QUARTERS} quarters’ pay` : undefined} onConfirm={() => dispatch({ type: 'dismiss_exec', exec: exec.id })} />
     </article>

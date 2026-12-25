@@ -120,6 +120,8 @@ npm run dev     # http://localhost:5173
   beaten, and charges a little more for every ticket while it does.
 - **Answer the door.** Once a year somebody has a question: a cat in the cockpit,
   a misprinted fare, a singer with a piano. Every answer pleases somebody.
+- **Hang on to your people.** A rival may offer one of your team a better job.
+  Match it, or let them go for a fee and some goodwill.
 - **Keep the airline.** When an era ends and the score is settled, a solvent
   airline can fly on, five years at a time. The verdict stands either way.
 - **Set yourself a house rule.** No loans and no leases, twelve aircraft at most,

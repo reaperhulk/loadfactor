@@ -55,7 +55,8 @@ export function whyStop(state: GameState, events: readonly GameEvent[], seat: nu
     if (e.type === 'charter_done' && mine(e)) return `the charter to ${getCity(e.charter.to).name} is finished`
     if (e.type === 'title_won' && e.from === seat) return `${state.airlines[e.airline]!.name} took ${getTitle(e.title).name} from you`
     if (e.type === 'dilemma_posted' && mine(e)) return 'somebody is waiting at your desk'
-    if (e.type === 'exec_left' && mine(e)) return `your ${getExecRole(e.exec.role).title.toLowerCase()} retired`
+    if (e.type === 'exec_bid' && mine(e)) return `${state.airlines[e.bid.rival]!.name} wants your ${getExecRole(e.exec.role).title.toLowerCase()}`
+    if (e.type === 'exec_left' && mine(e)) return `your ${getExecRole(e.exec.role).title.toLowerCase()} ${e.reason === 'poached' ? 'left for a rival' : 'retired'}`
     if (e.type === 'route_opened' && e.airline !== seat && pairs.has(pairKey(e.from, e.to))) return `${state.airlines[e.airline]!.name} opened ${getCity(e.from).name} to ${getCity(e.to).name} against you`
     if (e.type === 'pact_ended' && mine(e)) return `your agreement with ${state.airlines[e.rival]!.name} ended`
     if (e.type === 'strike_hit' && mine(e)) return `a strike hit ${getCity(e.city).name}`

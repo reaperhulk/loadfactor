@@ -1381,6 +1381,24 @@ reputation or the goodwill of rivals.
   always has. Bots, rivals and so the balance envelope never see them; goldens
   changed only in their hashes. Rules 15 goldens are pinned.
 
+### Rules 17: job offers
+
+A team was the safest money in the game: hired once, never lost. From rules 17
+a rival may bid for a seasoned or renowned member (`poachTeams` in
+`engine/executives.ts`).
+
+- **Who and when** hash from the seed and the turn: 5% a quarter for each person,
+  a year in at the earliest, and two years between one offer and the next. Bot
+  careers with full teams met 3 to 5 in a career.
+- **The offer** is 30% over what the market pays today, at most twice what they
+  earn. The rival needs the cash and a chair, or a holder of the same job to replace.
+- **Three outcomes.** Match it; release them for four quarters' pay and 8 points
+  of standing; or say nothing and lose them for no fee. Lost people work for the
+  rival, with the same effect they had for you.
+- **Rivals with any agreement do not ask,** which gives a truce something more to do.
+- Outlooks include a waiting offer but never predict a new one. Bots hire nobody,
+  so goldens changed only in their hashes. Rules 16 goldens are pinned.
+
 ### Flying on after the score
 
 A solo career is scored once, when its era ends. `fly_on` (`engine/encore.ts`)

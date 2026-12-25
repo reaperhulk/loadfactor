@@ -48,7 +48,7 @@ import {
 
 import { STANDING_BREAK, SWEETENER_MAX } from '../data/pacts'
 import { AIRPORT_PRICE_QUARTERS, AIRPORT_RESALE_BP } from '../data/airports'
-import { EXEC_CANDIDATES, EXEC_REVIEW_QUARTERS, EXEC_ROLES, EXEC_SEATS, EXEC_SEVERANCE_QUARTERS, EXEC_TERM_QUARTERS } from '../data/executives'
+import { EXEC_CANDIDATES, EXEC_REVIEW_QUARTERS, EXEC_ROLES, EXEC_SEATS, EXEC_SEVERANCE_QUARTERS, POACH_FEE_QUARTERS, EXEC_TERM_QUARTERS } from '../data/executives'
 import { PROJECTS } from '../data/projects'
 import { LENS_COLORS, LENS_DASH, LENS_LABELS, type LensBucket, type MapLens } from './mapStyle'
 
@@ -75,7 +75,7 @@ export function ProjectsLegend() {
   )
 }
 
-export function TeamLegend() {
+export function TeamLegend({ offers = false }: { offers?: boolean }) {
   return (
     <details className="game-legend" data-testid="team-legend">
       <summary className="dim">Who should be on my team?</summary>
@@ -85,6 +85,11 @@ export function TeamLegend() {
         set by your size on the day, so hiring before you grow is cheaper. Every {EXEC_REVIEW_QUARTERS / 4} years a member improves and pay
         is agreed again, and after {EXEC_TERM_QUARTERS / 4} years they retire. Letting someone go costs {EXEC_SEVERANCE_QUARTERS} quarters’ pay.
       </p>
+      {offers && <p className="dim">
+        Good people get noticed. A rival may offer one of yours a job: pay the same and they stay, or release them for{' '}
+        {POACH_FEE_QUARTERS} quarters’ pay and some goodwill. Either way that rival, or somebody else, may be back in a few years.
+        Airlines you have an agreement with leave your team alone.
+      </p>}
     </details>
   )
 }

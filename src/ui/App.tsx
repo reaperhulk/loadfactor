@@ -1,5 +1,6 @@
 import { ScenarioSelect } from './Menu'
 import { DilemmaCard } from './DilemmaCard'
+import { JobOffer } from './JobOffer'
 import { campaignTitle } from './bosses'
 import { BuildStamp, SaveWarning } from './Chrome'
 import { needsFullReport, whyStop } from './quarterPacing'
@@ -502,6 +503,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         )}
       {quietTurn===state.turn && <div className="quiet-result" role="status" data-testid="quiet-result"><strong>Quarter complete</strong><span>{money(player.history.at(-1)?.profit ?? 0)} profit · {money(player.cash)} cash</span><button onClick={()=>setShowReport(true)}>Read full report</button></div>}
       <div className="desk-columns"><div className="desk-priorities">
+      <JobOffer state={state} />
       {!offersWait && <OfferCard state={state} />}
       {state.phase === 'planning' && <DeskBrief key={seat} state={state} onTab={setTab} onAircraft={openAircraft} onInspect={openRoute} onPlan={planRoute} />}
       {offersWait && <OfferCard state={state} />}
@@ -676,7 +678,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               {(state.rulesVersion ?? 1) >= 8 && <ProjectsLegend />}
               {(state.rulesVersion ?? 1) >= 9 && <PactsLegend />}
               {(state.rulesVersion ?? 1) >= 10 && <BasesLegend />}
-              {(state.rulesVersion ?? 1) >= 12 && <TeamLegend />}
+              {(state.rulesVersion ?? 1) >= 12 && <TeamLegend offers={(state.rulesVersion ?? 1) >= 17} />}
               {(state.rulesVersion ?? 1) >= 14 && <ChartersLegend />}
               {(state.rulesVersion ?? 1) >= 15 && <TitlesLegend />}
               {(state.rulesVersion ?? 1) >= 16 && <DilemmasLegend />}

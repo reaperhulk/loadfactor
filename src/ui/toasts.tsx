@@ -229,8 +229,14 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
       case 'exec_review':
         if (e.airline === viewSeat() && state) out.push({ kind: 'event', icon: '📈', text: `${execPerson(state, e.exec.id).name} ${e.improved ? `is now ${SKILL_NAMES[e.exec.skill - 1]!.toLowerCase()}` : 'stays on'}, at ${money(e.exec.payK)} a quarter` })
         break
+      case 'exec_bid':
+        if (e.airline === viewSeat() && state) out.push({ kind: 'event', icon: '📞', text: `${state.airlines[e.bid.rival]!.name} wants ${execPerson(state, e.exec.id).name}. Answer at your desk` })
+        break
+      case 'exec_kept':
+        if (e.airline === viewSeat() && state) out.push({ kind: 'victory', icon: '🤝', text: `${execPerson(state, e.exec.id).name} stays, at ${money(e.exec.payK)} a quarter` })
+        break
       case 'exec_left':
-        if (e.airline === viewSeat() && state) out.push({ kind: 'event', icon: '👋', text: e.reason === 'retired' ? `${execPerson(state, e.exec.id).name} retires after ten years with you` : `${execPerson(state, e.exec.id).name} clears their desk` })
+        if (e.airline === viewSeat() && state) out.push({ kind: 'event', icon: '👋', text: e.reason === 'retired' ? `${execPerson(state, e.exec.id).name} retires after ten years with you` : e.reason === 'poached' ? `${execPerson(state, e.exec.id).name} leaves for ${state.airlines[e.to!]!.name}${e.cost ? `, who pay you ${money(-e.cost)}` : ''}` : `${execPerson(state, e.exec.id).name} clears their desk` })
         break
       case 'pact_signed':
         if (e.airline === viewSeat()) out.push({ kind: 'victory', icon: '🤝', text: `${e.pact === 'truce' ? 'Truce' : e.pact === 'codeshare' ? 'Codeshare' : 'Understanding'} with ${state?.airlines[e.rival]?.name ?? 'a rival'}` })

@@ -54,7 +54,7 @@ import { airportIncome, closeAirportBooks } from './airports'
 import { endCharters } from './charters'
 import { postDilemmas } from './dilemmas'
 import { judgeTitles } from './titles'
-import { reviewTeams } from './executives'
+import { poachTeams, reviewTeams } from './executives'
 import { openProjects } from './projects'
 import { resolvePacts, rivalProposals } from './pacts'
 import { runRivalTurn } from './rivals'
@@ -611,6 +611,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   openProjects(state, state.turn + 1, events)
   openBases(state, state.turn + 1, events)
   reviewTeams(state, state.turn + 1, events)
+  poachTeams(state, state.turn + 1, events, outlook)
   endCharters(state, state.turn + 1, events)
   postDilemmas(state, state.turn + 1, events)
   state.turn++

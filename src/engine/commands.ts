@@ -34,7 +34,7 @@ import { houseBlocks } from './houseRules'
 import { flyOn, flyOnBlocked } from './encore'
 import { answerBlocked, answerDilemma } from './dilemmas'
 import { charterBlocked, takeCharter } from './charters'
-import { dismissalCost, dismissExec, hireBlocked, hireExec } from './executives'
+import { dismissalCost, dismissExec, hireBlocked, answerBid, hireExec } from './executives'
 import { fundTerminal, slotFee, slotQueue } from './slots'
 import { canWithdrawOrder, ordersPlacedThisQuarter, orderRefund } from './orders'
 import { effFuelBp, hedgeLockBpFor } from './worldEvents'
@@ -781,6 +781,13 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       if (!exec) return reject(airlineIdx, command, 'nobody by that name works here')
       if (airline.cash < dismissalCost(state, exec)) return reject(airlineIdx, command, 'insufficient cash')
       return { events: [dismissExec(state, airline, exec)] }
+    }
+
+    case 'answer_bid': {
+      const exec = airline.team?.find((e) => e.id === command.exec)
+      if (!exec?.bid) return reject(airlineIdx, command, 'nobody has made them an offer')
+      if (command.answer !== 'match' && command.answer !== 'release') return reject(airlineIdx, command, 'match the offer or release them')
+      return { events: [answerBid(state, airline, exec, command.answer)] }
     }
 
     case 'request_slots': {

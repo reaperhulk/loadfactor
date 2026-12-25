@@ -3,9 +3,10 @@
 // a stateless hash of seed and year, so a career always meets the same people.
 import {
   EXEC_CANDIDATES, EXEC_PAY_FLOOR_K, EXEC_PAY_REVENUE_BP, EXEC_REVIEW_QUARTERS, EXEC_ROLES, EXEC_SEATS,
-  EXEC_SEVERANCE_QUARTERS, EXEC_TERM_QUARTERS, getExecRole, type ExecRole, type ExecSkill,
+  EXEC_SEVERANCE_QUARTERS, EXEC_TERM_QUARTERS, POACH_CHANCE, POACH_FEE_QUARTERS, POACH_FROM_SERVED, POACH_GOODWILL, POACH_RAISE_BP, POACH_REST_QUARTERS, getExecRole, type ExecRole, type ExecSkill,
 } from '../data/executives'
 import { inflationBp } from './market'
+import { shiftStanding } from './pacts'
 import { fnv1a } from './rng'
 import type { Airline, Executive, GameEvent, GameState } from './types'
 
@@ -75,6 +76,62 @@ export function partnerEase(state: Pick<GameState, 'turn'>, airline: Airline): n
   return exec && exec.sinceTurn < state.turn ? execValue(airline, 'relations') : 0
 }
 export const teamPay = (airline: Airline): number => (airline.team ?? []).reduce((sum, e) => sum + e.payK, 0)
+
+// What the rival pays you to let one of yours go with a handshake.
+export const releaseFee = (exec: Executive): number => exec.payK * POACH_FEE_QUARTERS
+
+const unbid = (exec: Executive): Executive => { const next = { ...exec }; delete next.bid; return next }
+
+function moveTo(state: GameState, from: Airline, exec: Executive, turn: number): void {
+  const bid = exec.bid!, rival = state.airlines[bid.rival]!
+  from.team = from.team!.filter((e) => e.id !== exec.id)
+  rival.team = [...(rival.team ?? []).filter((e) => e.role !== exec.role), { ...unbid(exec), payK: bid.payK, sinceTurn: turn }]
+}
+
+export function answerBid(state: GameState, airline: Airline, exec: Executive, answer: 'match' | 'release'): GameEvent {
+  const bid = exec.bid!
+  if (answer === 'match') {
+    const kept: Executive = { ...unbid(exec), payK: bid.payK }
+    airline.team = airline.team!.map((e) => (e.id === exec.id ? kept : e))
+    return { type: 'exec_kept', airline: airline.id, exec: kept }
+  }
+  const fee = releaseFee(exec), rival = state.airlines[bid.rival]!
+  rival.cash -= fee
+  airline.cash += fee
+  shiftStanding(rival, airline.id, POACH_GOODWILL)
+  moveTo(state, airline, exec, state.turn)
+  return { type: 'exec_left', airline: airline.id, exec, cost: -fee, reason: 'poached', to: bid.rival }
+}
+
+// The start of `turn`: whoever was left waiting goes, then somebody may ask.
+export function poachTeams(state: GameState, turn: number, events: GameEvent[], outlook: boolean): void {
+  if ((state.rulesVersion ?? 1) < 17) return
+  for (const airline of state.airlines) {
+    if (airline.controller !== 'player' || airline.bankrupt || !airline.team?.length) continue
+    for (const exec of airline.team) {
+      if (!exec.bid) continue
+      if (state.airlines[exec.bid.rival]!.bankrupt) { airline.team = airline.team.map((e) => (e.id === exec.id ? unbid(e) : e)); continue }
+      moveTo(state, airline, exec, turn)
+      events.push({ type: 'exec_left', airline: airline.id, exec, cost: 0, reason: 'poached', to: exec.bid.rival })
+    }
+    // An outlook promises nothing about offers nobody has made yet.
+    if (outlook || (airline.poachedTurn !== undefined && turn < airline.poachedTurn + POACH_REST_QUARTERS)) continue
+    const roll = (key: string) => { const x = fnv1a(`${state.seed}|poach|${turn}|${airline.id}|${key}`); return Math.imul(x ^ (x >>> 15), 2246822519) >>> 8 }
+    const wanted = airline.team.find((e) => e.skill >= 2 && turn - e.sinceTurn >= POACH_FROM_SERVED && roll(e.id) % 100 < POACH_CHANCE)
+    if (!wanted) continue
+    // What the market pays now, and always a real raise, but never a silly one.
+    const market = Math.max(execPay({ turn }, airline, wanted.skill), wanted.payK)
+    const payK = Math.min(wanted.payK * 2, Math.floor((market * POACH_RAISE_BP) / 10000))
+    const friends = new Set((state.world.pacts ?? []).filter((p) => p.seat === airline.id).map((p) => p.rival))
+    const askers = state.airlines.filter((a) => a.controller === 'rival' && !a.bankrupt && !friends.has(a.id) && a.cash > payK * 12
+      && ((a.team ?? []).length < EXEC_SEATS || a.team!.some((e) => e.role === wanted.role)))
+    if (askers.length === 0) continue
+    const bid = { rival: askers[roll('who') % askers.length]!.id, payK }
+    airline.team = airline.team.map((e) => (e.id === wanted.id ? { ...e, bid } : e))
+    airline.poachedTurn = turn
+    events.push({ type: 'exec_bid', airline: airline.id, exec: wanted, bid })
+  }
+}
 
 // The start of `turn`: reviews make people better and dearer, and long careers end.
 export function reviewTeams(state: GameState, turn: number, events: GameEvent[]): void {

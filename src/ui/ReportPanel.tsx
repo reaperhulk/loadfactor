@@ -82,8 +82,12 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return e.airline === viewSeat() ? `${who(e.exec)} joined as ${title(e.exec)} for ${money(e.exec.payK)} a quarter` : null
     case 'exec_review':
       return e.airline === viewSeat() ? `${who(e.exec)}, ${title(e.exec)}, ${e.improved ? 'got better at the job' : 'stayed on'} and is paid ${money(e.exec.payK)} a quarter` : null
+    case 'exec_bid':
+      return e.airline === viewSeat() ? `${name(e.bid.rival)} offered ${who(e.exec)}, ${title(e.exec)}, ${money(e.bid.payK)} a quarter` : null
+    case 'exec_kept':
+      return e.airline === viewSeat() ? `${who(e.exec)}, ${title(e.exec)}, turned a rival down and is paid ${money(e.exec.payK)} a quarter` : null
     case 'exec_left':
-      return e.airline === viewSeat() ? `${who(e.exec)}, ${title(e.exec)}, ${e.reason === 'retired' ? 'retired' : `left${e.cost ? ` with ${money(e.cost)}` : ''}`}` : null
+      return e.airline === viewSeat() ? `${who(e.exec)}, ${title(e.exec)}, ${e.reason === 'retired' ? 'retired' : e.reason === 'poached' ? `left for ${name(e.to!)}${e.cost ? `, who paid ${money(-e.cost)}` : ''}` : `left${e.cost ? ` with ${money(e.cost)}` : ''}`}` : null
     case 'airlift_flown':
       return e.airline === viewSeat() ? `Airlift from ${e.city}: ${e.trips} round trips flown for the government` : null
     case 'fuel_hedged':
