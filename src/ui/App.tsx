@@ -127,7 +127,7 @@ function MuteToggle() {
         setMutedState(!muted)
       }}
     >
-      <Icon name={muted ? 'mute' : 'volume'} /> {muted ? 'unmute' : 'mute'}
+      <Icon name={muted ? 'mute' : 'volume'} /> {muted ? 'Unmute' : 'Mute'}
     </button>
   )
 }
@@ -372,7 +372,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
                     ✉ waiting for opponent
                     {getLastSentLink() !== null && (
                       <button onClick={() => copyText(getLastSentLink()!, 'Turn link')}>
-                        copy link again
+                        Copy link again
                       </button>
                     )}
                   </span>
@@ -764,7 +764,7 @@ export function App() {
     <>
       {mpNotice !== null && (
         <div className="mp-notice" data-testid="mp-notice" role="alert">
-          ✉ {mpNotice} <button onClick={() => setMpNotice(null)}>dismiss</button>
+          ✉ {mpNotice} <button onClick={() => setMpNotice(null)}>Dismiss</button>
         </div>
       )}
       {session ? <GameScreen key={`${session.state.scenario}-${session.state.seed}`} onWatchReplay={setReplay} /> : <ScenarioSelect onWatchReplay={setReplay} />}

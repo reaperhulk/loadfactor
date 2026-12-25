@@ -128,9 +128,9 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
       <PosterBand cityId={cityId} line />
       {landmark && <p data-testid="city-landmark">🏛️ {landmark.opensTurn <= state.turn ? 'Home of' : 'Building'} {landmarkInText(landmark.id)}, a gift from {landmark.giver === viewSeat() ? 'you' : state.airlines[landmark.giver]!.name}. {landmark.opensTurn <= state.turn ? `It brings ${getLandmark(landmark.id).drawBp / 100}% more travellers.` : ''}</p>}
 
-      <Rating label="population" value={city.pop} />
-      <Rating label="business" value={city.biz} />
-      <Rating label="tourism" value={city.tour} />
+      <Rating label="Population" value={city.pop} />
+      <Rating label="Business" value={city.biz} />
+      <Rating label="Tourism" value={city.tour} />
       {city.tour >= 4 && (
         <p className="dim" data-testid="city-season">
           Season: tourism demand peaks Q{city.lat >= 0 ? 3 : 1} (+

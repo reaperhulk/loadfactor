@@ -17,3 +17,6 @@
   .seat.empty { min-height: 0; flex-direction: row; justify-content: flex-start; gap: 16px; }
   .empty-chair { width: 44px; height: 48px; border-radius: 16px 16px 6px 6px; border-bottom-width: 6px; }
 }
+
+/* Four candidates read better two by two than three and a straggler. */
+.project-grid:has(> .candidate:nth-child(4):last-child) { grid-template-columns: repeat(auto-fill, minmax(min(100%, 400px), 1fr)); }

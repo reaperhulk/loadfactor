@@ -17,6 +17,8 @@ import {
   cabinSeats,
   roundTripsPerWeek,
   routeWeeklyCapacity,
+  quarterOf,
+  yearOf,
 } from '../engine/queries'
 import { RoutePlanner } from './RoutePlanner'
 import { ConfirmButton } from './ConfirmButton'
@@ -199,7 +201,7 @@ export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlig
             <tbody>
               {route.history.slice(-8).map((h) => (
                 <tr key={h.turn}>
-                  <td className="dim">t{h.turn}</td>
+                  <td className="dim">{yearOf({ ...state, turn: h.turn })} Q{quarterOf({ ...state, turn: h.turn })}</td>
                   <td>{h.pax.toLocaleString('en-US')}</td>
                   <td className="dim">{h.transferPax}</td>
                   <td>{(h.loadFactorBp / 100).toFixed(0)}%</td>
@@ -277,7 +279,7 @@ export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlig
                   <td>{roundTripsPerWeek(a.type, km)} rt/wk</td>
                   <td>
                     <button onClick={() => dispatch({ type: 'assign_aircraft', aircraftId: a.id, routeId: null })}>
-                      unassign
+                      Unassign
                     </button>
                   </td>
                 </tr>

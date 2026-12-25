@@ -26,7 +26,7 @@ import { getCity } from '../data/cities'
 import { airportIncome } from '../engine/airports'
 import { titlesHeld } from '../engine/titles'
 import { getTitle } from '../data/titles'
-import { currentLoanRateBp, debtCeiling, routeWeeklyCapacity, stakeValue, totalDebt } from '../engine/queries'
+import { currentLoanRateBp, debtCeiling, quarterOf, yearOf, routeWeeklyCapacity, stakeValue, totalDebt } from '../engine/queries'
 import { HedgeLegend, MarketingLegend, RivalryLegend } from './legends'
 import { planningForecast } from './forecast'
 import { Sparkline } from './Sparkline'
@@ -282,7 +282,7 @@ export function FinancePanel({ state }: { state: GameState }) {
                   const m = h.revenue > 0 ? Math.floor((h.profit * 10000) / h.revenue) : 0
                   return (
                     <tr key={h.turn}>
-                      <td className="dim">t{h.turn}</td>
+                      <td className="dim">{yearOf({ ...state, turn: h.turn })} Q{quarterOf({ ...state, turn: h.turn })}</td>
                       <td>{money(h.revenue)}</td>
                       <td className="dim">{money(h.costs)}</td>
                       <td className={tone(h.profit)}>{money(h.profit)}</td>
@@ -300,12 +300,12 @@ export function FinancePanel({ state }: { state: GameState }) {
       {player.history.length >= 2 && (
         <div className="finance-trends">
           <div className="trend-row">
-            <span className="dim">net worth</span>
+            <span className="dim">Net worth</span>
             <Sparkline points={player.history.map((h) => h.netWorth)} width={180} label="Net worth" />
             <span>{money(player.history[player.history.length - 1]!.netWorth)}</span>
           </div>
           <div className="trend-row">
-            <span className="dim">profit</span>
+            <span className="dim">Profit</span>
             <Sparkline points={player.history.map((h) => h.profit)} width={180} className="sparkline spark-profit" label="Net profit per quarter" />
             <span
               className={tone(player.history[player.history.length - 1]!.profit)}
@@ -319,7 +319,7 @@ export function FinancePanel({ state }: { state: GameState }) {
         <div data-testid="world-indices">
           <h3>The world</h3>
           <div className="trend-row">
-            <span className="dim">economy</span>
+            <span className="dim">Economy</span>
             <Sparkline
               points={state.world.indexHistory.map((h) => h.economyBp)}
               width={180}
@@ -333,7 +333,7 @@ export function FinancePanel({ state }: { state: GameState }) {
           </div>
           <div className="trend-row">
             <span className="dim" title="effective fuel index, event shocks included">
-              fuel
+              Fuel
             </span>
             <Sparkline
               points={state.world.indexHistory.map((h) => h.fuelBp)}
@@ -513,7 +513,7 @@ export function FinancePanel({ state }: { state: GameState }) {
               <td>{(l.annualRateBp / 100).toFixed(1)}%/yr</td>
               <td>
                 <button onClick={() => dispatch({ type: 'repay_loan', loanId: l.id, amount })}>
-                  repay {money(Math.min(amount, l.principal))}
+                  Repay {money(Math.min(amount, l.principal))}
                 </button>
               </td>
             </tr>

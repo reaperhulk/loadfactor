@@ -264,7 +264,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
                 }
               }}
             >
-              import into a slot
+              Import into a slot
             </button>
           </details>
         </div>
@@ -393,7 +393,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
               confirmLabel={
                 locked
                   ? `${prev!.name} not yet won — start anyway?`
-                  : 'all slots full — overwrite your oldest save?'
+                  : 'All slots full. Overwrite your oldest save?'
               }
               onConfirm={() =>
                 startGame(s.id, seedOrRandom(), custom(), undefined, players)

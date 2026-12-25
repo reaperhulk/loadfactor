@@ -77,7 +77,7 @@ export function CoachMarks({ state }: { state: GameState }) {
           setDismissed(true)
         }}
       >
-        got it
+        Got it
       </button>
     </div>
   )

@@ -2317,3 +2317,6 @@ th { font-size:.78rem; letter-spacing:.02em; }
 .aircraft-readiness select { max-width:100%; }
 .aircraft-readiness button { margin:.2rem .3rem .2rem 0; }
 @media (max-width:420px) { .operations-metrics { gap:.4rem; } .operations-metrics dd small { display:block; } }
+
+/* Column headings are written in lower case all over; show them as headings. */
+th::first-letter { text-transform: uppercase; }

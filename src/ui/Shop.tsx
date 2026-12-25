@@ -136,7 +136,7 @@ export function Shop({ state }: { state: GameState }) {
                       data-testid={`order-${t.id}`}
                       onClick={() => dispatch({ type: 'order_aircraft', aircraftType: t.id })}
                     >
-                      order
+                      Order
                     </button>{' '}
                     <button
                       data-testid={`lease-${t.id}`}
@@ -144,7 +144,7 @@ export function Shop({ state }: { state: GameState }) {
                       title={noLease ?? (lineFull ? lineNote : 'no capital outlay; quarterly payments, no resale value')}
                       onClick={() => dispatch({ type: 'lease_aircraft', aircraftType: t.id })}
                     >
-                      lease {money(Math.floor((t.price * LEASE_BP_PER_QUARTER) / 10000))}/q
+                      Lease {money(Math.floor((t.price * LEASE_BP_PER_QUARTER) / 10000))}/q
                     </button>
                   </td>
                 </tr>
@@ -202,7 +202,7 @@ export function Shop({ state }: { state: GameState }) {
                           data-testid={`buy-used-${o.id}`}
                           onClick={() => dispatch({ type: 'buy_used', offerId: o.id })}
                         >
-                          buy — flies next quarter
+                          Buy, flies next quarter
                         </button>
                       </td>
                     </tr>

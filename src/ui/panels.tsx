@@ -401,7 +401,7 @@ export function RoutesPanel({
           )
         }
       >
-        ⎘ copy as spreadsheet
+        ⎘ Copy as spreadsheet
       </button>
       <button
         className="link-btn"
@@ -521,7 +521,7 @@ export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftI
               )
             }
           >
-            ⎘ copy as spreadsheet
+            ⎘ Copy as spreadsheet
           </button>
         </p>
       )}
@@ -614,8 +614,8 @@ export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftI
                   ) : (
                     <>
                       <span className={a.charter ? 'dim' : 'neg'} title={a.charter ? `earns ${money(a.charter.payK)} a quarter` : 'idle metal still draws salaries and ownership'}>
-                        {a.charter ? `on charter to ${getCity(a.charter.to).name}` : a.reserve ? 'standby' : isGrounded(a, state.turn) ? 'maintenance' : 'parked'}
-                      </span>
+                        {a.charter ? `On charter to ${getCity(a.charter.to).name}` : a.reserve ? 'Standby' : isGrounded(a, state.turn) ? 'Maintenance' : 'Parked'}
+                      </span>{' '}
                       {(() => {
                         // Best use for this airframe: the in-range route most
                         // starved for seats — one click assigns and schedules.
@@ -710,7 +710,7 @@ export function AirportsPanel({ state }: { state: GameState }) {
           checked={onlyMine}
           onChange={(e) => setOnlyMine(e.target.checked)}
         />{' '}
-        only my airports
+        Only my airports
       </label>{' '}
       <input
         placeholder="find a city…"
@@ -821,7 +821,7 @@ export function AirportsPanel({ state }: { state: GameState }) {
                       }
                       onClick={() => dispatch({ type: 'request_slots', city: c.id })}
                     >
-                      request {money(fee)}
+                      Request {money(fee)}
                     </button>
                   )}
                 </td>
