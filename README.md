@@ -197,7 +197,7 @@ bars (a bot that only parked aircraft could clear the Turnaround):
 | Island Time | 20 quarters | Tie the islands together from Manila |
 | Full House | 16 quarters | Sell 80% of every seat against three discounters |
 | Queen of the Skies | 20 quarters | Fly two retired jumbos as far as they will go |
-| Over the Andes | 20 quarters | Build something worth $150M from Bogotá |
+| Over the Andes | 20 quarters | Build something worth $150M from Bogota |
 | Savanna Star | 20 quarters | Make Nairobi the place to change planes |
 
 The daily challenge is one of these a day, on a seed everyone shares. The start

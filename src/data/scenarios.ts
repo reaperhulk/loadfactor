@@ -533,7 +533,7 @@ export const SHORT_SCENARIOS: readonly Scenario[] = [
   },
   {
     ...SCENARIOS[0]!, id: 'over_the_andes', name: 'Over the Andes', short: true,
-    description: 'Bogotá, 1970. One airport at 2,500 metres, a whole continent below it, and Miami just over the water. Build something worth owning.',
+    description: 'Bogota, 1970. One airport at 2,500 metres, a whole continent below it, and Miami just over the water. Build something worth owning.',
     startYear: 1970, quarters: 20,
     player: { name: 'Altiplano Airways', hq: 'BOG', hqSlots: 7, cash: 36000, extraSlots: { MIA: 3, LIM: 2, GRU: 2, JFK: 2 }, starterFleet: ['b727', 'b727', 'b727'] },
     startingRoutes: [{ from: 'BOG', to: 'JFK', aircraftIndex: 2, frequency: 7 }, { from: 'BOG', to: 'MIA', aircraftIndex: 0, frequency: 12 }, { from: 'BOG', to: 'LIM', aircraftIndex: 1, frequency: 9 }],

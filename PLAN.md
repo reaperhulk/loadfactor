@@ -1425,7 +1425,7 @@ hammer every six quarters from turn 6 (`data/auctions.ts`, `engine/auctions.ts`)
 
 ### Two more mandates, and a daily that never rewrites itself
 
-**Over the Andes** (Bogotá, 1970, net worth) and **Savanna Star** (Nairobi, 1995,
+**Over the Andes** (Bogota, 1970, net worth) and **Savanna Star** (Nairobi, 1995,
 connecting boardings) put South America and Africa on the start screen. Both
 open with three routes flying, because home demand is thin. Over 40 careers by
 the five competent reference styles they are each won 29 times
