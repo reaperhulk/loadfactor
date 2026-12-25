@@ -1,5 +1,5 @@
 import { PlanReview } from './PlanReview'
-import { approvedPlan, getSession } from './session'
+import { approvedPlan, getSession, type FlownOn } from './session'
 import { OperationsSummary } from './OperationsSummary'
 import { Dialog } from './Dialog'
 // The quarterly report card: what just happened, at a glance — shown after
@@ -40,9 +40,10 @@ interface ReportCardProps {
   events: GameEvent[]
   onClose: () => void
   onInspect?: (id: number) => void
+  flownOn?: FlownOn | null // several quarters flown in one go, ending here
 }
 
-export function ReportCard({ state, events, onClose, onInspect }: ReportCardProps) {
+export function ReportCard({ state, events, onClose, onInspect, flownOn }: ReportCardProps) {
   const player = state.airlines[viewSeat()]!
   const now = player.history[player.history.length - 1]
   const prev = player.history[player.history.length - 2]
@@ -95,6 +96,10 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
       <div className="gameover-card report-card review-layout" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><h2>Quarterly report</h2><button aria-label="Close quarterly report" onClick={onClose}>×</button></div>
         <div className="dialog-scroll">
+        {flownOn && <section className="flown-on" data-testid="flown-on">
+          <p>{flownOn.reason && now.turn % 4 !== 3 ? <>Back early: {flownOn.reason}.</> : <>The year is flown.</>} {flownOn.turns.length > 1 && `${flownOn.turns.length} quarters on one plan.`}</p>
+          {flownOn.turns.length > 1 && <ol>{player.history.slice(-flownOn.turns.length).map((h) => <li key={h.turn}><span>Q{quarterOf({ ...state, turn: h.turn })}</span><strong className={tone(h.profit)}>{money(h.profit)}</strong></li>)}</ol>}
+        </section>}
         {paper && <Gazette page={paper} />}
         {/* The quarter's headline, not its ledger. A profit figure the size of
             a poster, its direction, and the margin behind it — the table below

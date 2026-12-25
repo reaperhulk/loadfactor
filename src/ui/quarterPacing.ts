@@ -1,13 +1,19 @@
 import type { GameEvent, GameState } from '../engine'
-import { pairKey } from '../data/cities'
+import { getAircraftType } from '../data/aircraft'
+import { getCity, pairKey } from '../data/cities'
+import { getProject } from '../data/projects'
+import { EVENT_NAMES } from './toasts'
+
+const cancelledShareBp = (o?: { scheduledTrips: number; cancelledTrips: number }): number => o && o.scheduledTrips > 0 ? Math.floor((o.cancelledTrips * 10000) / o.scheduledTrips) : 0
 
 // Quiet is conservative: every decision, disruption, big swing or first
-// report still opens the complete report. No quarter advances automatically.
+// report still opens the complete report.
 export function needsFullReport(state: GameState, events: GameEvent[], seat: number): boolean {
   const airline=state.airlines[seat]!, now=airline.history.at(-1), before=airline.history.at(-2)
   if (state.turn<=3 || state.phase!=='planning' || !now || !before || now.cash<0 || now.profit<0) return true
   if (Math.abs(now.profit-before.profit)>Math.max(500,Math.floor(Math.abs(before.profit)/5))) return true
-  if ((now.operations?.cancelledTrips??0)>0) return true
+  // A check or two out of hundreds of flights is routine, not news.
+  if (cancelledShareBp(now.operations)>=500) return true
   const pairs=new Set(airline.routes.map(r=>pairKey(r.from,r.to)))
   const cities=new Set(airline.routes.flatMap(r=>[r.from,r.to]))
   if (state.world.offers.some(o=>(o.airline??0)===seat && o.expiresTurn<=state.turn+1)) return true
@@ -21,4 +27,37 @@ export function needsFullReport(state: GameState, events: GameEvent[], seat: num
     }
     return 'airline' in event && event.airline===seat && ['aircraft_delivered','launch_slipped','aircraft_grounded','slots_granted','milestone_reached','route_closed','command_rejected'].includes(event.type)
   })
+}
+
+// Flying on to the year's end hands the controls back the moment there is
+// something to decide. Says what, or null while the quarters stay quiet.
+export function whyStop(state: GameState, events: readonly GameEvent[], seat: number): string | null {
+  const me = state.airlines[seat]!, now = me.history.at(-1), before = me.history.at(-2)
+  if (state.phase !== 'planning' || !now) return 'the career is over'
+  const mine = (e: GameEvent) => !('airline' in e) || e.airline === undefined || e.airline === seat
+  const cities = new Set(me.routes.flatMap((r) => [r.from, r.to])), regions = new Set([...cities].map((c) => getCity(c).region))
+  const pairs = new Set(me.routes.map((r) => pairKey(r.from, r.to)))
+  if (now.cash < 0) return 'the airline is out of cash'
+  if (now.profit < 0) return 'the quarter lost money'
+  for (const e of events) {
+    if (e.type === 'milestone_reached' && mine(e)) return 'you reached a milestone'
+    if (e.type === 'offer_made' && mine(e)) return 'an offer is on your desk'
+    if (e.type === 'world_event_started' || e.type === 'world_event_announced') {
+      if ((!e.city && !e.region) || (e.city && cities.has(e.city)) || (e.region && regions.has(e.region))) return `the news changed: ${(EVENT_NAMES[e.eventId] ?? e.eventId).toLowerCase()}`
+    }
+    if (e.type === 'aircraft_delivered' && mine(e)) return `a ${getAircraftType(e.aircraftType).name} arrived`
+    if (e.type === 'slots_granted' && mine(e)) return `${getCity(e.city).name} granted your slots`
+    if (e.type === 'project_opened' && mine(e)) return `the ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()} opened`
+    if (e.type === 'route_opened' && e.airline !== seat && pairs.has(pairKey(e.from, e.to))) return `${state.airlines[e.airline]!.name} opened ${getCity(e.from).name} to ${getCity(e.to).name} against you`
+    if (e.type === 'pact_ended' && mine(e)) return `your agreement with ${state.airlines[e.rival]!.name} ended`
+    if (e.type === 'strike_hit' && mine(e)) return `a strike hit ${getCity(e.city).name}`
+    if (e.type === 'deal_ended' && mine(e)) return 'a deal ran out'
+    if (e.type === 'launch_slipped' && mine(e)) return `the ${getAircraftType(e.aircraftType).name} is running late`
+    if (e.type === 'aircraft_introduced') return `the ${e.name} went on sale`
+    if (e.type === 'airline_bankrupt') return `${state.airlines[e.airline]!.name} went under`
+  }
+  if (state.world.offers.some((o) => (o.airline ?? 0) === seat && o.expiresTurn <= state.turn)) return 'an offer is about to lapse'
+  if (before && now.profit < before.profit - Math.max(500, Math.floor(before.profit / 4))) return 'profit fell sharply'
+  if (cancelledShareBp(now.operations) >= 1000) return 'too many flights were cancelled'
+  return null
 }

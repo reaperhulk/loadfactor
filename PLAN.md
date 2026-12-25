@@ -825,7 +825,8 @@ quarterly history. Existing careers retain planned-flow inspection.
 Stage 5 makes the first three quarters choice-driven: first markets expose
 company cash/profit/frequency/boardings, the next quarter offers reversible fare
 experiments, and the approved-plan report closes the loop. Concise quiet reports
-are opt-in; no quarter advances automatically, and early quarters, new decisions,
+are opt-in; no quarter advances unless the player asks (one, or the rest of the
+year with `flyOn`, which stops at the first event `whyStop` names), and early quarters, new decisions,
 losses, large swings and cancellations still open a full report. Strategy probes
 now include premium, budget and connecting doctrines; harness telemetry records
 the actual live leader each quarter (including recycled rival seats), competitive

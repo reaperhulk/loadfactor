@@ -47,3 +47,7 @@
 @keyframes desk-fall { to { transform: translateY(160px); } }
 :root[data-motion=reduced] :is(.desk-flagship, .desk-weather::after) { animation: none; } :root[data-motion=reduced] .desk-flagship { transform: translateX(20%); }
 .workspace-page[hidden] :is(.desk-flagship, .desk-weather::after) { animation: none; }
+
+/* Several quarters flown on one plan. */
+.flown-on { margin-bottom: 14px; padding: 12px 16px; border-left: 3px solid var(--accent); border-radius: 0 8px 8px 0; background: #ffffff0a; } .flown-on p { margin: 0 0 8px; }
+.gameover-card .flown-on ol { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 0; padding: 0; list-style: none; } .flown-on li { display: flex; gap: 8px; } .flown-on li span { color: var(--dim); }

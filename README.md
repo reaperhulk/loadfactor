@@ -109,6 +109,9 @@ npm run dev     # http://localhost:5173
   emblem that your aircraft wear everywhere. Rivals have liveries of their own,
   and aircraft on order move down the maker's line until they get your paint.
   Every aircraft carries a name from the theme you pick, or one you write.
+- **Coast when it is quiet.** From the second year, fly one plan to the year's
+  end. The game hands back the controls for any offer, delivery, rival move,
+  loss or news that touches your network.
 - **Print your route map.** Postcards and the end of a career both offer the
   network as a ticket-office poster, saved as a picture.
 - **Play for a medal.** Beating the target and finishing first is bronze. Silver

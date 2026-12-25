@@ -550,6 +550,25 @@ export function dispatch(command: Command): GameEvent[] {
   return events
 }
 
+// Fly the plan as it stands to the end of the year, one resolved quarter at a
+// time, stopping early at anything worth a decision. Solo careers only.
+export interface FlownOn { turns: number[]; reason: string | null }
+export function flyOn(stop: (state: GameState, events: readonly GameEvent[], seat: number) => string | null): FlownOn {
+  const turns: number[] = [], unlocks: Session['lastUnlocks'] = []
+  let reason: string | null = null
+  while (session?.mode === 'solo' && session.state.phase === 'planning') {
+    const turn = session.state.turn
+    const events = dispatch({ type: 'end_quarter' })
+    if (session.state.turn === turn && session.state.phase === 'planning') break
+    turns.push(turn)
+    unlocks.push(...session.lastUnlocks)
+    reason = stop(session.state, events, session.activeSeat)
+    if (reason || turn % 4 === 3) break
+  }
+  if (session) { session = { ...session, lastUnlocks: unlocks }; notify() }
+  return { turns, reason }
+}
+
 // Several low-level commands can represent one planning intent (for example,
 // assign an aircraft and raise the schedule). Commit them with one clone and
 // expose them as one undo step.

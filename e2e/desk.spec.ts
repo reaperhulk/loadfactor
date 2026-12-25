@@ -69,3 +69,38 @@ test('reviewing a quarter with nothing flying points back to the first route', a
   await page.getByTestId('confirm-quarter').click()
   await expect(page.getByTestId('plan-review')).toContainText('Exactly as planned')
 })
+
+test('flies a plan to the end of the year, and stops for news', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('seed-input').fill('coast')
+  await page.getByTestId('start-jet_age').click()
+  await page.evaluate(() => {
+    localStorage.setItem('loadfactor:display:v1', JSON.stringify({ celebrations: false, board: false }))
+    const me = window.__harness.getState()!.airlines[0]!
+    window.__harness.dispatch({ type: 'open_route', from: me.hq, to: 'MIA', aircraftId: me.fleet[0]!.id, frequency: 10 })
+  })
+  await page.reload()
+  await page.getByTestId('continue-save').click()
+  // Not offered while flight school is still in session.
+  await page.getByTestId('end-quarter').click()
+  await expect(page.getByTestId('confirm-quarter')).toBeVisible()
+  await expect(page.getByTestId('fly-on')).toHaveCount(0)
+  await page.keyboard.press('Escape')
+  await page.evaluate(() => { for (let q = 0; q < 4; q++) window.__harness.endQuarter() })
+  let longest = 0
+  for (let year = 0; year < 6; year++) {
+    const before = await page.evaluate(() => window.__harness.getState()!.turn)
+    await page.getByTestId('end-quarter').click()
+    const on = page.getByTestId('fly-on')
+    await expect(page.getByTestId('confirm-quarter')).toBeVisible()
+    await ((await on.isVisible()) ? on : page.getByTestId('confirm-quarter')).click()
+    await expect(page.getByTestId('report-card')).toBeVisible()
+    const flown = (await page.evaluate(() => window.__harness.getState()!.turn)) - before
+    longest = Math.max(longest, flown)
+    if (flown > 1) await expect(page.getByTestId('flown-on')).toContainText(`${flown} quarters on one plan`)
+    // Never past the end of a year without a look at it.
+    expect(Math.floor((before + flown - 1) / 4)).toBe(Math.floor(before / 4))
+    await page.keyboard.press('Escape')
+  }
+  expect(longest).toBeGreaterThan(1)
+})

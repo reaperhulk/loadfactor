@@ -1,7 +1,7 @@
 import { ScenarioSelect } from './Menu'
 import { campaignTitle } from './bosses'
 import { BuildStamp, SaveWarning } from './Chrome'
-import { needsFullReport } from './quarterPacing'
+import { needsFullReport, whyStop } from './quarterPacing'
 import { DepartureBoard, boardRows } from './DepartureBoard'
 import { reducedMotion, useDisplayPreferences } from './display'
 import type { FlowFocus } from './PassengerFlows'
@@ -44,9 +44,11 @@ import { canEndQuarter, getLastSentLink, mpStatus, passSeat, receiveTurn, seatOr
   canUndo,
   dispatch,
   getChallengeTarget,
+  flyOn,
   getLivery,
   getPlayerColor,
   getSession,
+  type FlownOn,
   undoLastAction,
 } from './session'
 import { subscribe } from './session'
@@ -254,15 +256,20 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
     setFlowFocus(null)
     setSelectedRoute(null); setSelectedAircraft(null); setSelectedCity(null); setRouteFrom(null)
   }
-  const endQuarter = (): void => {
+  // The quarters flown in one go, for the report that ends them.
+  const [flownOn, setFlownOn] = useState<FlownOn | null>(null)
+  const endQuarter = (toYearEnd = false): void => {
     if (getSession()?.state.phase !== 'planning' || !canEndQuarter()) return
     if (getSession()?.mode === 'hotseat') clearSelection()
     const flownTurn = state.turn
-    setShowReview(false); holdCues(true); dispatch({ type: 'end_quarter' })
+    setShowReview(false); holdCues(true)
+    const trip = toYearEnd ? flyOn(whyStop) : null
+    if (!trip) dispatch({ type: 'end_quarter' })
+    setFlownOn(trip && (trip.turns.length > 1 || trip.reason) ? trip : null)
     const next=getSession()
-    if (next && display.board && !reducedMotion() && next.mode !== 'hotseat' && boardRows(next.state, next.reportEvents, seat).length > 0) setFlying(flownTurn)
+    if (next && display.board && !reducedMotion() && next.mode !== 'hotseat' && boardRows(next.state, next.reportEvents, seat).length > 0) setFlying(toYearEnd ? next.state.turn - 1 : flownTurn)
     else holdCues(false)
-    const full=!display.quietReports || !next || needsFullReport(next.state,next.reportEvents,seat)
+    const full=!display.quietReports || !!trip || !next || needsFullReport(next.state,next.reportEvents,seat)
     setShowReport(full); setQuietTurn(full ? null : next!.state.turn); if(!full) setTab('desk')
   }
   useEffect(() => {
@@ -600,8 +607,8 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
     {flying !== null && <DepartureBoard state={state} events={session.reportEvents} seat={seat} turn={flying} onDone={landed} />}
     {flying === null && celebration.milestones.length > 0 && <Celebration milestones={celebration.milestones} state={state} onClose={celebration.dismiss} onNext={(page) => { celebration.dismiss(); setTab(page) }} />}
     <ToastStack events={flying === null ? session.lastEvents : NO_EVENTS} state={state} unlocks={flying === null ? session.lastUnlocks : undefined} onOpenRoute={inspectRoute} celebrated={celebration.milestones} />
-    {showReview && <Suspense fallback={<Dialog label="Review quarter" className="gameover-overlay" onClose={() => setShowReview(false)}><p role="status">Loading quarter review…</p></Dialog>}><QuarterReview state={state} forecast={forecast} onClose={() => setShowReview(false)} onConfirm={endQuarter} /></Suspense>}
-    {flying === null && state.phase === 'planning' && showReport && !celebration.milestones.length && session.reportEvents.length > 0 && <Suspense fallback={<Dialog label="Quarterly report" className="gameover-overlay" onClose={() => setShowReport(false)}><p role="status">Loading quarterly report…</p></Dialog>}><ReportCard state={state} events={session.reportEvents} onClose={() => setShowReport(false)} onInspect={(id) => { setShowReport(false); setTab('routes'); inspectRoute(id) }} /></Suspense>}
+    {showReview && <Suspense fallback={<Dialog label="Review quarter" className="gameover-overlay" onClose={() => setShowReview(false)}><p role="status">Loading quarter review…</p></Dialog>}><QuarterReview state={state} forecast={forecast} onClose={() => setShowReview(false)} onConfirm={() => endQuarter()} onFlyOn={session.mode === 'solo' && state.turn >= 3 && state.turn % 4 !== 3 ? () => endQuarter(true) : undefined} /></Suspense>}
+    {flying === null && state.phase === 'planning' && showReport && !celebration.milestones.length && session.reportEvents.length > 0 && <Suspense fallback={<Dialog label="Quarterly report" className="gameover-overlay" onClose={() => setShowReport(false)}><p role="status">Loading quarterly report…</p></Dialog>}><ReportCard state={state} events={session.reportEvents} flownOn={flownOn} onClose={() => setShowReport(false)} onInspect={(id) => { setShowReport(false); setTab('routes'); inspectRoute(id) }} /></Suspense>}
     {pendingRoute !== null && <RouteSetupDialog state={state} from={pendingRoute.from} to={pendingRoute.to}
         preset={pendingRoute.preset} onClose={() => setPendingRoute(null)} />}
     {flying === null && state.phase !== 'planning' && <Suspense fallback={<Dialog label="Career results" className="gameover-overlay" onClose={() => {}}><p role="status">Writing the company history…</p></Dialog>}><CareerEnding state={state} earned={session.careerUnlocks} onWatchReplay={onWatchReplay} /></Suspense>}
