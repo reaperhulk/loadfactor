@@ -1,4 +1,5 @@
 import { expansionOptions, type ExpansionOption } from '../engine/expansion'
+import { titleInReach, titleMark, titleName, titleNeeds, titleOurs } from './titleText'
 import { checkDueIn } from '../engine/operations'
 import { useMemo } from 'react'
 import { getAircraftType } from '../data/aircraft'
@@ -141,6 +142,9 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
   const parked = airline.fleet.filter((a) => a.routeId === null && !a.charter && !isGrounded(a, state.turn))
   const job = parked.length ? charterBoard(state, airline).filter((j) => parked.some((a) => !charterBlocked(state, airline, j.id, a.id))).sort((a, b) => b.payK - a.payK)[0] : undefined
   if (job) items.push({ priority: 62, title: `${job.kind.title}: ${getCity(job.from).name} to ${getCity(job.to).name}`, detail: `You have an aircraft parked that could fly this charter. It pays ${money(job.payK)} a quarter for ${plural(job.quarters, 'quarter')}, fuel included.`, action: 'Read the board', run: () => onTab('charters') })
+  // Rules 15: a title one good quarter away.
+  const chase = (state.rulesVersion ?? 1) >= 15 ? titleInReach(state, seat) : null
+  if (chase) items.push({ priority: 44, title: `${titleName(chase.id)} is within reach`, detail: `${state.airlines[chase.holder!]!.name} holds it with ${titleMark(chase.id, chase.held)}. ${titleOurs(chase.id, chase.mine!)} It takes ${titleNeeds(chase.id, chase.held)}.`, action: 'Compare titles', run: () => onTab('rivals') })
   if (hire) items.push({ priority: 47, title: `${execPerson(state, hire.id).name} is looking for work`, detail: `${SKILL_NAMES[hire.skill - 1]} ${getExecRole(hire.role).title.toLowerCase()}, asking ${money(hire.pay)} a quarter. ${execEffect(hire.role, hire.skill)}, worth about ${money(hire.gain)} more than the pay.`, action: 'Meet the candidates', run: () => onTab('team') })
   if (!items.length) items.push({ priority: 0, title: 'Choose your next move', detail: 'Compare an expansion with improving the network you already have. Retain enough cash for a difficult quarter.', action: 'Plan route changes', run: () => onTab('routes') })
   return <section className="management-brief" data-testid="management-brief">

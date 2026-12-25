@@ -2,6 +2,8 @@
 // session after every engine call — pure checks over state/events, stored as
 // unlock flags in localStorage. Presentation-only; the engine knows nothing.
 
+import { TITLES } from '../data/titles'
+import { titlesHeld } from '../engine/titles'
 import { distanceKm, getCity, pairKey } from '../data/cities'
 import { getAircraftType, isSupersonic, isWidebodyAircraft } from '../data/aircraft'
 import { AIRPORT_LOTS } from '../data/airports'
@@ -150,6 +152,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     name: 'For hire',
     desc: 'Fly ten charters in one career',
     test: (s) => (s.airlines[0]!.chartersFlown ?? 0) >= 10,
+  },
+  {
+    id: 'undisputed',
+    icon: '🎗️',
+    name: 'Undisputed',
+    desc: 'Hold all five titles at once',
+    test: (s) => titlesHeld(s, 0).length === TITLES.length,
   },
   {
     id: 'landlord',

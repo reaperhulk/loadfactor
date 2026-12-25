@@ -2,6 +2,7 @@ import type { Region } from '../data/cities'
 import type { ProjectId } from '../data/projects'
 import type { Rivalry } from '../data/rivalry'
 import type { ExecRole, ExecSkill } from '../data/executives'
+import type { TitleId } from '../data/titles'
 import type { PactKind } from '../data/pacts'
 import type { Rng } from './rng'
 
@@ -46,6 +47,8 @@ export interface OwnedAircraft {
   groundedUntil?: number
 }
 
+// Rules 15: who holds a title (data/titles.ts), and with what.
+export interface HeldTitle { airline: number; score: number; sinceTurn: number }
 // Rules 14: a whole aircraft hired by the quarter (data/charters.ts).
 export interface Charter { kind: string; from: string; to: string; payK: number; untilTurn: number }
 export interface AircraftOperations {
@@ -191,6 +194,7 @@ export interface QuarterStats {
   netWorth: number
   projectIncome?: number // rules 8: freight and booking income inside revenue
   charterIncome?: number // rules 14: fees for aircraft on hire, inside revenue
+  titleIncome?: number // rules 15: what the titles held added to ticket sales, inside revenue
   airportIncome?: number // rules 13: airport shares' part of the takings, inside revenue
   pkmM?: number // millions of passenger-kilometres, in the era scored on them
   breakdown: CostBreakdown
@@ -396,6 +400,7 @@ export interface GameState {
   rng: RngStreams
   world: WorldState
   airlines: Airline[]
+  titles?: Partial<Record<TitleId, HeldTitle>> // rules 15
 }
 
 // Player actions. Serializable, validated by applyCommand; invalid commands
@@ -476,6 +481,7 @@ export type GameEvent =
   | { type: 'cabin_refit'; airline: number; aircraftId: number; cabin: number; cost: number }
   | { type: 'charter_taken'; airline: number; aircraftId: number; charter: Charter }
   | { type: 'charter_done'; airline: number; aircraftId: number; charter: Charter }
+  | { type: 'title_won'; airline: number; title: TitleId; score: number; from?: number }
   | { type: 'launch_slipped'; airline: number; orderId: number; aircraftType: string; quarters: number; refundK: number }
   | { type: 'aircraft_delivered'; airline: number; aircraftId: number; aircraftType: string }
   | { type: 'aircraft_sold'; airline: number; aircraftId: number; proceeds: number }

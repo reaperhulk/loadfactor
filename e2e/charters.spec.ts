@@ -20,11 +20,7 @@ for (const width of [1440, 390]) test(`charters ${width}px: read the board, send
   await openPanel(page, 'charters')
   const board = page.locator('.charter-board article')
   await expect(board).toHaveCount(3)
-  // One Caravelle is parked; buy whatever the board needs if it does not fit.
   const send = page.locator('[data-testid^=send-]').first()
-  if (await send.count() === 0) {
-    await page.evaluate(() => window.__harness.dispatch({ type: 'order_aircraft', aircraftType: 'b707' }))
-  }
   await expect(send).toBeVisible()
   await send.click()
   const out = page.getByTestId('charters-out')

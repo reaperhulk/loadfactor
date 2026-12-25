@@ -1,5 +1,6 @@
 // The company history, written from the record. Reads the archive of resolved
 // quarters and the final books; decides nothing and invents nothing.
+import { getTitle } from '../data/titles'
 import { getAircraftType, isSupersonic, isWidebodyAircraft } from '../data/aircraft'
 import { distanceKm, getCity } from '../data/cities'
 import { getProject } from '../data/projects'
@@ -56,6 +57,7 @@ export function careerStory(state: GameState, archive: readonly StoryQuarter[], 
         else if (isWidebodyAircraft(e.aircraftType) && once('widebody')) add(turn, 62, 'plain', 'The first widebody', `A ${name} joins the fleet`)
       }
       if (e.type === 'project_opened' && mine(e) && e.stage === 3 && once(e.project)) add(turn, 58, 'good', `The ${getProject(e.project).stages[2]!.name.toLowerCase()} opens`, `The ${getProject(e.project).name.toLowerCase()} is complete`)
+      if (e.type === 'title_won' && mine(e) && once('title')) add(turn, 44, 'good', `${getTitle(e.title).name} is yours`, `${getTitle(e.title).blurb}, and the first title the airline held`)
       if (e.type === 'base_opened' && mine(e)) add(turn, 76, 'good', `A second home in ${cityName(e.city)}`, 'Another head office, and another crowd at the gate')
       if (e.type === 'airline_bankrupt' && !mine(e)) add(turn, 54, 'plain', `${state.airlines[e.airline]!.name} goes under`, 'One rival fewer in the timetable')
       if (e.type === 'aircraft_grounded' && mine(e) && once('grounded')) add(turn, 20, 'bad', 'A jet is grounded', `${money(e.repairK)} to put it right`)
@@ -99,9 +101,9 @@ export function epitaph(state: GameState, seat: number): { title: string; becaus
   const regions = new Set(me.routes.flatMap((r) => [getCity(r.from).region, getCity(r.to).region])).size
   if (me.bankrupt || me.cash < 0) return pax > 1_000_000 ? { title: 'The one that flew too close', because: `${count(pax)} people flew with you before the money ran out` } : { title: 'A brief flight', because: 'The money ran out before the timetable filled' }
   if (pax === 0) return { title: 'The airline that never flew', because: 'Not one passenger was carried' }
-  if (built >= 10) return { title: 'The builder', because: `${built} project stages opened at ${cityName(me.hq)}` }
   const bought = state.airlines.filter((a) => a.soldTo?.airline === seat && a.soldTo.merger)
   if (bought.length) return { title: 'The dealmaker', because: `${bought.map((a) => a.name).join(' and ')} fly in your colours` }
+  if (built >= 10) return { title: 'The builder', because: `${built} project stages opened at ${cityName(me.hq)}` }
   if ((me.bases ?? []).some((b) => b.opensTurn <= state.turn)) return { title: me.bases!.length > 1 ? 'At home everywhere' : 'The airline with two homes', because: `Run from ${[me.hq, ...me.bases!.filter((b) => b.opensTurn <= state.turn).map((b) => b.city)].map(cityName).join(' and ')}` }
   if (transfer * 20 > pax * 7) return { title: 'The great connector', because: `${Math.round((transfer * 100) / pax)}% of your passengers changed planes with you` }
   if (tops((h) => h.pax)) return { title: 'The people’s airline', because: `${count(pax)} passengers, more than anyone else` }

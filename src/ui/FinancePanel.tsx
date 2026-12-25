@@ -24,6 +24,8 @@ import { hedgeLockBpFor } from '../engine/worldEvents'
 import { getEventDef } from '../data/events'
 import { getCity } from '../data/cities'
 import { airportIncome } from '../engine/airports'
+import { titlesHeld } from '../engine/titles'
+import { getTitle } from '../data/titles'
 import { currentLoanRateBp, debtCeiling, routeWeeklyCapacity, stakeValue, totalDebt } from '../engine/queries'
 import { HedgeLegend, MarketingLegend, RivalryLegend } from './legends'
 import { planningForecast } from './forecast'
@@ -166,6 +168,7 @@ export function FinancePanel({ state }: { state: GameState }) {
   const warnedFuel = (state.world.announced ?? []).filter((e) => (getEventDef(e.id).fuelModBp ?? 10000) !== 10000)
   const [amount, setAmount] = useState(5000)
   const ceiling = debtCeiling(player)
+  const held = titlesHeld(state, player.id)
   const debt = totalDebt(player)
   // Unit economics: the airline industry's own way of comparing a network to
   // itself over time. Totals alone hide whether growth is earning or just
@@ -354,6 +357,7 @@ export function FinancePanel({ state }: { state: GameState }) {
       <CostStructure state={state} />
       <CostMixHistory state={state} />
       {(player.stakes?.length ?? 0) > 0 && <p data-testid="finance-shares">Airport shares worth {money(stakeValue(player))}, in {player.stakes!.map((s) => `${getCity(s.city).name} (${s.lots * 10}%)`).join(', ')}. They pay {money(airportIncome(state, player))} this quarter.</p>}
+      {held.length > 0 && <p data-testid="finance-titles">You hold {held.map((id) => getTitle(id).name).join(', ')}. Last quarter {held.length > 1 ? 'titles' : 'the title'} added {money(player.history.at(-1)?.titleIncome ?? 0)} to ticket sales.</p>}
       <p>
         Debt {debt > 0 ? money(debt) : 'none'} · borrowing ceiling {money(ceiling)}
       </p>

@@ -79,9 +79,9 @@ describe('build fuzzer', () => {
     }
     expect(careers).toBe(step.value.evaluated * options.seeds.length)
     expect(step.value).toEqual(fuzzBuilds(options))
-    // Recorded from the synchronous search (re-recorded for rules 11).
+    // Recorded from the synchronous search (re-recorded for rules 15, same build).
     expect(step.value).toEqual({
-      bestFitness: 348178,
+      bestFitness: 357836,
       evaluated: 6,
       bestGenome: {
         buyLfBp: 8643, cabin: 2, cashBuffer: 5425, contestDiscountBp: 6357,

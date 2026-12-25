@@ -50,6 +50,7 @@ import { deriveFootholds } from './newGame'
 import { openBases } from './bases'
 import { airportIncome, closeAirportBooks } from './airports'
 import { endCharters } from './charters'
+import { judgeTitles } from './titles'
 import { reviewTeams } from './executives'
 import { openProjects } from './projects'
 import { resolvePacts, rivalProposals } from './pacts'
@@ -393,7 +394,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       continue
     }
     const t = totals[airline.id]!
-    const { revenue, costs, profit, debtPayment, breakdown, projectIncome, airportIncome: dividend, charterIncome } = recurringFinancials(state, airline, { ...t, airports: dividends[airline.id]! })
+    const { revenue, costs, profit, debtPayment, breakdown, projectIncome, airportIncome: dividend, charterIncome, titleIncome } = recurringFinancials(state, airline, { ...t, airports: dividends[airline.id]! })
     for (const loan of airline.loans) {
       loan.principal -= Math.min(loan.principal, Math.max(100, Math.floor((loan.principal * LOAN_AMORT_BP) / 10000)))
     }
@@ -466,6 +467,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       ...(getScenario(state.scenario).objective.kind === 'distance' ? { pkmM: passengerKmM(airline.routes) } : {}),
       ...(projectIncome > 0 ? { projectIncome } : {}),
       ...(charterIncome > 0 ? { charterIncome } : {}),
+      ...(titleIncome > 0 ? { titleIncome } : {}),
       ...(dividend > 0 ? { airportIncome: dividend } : {}),
       ...(t.operations ? { operations: t.operations } : {}),
     })
@@ -496,6 +498,9 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       }
     }
   }
+
+  // Rules 15: the quarter's flying decides who holds each title.
+  if (!outlook) judgeTitles(state, events)
 
   // 9. Milestones on the era's objective: the back half needs a ladder to
   // climb, not just a deadline to wait for.

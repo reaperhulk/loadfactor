@@ -1341,3 +1341,23 @@ replaced every half year, in Fleet → Charters.
 - Forecasts and reports include the fee (`charterIncome`, inside revenue).
   Charter cities count for postcards and the passport. Bots and rivals do not
   take charters, so goldens changed only in their rules number.
+
+### Rules 15: titles
+
+Most of what a player builds is compared with rivals only at the end. Titles
+(`data/titles.ts`, `engine/titles.ts`) compare it every quarter: The Long Haul
+(longest route), The Grand Network (cities), The People’s Airline (passengers),
+The Air Bridge (busiest route) and The Newest Wings (youngest fleet of four or
+more).
+
+- **Judged on the quarter just flown**, after the books close, from the end of
+  the first year. So the plan on screen always knows what its titles are worth.
+- **A holder has to be beaten, not matched.** Counts of passengers and fleet age
+  need a clear 2%, or two equal airlines would swap a pennant every quarter.
+- **Two of the five suit a small airline**: one long route, or four new
+  aircraft, will do it. Across four eras and three seeds a bot career sees 23 to
+  32 changes of hands and holds between one and three at a time.
+- **Each adds 0.3% to ticket sales** (`titleIncome`, inside revenue), for rivals
+  as well. At 0.5% the leader ran away: the oil-crisis envelope broke at $5.1B
+  against a bound of $4.4B. At 0.3% every bound holds unchanged.
+- Rules 14 goldens are pinned in `fixtures/legacy-v14-goldens.json`.

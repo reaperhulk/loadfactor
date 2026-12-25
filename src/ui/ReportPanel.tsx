@@ -1,4 +1,6 @@
 import { getCity } from '../data/cities'
+import { getTitle } from '../data/titles'
+import { titleMark } from './titleText'
 import { getExecRole } from '../data/executives'
 import { getProject } from '../data/projects'
 import { PlanReview } from './PlanReview'
@@ -70,6 +72,8 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return e.airline === viewSeat() ? `Charter to ${getCity(e.charter.to).name} agreed at ${money(e.charter.payK)} a quarter` : null
     case 'charter_done':
       return e.airline === viewSeat() ? `The charter to ${getCity(e.charter.to).name} is finished and the aircraft is free` : null
+    case 'title_won':
+      return e.airline === viewSeat() ? `You hold ${getTitle(e.title).name}, with ${titleMark(e.title, e.score)}` : e.from === viewSeat() ? `${name(e.airline)} took ${getTitle(e.title).name} from you, with ${titleMark(e.title, e.score)}` : `${name(e.airline)} holds ${getTitle(e.title).name}, with ${titleMark(e.title, e.score)}`
     case 'exec_hired':
       return e.airline === viewSeat() ? `${who(e.exec)} joined as ${title(e.exec)} for ${money(e.exec.payK)} a quarter` : null
     case 'exec_review':

@@ -1,4 +1,5 @@
 import type { GameEvent, GameState } from '../engine'
+import { getTitle } from '../data/titles'
 import { getAircraftType } from '../data/aircraft'
 import { getCity, pairKey } from '../data/cities'
 import { getExecRole } from '../data/executives'
@@ -50,6 +51,7 @@ export function whyStop(state: GameState, events: readonly GameEvent[], seat: nu
     if (e.type === 'slots_granted' && mine(e)) return `${getCity(e.city).name} granted your slots`
     if (e.type === 'project_opened' && mine(e)) return `the ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()} opened`
     if (e.type === 'charter_done' && mine(e)) return `the charter to ${getCity(e.charter.to).name} is finished`
+    if (e.type === 'title_won' && e.from === seat) return `${state.airlines[e.airline]!.name} took ${getTitle(e.title).name} from you`
     if (e.type === 'exec_left' && mine(e)) return `your ${getExecRole(e.exec.role).title.toLowerCase()} retired`
     if (e.type === 'route_opened' && e.airline !== seat && pairs.has(pairKey(e.from, e.to))) return `${state.airlines[e.airline]!.name} opened ${getCity(e.from).name} to ${getCity(e.to).name} against you`
     if (e.type === 'pact_ended' && mine(e)) return `your agreement with ${state.airlines[e.rival]!.name} ended`

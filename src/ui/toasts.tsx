@@ -2,6 +2,7 @@
 // from GameEvents in the session (the engine stays presentation-free) and
 // auto-dismiss; animations respect prefers-reduced-motion via CSS.
 
+import { getTitle } from '../data/titles'
 import { AIRPORT_LOTS } from '../data/airports'
 import { SKILL_NAMES } from '../data/executives'
 import { getProject } from '../data/projects'
@@ -215,6 +216,13 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
       case 'charter_done':
         if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🧳', text: `Back from ${getCity(e.charter.to).name}: ${shipName(getLivery(), e.aircraftId) ?? 'an aircraft'} is free again` })
         break
+      case 'title_won': {
+        // The first year hands out several at once, so say them in one breath.
+        const won = events.filter((x) => x.type === 'title_won' && x.airline === viewSeat())
+        if (e === won[0]) out.push({ kind: 'victory', icon: '🎗️', text: `${won.map((x) => (x.type === 'title_won' ? getTitle(x.title).name : '')).join(' and ')} ${won.length > 1 ? 'are' : 'is'} yours` })
+        else if (e.from === viewSeat()) out.push({ kind: 'event', icon: '🎗️', text: `${state?.airlines[e.airline]?.name ?? 'A rival'} took ${getTitle(e.title).name} from you` })
+        break
+      }
       case 'exec_hired':
         if (e.airline === viewSeat() && state) out.push({ kind: 'victory', icon: '🤝', text: `${execPerson(state, e.exec.id).name} joins your team` })
         break

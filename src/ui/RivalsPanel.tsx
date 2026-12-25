@@ -12,6 +12,9 @@ import { takeoverQuote } from '../engine/takeover'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { ConfirmButton } from './ConfirmButton'
 import { AwardsHistory } from './Awards'
+import { TitleShelf, TitleSign } from './TitleShelf'
+import { titleName } from './titleText'
+import { titlesHeld } from '../engine/titles'
 import { RivalAircraft } from './RivalAircraft'
 import { Agreements, DiplomacyCall, Standing } from './Diplomacy'
 import { BossPortrait } from './BossPortrait'
@@ -361,6 +364,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
           </p>
         )
       })()}
+      <TitleShelf state={state} seat={viewSeat()} />
       <div className="rival-cards">
         {state.airlines.filter((a) => a.id !== viewSeat()).map((rival) => {
           const last = rival.history[rival.history.length - 1]
@@ -380,6 +384,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
                         <h4>{rival.name} {rival.soldTo ? <span className="dim">— now part of {state.airlines[rival.soldTo.airline]!.name}</span> : rival.bankrupt && <span className="neg">— bankrupt</span>}</h4>
                         {boss && <p className="boss-name" data-testid={`boss-${rival.id}`}>{boss.name}<span className="dim"> · {boss.style}</span></p>}
                       </div>
+                      {titlesHeld(state, rival.id).length > 0 && !rival.bankrupt && <span className="rival-titles" role="img" aria-label={`Holds ${titlesHeld(state, rival.id).map(titleName).join(', ')}`}>{titlesHeld(state, rival.id).map((id) => <TitleSign key={id} id={id} color={rivalColor(rival.id)} size={24} />)}</span>}
                     </div>
                     {boss && word && <blockquote className="rival-word">“{word.text}”</blockquote>}
                   </>

@@ -4,6 +4,7 @@
 // they say is read from public events, so replays and saves show the same
 // people without the engine knowing they exist.
 
+import { getTitle } from '../data/titles'
 import { AIRPORT_LOTS } from '../data/airports'
 import { getCity, pairKey, type Region } from '../data/cities'
 import { getProject } from '../data/projects'
@@ -123,7 +124,7 @@ export function execPerson(state: Pick<GameState, 'seed'>, id: string): Pick<Bos
 
 export interface BossWord { airline: number; text: string; mood: Mood }
 
-export type Topic = 'agreed' | 'betrayed' | 'sold' | 'caught' | 'asking' | 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built'
+export type Topic = 'agreed' | 'betrayed' | 'sold' | 'caught' | 'asking' | 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built' | 'took_title' | 'lost_title'
 
 const LINES: Record<Topic, Record<string, readonly string[]>> = {
   raid: {
@@ -143,6 +144,18 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     price_war: ['Every {pair} fare is coming down. Tell your accountants to sit.', 'I had the {pair} price list reprinted. Smaller numbers.'],
     premium: ['Even we can discount {pair} when provoked.'],
     fortress: ['You came for {pair}. The fares there are about to hurt.'],
+  },
+  took_title: {
+    balanced: ['{pair}. We had it circled in the plan, and here it is.', '{pair} suits us, I think. Thank you for looking after it.'],
+    price_war: ['{pair} is mine now. I am having it painted on everything.', 'Heard about {pair}? Of course you did.'],
+    premium: ['{pair} has come to a good home. It will want a better frame.'],
+    fortress: ['{pair} goes over our front door. Come and look, if they let you in.'],
+  },
+  lost_title: {
+    balanced: ['Enjoy {pair}. My board has asked when we get it back.'],
+    price_war: ['You took {pair}? I had only just ordered the hats.', 'Keep {pair} warm for me.'],
+    premium: ['{pair}, to you. How the standards have slipped.'],
+    fortress: ['There is a pale patch on our wall where {pair} hung. I look at it every day.'],
   },
   invaded: {
     balanced: ['So you want {pair} too. Noted.'],
@@ -223,7 +236,7 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     fortress: ['Drawbridge up. We will wait this out.'],
   },
 }
-const MOODS: Record<Topic, Mood> = { agreed: 'warm', betrayed: 'cross', sold: 'calm', caught: 'cross', asking: 'calm', raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug' }
+const MOODS: Record<Topic, Mood> = { agreed: 'warm', betrayed: 'cross', sold: 'calm', caught: 'cross', asking: 'calm', raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug', took_title: 'smug', lost_title: 'cross' }
 
 export function bossLine(state: Pick<GameState, 'seed' | 'turn'>, airline: Pick<Airline, 'id' | 'name' | 'personality'>, topic: Topic, pair = ''): BossWord {
   const lines = LINES[topic][airline.personality] ?? LINES[topic]['balanced']!
@@ -279,6 +292,10 @@ export function wordOfTheQuarter(state: GameState, events: readonly GameEvent[],
     const now = gap(0), before = gap(1)
     if (now > 0 && before <= 0) return say(a.id, 'overtook')
     if (now < 0 && before >= 0) return say(a.id, 'overtaken')
+  }
+  for (const e of events) if (e.type === 'title_won' && (e.from === seat || (e.airline === seat && e.from !== undefined))) {
+    const word = e.from === seat ? say(e.airline, 'took_title', getTitle(e.title).name) : say(e.from!, 'lost_title', getTitle(e.title).name)
+    if (word) return word
   }
   for (const a of state.airlines) {
     if (!a.bankrupt && a.campaign?.kind === 'recover' && a.campaign.fromTurn === state.turn) {
