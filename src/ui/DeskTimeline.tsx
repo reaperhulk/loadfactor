@@ -1,6 +1,7 @@
 import { getCity } from '../data/cities'
 import type { GameState } from '../engine'
 import { getAircraftType } from '../data/aircraft'
+import { getScenario } from '../data/scenarios'
 import { getProject } from '../data/projects'
 import { nextExpansion } from '../engine/slots'
 import { yearOf, quarterOf } from '../engine/queries'
@@ -17,7 +18,12 @@ export function DeskTimeline({ state, onTab }: { state: GameState; onTab:(page:W
   for(const p of state.world.pacts ?? []) if(p.seat===a.id) entries.push({key:`pact-${p.rival}-${p.kind}`,in:Math.max(0,p.untilTurn-state.turn),title:`${p.kind==='truce' ? 'Truce' : p.kind==='codeshare' ? 'Codeshare' : 'Fare understanding'} ends`,detail:state.airlines[p.rival]!.name,page:'rivals'})
   if(a.fuelHedge) entries.push({key:'hedge',in:a.fuelHedge.quartersLeft,title:'Fuel protection ends',detail:'Review exposure before expiry',page:'finance'})
   for(const d of a.deals ?? []) entries.push({key:`deal-${d.offerId}`,in:Math.max(0,d.untilTurn-state.turn),title:d.city ? `${d.city} commitment ends` : 'Fuel contract ends',detail:'Accepted board commitment',page:'desk'})
-  for(const city of new Set([...Object.keys(a.slots),...a.slotRequests.map((r)=>r.city)])) { const e=nextExpansion(state,city);if(e.quartersAway<=8) entries.push({key:`airport-${city}`,in:e.quartersAway,title:`${city} adds ${plural(e.slots, 'slot')}`,detail:'Airport capacity programme',page:'airports'}) }
+  const programmes=new Map<number,{city:string;slots:number}[]>()
+  for(const city of new Set([...Object.keys(a.slots),...a.slotRequests.map((r)=>r.city)])) { const e=nextExpansion(state,city);if(e.quartersAway<=8) programmes.set(e.quartersAway,[...(programmes.get(e.quartersAway) ?? []),{city,slots:e.slots}]) }
+  // Airports that build in the same quarter share one line.
+  for(const [quarters,list] of programmes) { const names=list.map((x)=>x.city).sort();entries.push({key:`airport-${names[0]}`,in:quarters,title:list.length===1 ? `${names[0]} adds ${plural(list[0]!.slots,'slot')}` : `${names.slice(0,4).join(', ')}${names.length>4 ? ` and ${names.length-4} more` : ''} add slots`,detail:'Airport capacity programme',page:'airports'}) }
+  const left=getScenario(state.scenario).quarters-state.turn // nothing after the last quarter matters
+  entries.splice(0,entries.length,...entries.filter((e)=>e.in<left))
   entries.sort((x,y)=>x.in-y.in || x.key.localeCompare(y.key))
   const date=(q:number)=>{const quarter=quarterOf(state)-1+q;return `${yearOf(state)+Math.floor(quarter/4)} Q${quarter%4+1}`}
   return <ol className="desk-timeline" data-testid="desk-timeline">{entries.length ? entries.slice(0,6).map((e)=><li key={e.key}><span>{e.in===0 ? 'This quarter' : date(e.in)}</span><button className="link-btn" onClick={()=>onTab(e.page)}>{e.title}</button><small>{e.detail}</small></li>) : <li><span>No scheduled deliveries or expiries</span><button className="link-btn" onClick={()=>onTab('catalog')}>Compare future fleet options →</button></li>}</ol>

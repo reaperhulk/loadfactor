@@ -59,6 +59,7 @@ import {
 // Sort keys for the routes comparison table. Each computes from the same row
 // model the cells render, so what you sort is exactly what you see.
 type RouteSortKey =
+  | 'goal'
   | 'name'
   | 'km'
   | 'load'
@@ -179,6 +180,11 @@ export function RoutesPanel({
     }),
     { revenue: 0, cost: 0, profit: 0, pax: 0, transfer: 0, seats: 0, seatsFlown: 0 },
   )
+  // In eras won on traffic, what each route adds to the score sits beside what
+  // it earns: the two rarely agree, and that is the decision.
+  const goalLabel = ({ pax: 'Boardings', transfer: 'Connecting', distance: 'M pax-km' } as Partial<Record<string, string>>)[getScenario(state.scenario).objective.kind]
+  const goalOf = (x: (typeof allRows)[number]) => goalLabel === 'Boardings' ? x.pax : goalLabel === 'Connecting' ? x.transfer : (x.pax * x.km) / 1_000_000
+  const goalText = (n: number) => Math.round(n).toLocaleString('en-US')
   const totalLoadBp =
     totals.seatsFlown > 0 ? Math.floor((totals.pax * 10000) / totals.seatsFlown) : 0
   const totalMarginBp = totals.revenue > 0 ? Math.floor((totals.profit * 10000) / totals.revenue) : 0
@@ -205,6 +211,8 @@ export function RoutesPanel({
         return dir * (a.costPerSeat - b.costPerSeat)
       case 'cost':
         return dir * (a.cost - b.cost)
+      case 'goal':
+        return dir * (goalOf(a) - goalOf(b))
       default:
         return dir * (a.profit - b.profit)
     }
@@ -283,11 +291,12 @@ export function RoutesPanel({
           {header('revenue', 'Rev')}
           {header('cost', 'Cost')}
           {header('margin', 'Margin')}
+          {goalLabel && header('goal', goalLabel, 'what the route added to the scenario objective last quarter')}
           {header('profit', 'Contribution', 'route revenue minus flight costs; ▲▼ compares with the previous quarter; company fixed costs are reported separately')}
         </tr>
       </thead>
       <tbody>
-        {rows.map(({ route: r, km, planes, rivals: rivalsHere, profit, marginBp, profitTrend, pax, transfer, yieldPerPax, costPerSeat, cost, ramping }) => {
+        {rows.map((row) => { const { route: r, km, planes, rivals: rivalsHere, profit, marginBp, profitTrend, pax, transfer, yieldPerPax, costPerSeat, cost, ramping } = row
           const freq = `${effectiveFrequency(player, r, state.turn)}/${maxRouteFrequency(player, r)}`
           return (
             <tr key={r.id} className={selectedRouteId === r.id ? 'selected-row' : undefined} data-testid={`route-${r.from}-${r.to}`}>
@@ -334,6 +343,7 @@ export function RoutesPanel({
               <td>{money(r.lastRevenue)}</td>
               <td className="dim">{money(cost)}</td>
               <td className={tone(marginBp)}>{pct(marginBp)}</td>
+              {goalLabel && <td className="route-goal">{r.history.length ? goalText(goalOf(row)) : '—'}</td>}
               <td className={tone(profit)}>
                 {r.history.length ? money(profit) : <span className="dim">Not flown yet</span>}
                 {profitTrend !== 0 && (
@@ -357,6 +367,7 @@ export function RoutesPanel({
         <td>{totals.pax > 0 ? `$${Math.floor(totals.revenue*1000/totals.pax)}` : '—'}</td>
         <td>{totals.seatsFlown > 0 ? `$${Math.floor(totals.cost*1000/totals.seatsFlown)}` : '—'}</td>
         <td>{money(totals.revenue)}</td><td>{money(totals.cost)}</td><td>{pct(totalMarginBp)}</td>
+        {goalLabel && <td className="route-goal">{goalText(rows.reduce((n, x) => n + goalOf(x), 0))}</td>}
         <td className={tone(totals.profit)}><strong>{money(totals.profit)}</strong></td>
       </tr></tfoot>
     </table></div>

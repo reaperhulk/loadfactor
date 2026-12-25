@@ -71,7 +71,7 @@ export function Shop({ state }: { state: GameState }) {
             {(() => {
               // Compute the comparison rows once so the best value per
               // column can be highlighted — comparison at a glance.
-              const rows = typesOnSale(year, state.rulesVersion).map((t) => {
+              const rows = [...typesOnSale(year, state.rulesVersion)].sort((a, b) => b.availableFrom - a.availableFrom).map((t) => {
                 const cost = km !== null ? estimateAircraftQuarterCost(state, t.id, km) : null
                 const seats = km !== null ? estimateWeeklySeats(t.id, km) : null
                 const outOfRange = km !== null && cost === -1
