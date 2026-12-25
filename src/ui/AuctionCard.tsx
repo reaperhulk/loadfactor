@@ -80,7 +80,7 @@ function Saleroom({ state, seat }: { state: GameState; seat: number }) {
       <ul className="auction-room" aria-label="Also in the room">{rivals.map((r) => {
         const keen = lot.likes === (r.personality ?? 'balanced'), broke = r.cash * 3 < open.reserveK * 10
         return <li key={r.id}><BossPortrait look={bossOf(state, r).look} ring={rivalColor(r.id)} mood={broke ? 'cross' : keen ? 'smug' : 'calm'} size={40} /><span>{r.name}<small>{broke ? 'Short of cash' : keen ? 'Wants this one' : 'In the room'}</small></span></li>
-      })}</ul>
+      })}{state.airlines.filter((a) => a.controller === 'player' && a.id !== seat && !a.bankrupt).map((a) => <li key={a.id}><span>{a.name}<small>Will not say</small></span></li>)}</ul>
       {sealed === undefined ? (
         most < least ? <p className="hint">Bidding starts at {money(open.reserveK)}, which is more than you have.</p> : <div className="auction-bid">
           <label htmlFor="auction-amount">Your bid <strong>{money(draft)}</strong></label>
@@ -105,6 +105,6 @@ export function AuctionCard({ state }: { state: GameState }) {
   const sold = last?.turn === state.turn - 1 ? last.events.find((e): e is Sold => e.type === 'lot_sold' && e.winner !== null) : undefined
   return <>
     {sold && <Result state={state} sold={sold} seat={seat} />}
-    {state.auction && <Saleroom key={state.turn} state={state} seat={seat} />}
+    {state.auction && <Saleroom key={`${state.turn}-${seat}`} state={state} seat={seat} />}
   </>
 }
