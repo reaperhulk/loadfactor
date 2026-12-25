@@ -28,6 +28,8 @@ export function checkInvariants(state: GameState): void {
     }
     if (airline.standing) assertInv(airline.controller === 'rival' && airline.standing.every((n) => Number.isInteger(n) && n >= -100 && n <= 100), 'standing in range')
     if (airline.stakes) assertInv(airline.stakes.length <= AIRPORT_MAX_CITIES && new Set(airline.stakes.map((s) => s.city)).size === airline.stakes.length && airline.stakes.every((s) => isCity(s.city) && Number.isInteger(s.lots) && s.lots >= 1 && lotsSold(state, s.city) <= AIRPORT_LOTS && Number.isInteger(s.valueK) && s.valueK >= 0), 'airport shares within what is on sale')
+    if (airline.lots) assertInv(airline.lots.length > 0 && airline.lots.every((l) => l.untilTurn > state.turn && l.fromTurn <= state.turn && Number.isInteger(l.paidK) && l.paidK > 0 && Number.isInteger(l.payK ?? 0)), 'lots won at auction are running')
+    assertInv(airline.sealedBidK === undefined || (state.auction !== undefined && Number.isInteger(airline.sealedBidK) && airline.sealedBidK >= state.auction.reserveK), 'a sealed bid is for the open auction')
     if (airline.team) assertInv(airline.team.length <= EXEC_SEATS && new Set(airline.team.map((e) => e.role)).size === airline.team.length && airline.team.every((e) => isExecRole(e.role) && e.skill >= 1 && e.skill <= 3 && Number.isInteger(e.payK) && e.payK >= 0 && e.sinceTurn <= state.turn), 'team fills its seats once each')
     if (airline.bases) assertInv(airline.bases.length <= BASE_COST_K.length && new Set([airline.hq, ...airline.bases.map((b) => b.city)]).size === airline.bases.length + 1 && airline.bases.every((b) => isCity(b.city) && Number.isInteger(b.opensTurn)), 'bases are distinct cities within the limit')
     if (airline.projects) {
