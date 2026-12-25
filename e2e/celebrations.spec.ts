@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test'
-import { flyQuarter, openPanel } from './workspace'
+import { confirmQuarter, flyQuarter, openPanel } from './workspace'
 
 async function start(page: Page) {
   await page.goto('/')
@@ -36,10 +36,13 @@ async function checkRunwayHeading(page: Page, approaching: boolean) {
 for (const width of [1440, 390]) test(`celebrations ${width}px: route skip and delivery completion`, async ({ page }, info) => {
   await page.setViewportSize({ width, height: 844 })
   // Scenes close themselves after two seconds of wall-clock time. Own the
-  // clock so a slow runner cannot lose the scene mid-measurement; the
-  // self-close is then exercised explicitly by advancing time below.
-  await page.clock.install()
+  // clock and stop it (an installed clock still runs) so a slow runner cannot
+  // lose the scene mid-measurement; the self-close is then exercised
+  // explicitly by advancing time below.
+  const now = Date.now()
+  await page.clock.install({ time: now - 120_000 })
   await start(page)
+  await page.clock.pauseAt(now)
   await route(page)
   const scene = page.getByTestId('celebration')
   await expect(scene).toBeVisible()
@@ -56,7 +59,12 @@ for (const width of [1440, 390]) test(`celebrations ${width}px: route skip and d
     window.__harness.dispatch({ type: 'order_aircraft', aircraftType: 'caravelle' })
     window.__harness.getState()!.airlines[0]!.orders.forEach((o) => { o.quartersLeft = 1 })
   })
-  await flyQuarter(page)
+  // The review loads on demand and needs a running clock; the arrival does not.
+  await page.clock.resume()
+  await page.getByTestId('end-quarter').click()
+  await expect(page.getByTestId('confirm-quarter')).toBeVisible()
+  await page.clock.pauseAt(now + 120_000)
+  await confirmQuarter(page)
   await expect(scene).toContainText('2 aircraft delivered')
   await expect(page.getByTestId('report-card')).toHaveCount(0)
   await checkRunwayHeading(page, true)

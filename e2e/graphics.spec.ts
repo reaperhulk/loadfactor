@@ -245,6 +245,10 @@ test('a world event gets a legend line and a bounded number of halos', async ({ 
 
 test('the map shows the quarter result once the report closes', async ({ page }) => {
   await page.addInitScript(quiet)
+  // The result shows for a few seconds of wall-clock time; stop the clock so
+  // a slow runner sees it, then advance past its end.
+  const now = Date.now()
+  await page.clock.install({ time: now - 120_000 })
   await page.goto('/')
   await page.getByTestId('start-jet_age').click()
   // New careers land on the Desk; these tests are about the map.
@@ -260,14 +264,17 @@ test('the map shows the quarter result once the report closes', async ({ page })
   // Nothing flashes behind the report...
   await page.waitForTimeout(600)
   await expect(page.getByTestId('map-quarter-result')).toHaveCount(0)
+  await page.clock.pauseAt(now)
   await page.keyboard.press('Escape')
   await expect(page.getByTestId('report-card')).toHaveCount(0)
   // ...then every flown route shows which way its profit went.
+  await page.clock.runFor(300)
   await expect(page.getByTestId('map-quarter-result')).toBeVisible()
   await expect(page.getByTestId('map-quarter-result')).toContainText('Last quarter')
   await expect.poll(() => page.locator('.route-result-up, .route-result-down').count()).toBeGreaterThan(0)
   // And it is transient.
-  await expect(page.getByTestId('map-quarter-result')).toHaveCount(0, { timeout: 8000 })
+  await page.clock.runFor(8000)
+  await expect(page.getByTestId('map-quarter-result')).toHaveCount(0)
   await expect(page.locator('.route-result-up, .route-result-down')).toHaveCount(0)
 })
 
