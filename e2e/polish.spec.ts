@@ -214,3 +214,26 @@ test('city panel names market size in plain words', async ({ page }) => {
   await expect(panel).toContainText(/market size \d+/)
   await expect(panel).not.toContainText(/· mass /)
 })
+
+test('unused slots go back in one press, and one undo brings them all home', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('start-first-career').click()
+  const slots = () => page.evaluate(() => window.__harness.getState()!.airlines[0]!.slots)
+  await page.evaluate(() => {
+    const s = window.__harness.getState()!
+    s.airlines[0]!.slots = { ...s.airlines[0]!.slots, CAI: 2, MEX: 3 }
+    window.__harness.dispatch({ type: 'set_marketing', level: 1 })
+  })
+  const planned = () => page.evaluate(() => window.__harness.getReplay()!.commands.length)
+  const before = await planned()
+  await openPanel(page, 'airports')
+  await expect(page.getByTestId('idle-slots')).toContainText('slots that nothing flies')
+  await page.getByTestId('idle-slots-return').click()
+  await page.getByTestId('idle-slots-return').click()
+  await expect(page.getByTestId('idle-slots')).toHaveCount(0)
+  expect((await slots()).CAI).toBeUndefined()
+  // CAI and MEX, planned together.
+  expect(await planned()).toBeGreaterThanOrEqual(before + 2)
+  await page.getByTestId('undo-action').click()
+  expect(await planned()).toBe(before)
+})

@@ -18,27 +18,27 @@ function magnitude(abs: number): string {
   return `$${k}k`
 }
 
-// Not-a-number and negative zero never leak out as "$NaNk" or "−$0k": a
+// Not-a-number and negative zero never leak out as "$NaNk" or "−$0": a
 // missing figure renders as an em dash, and anything that rounds to zero is
-// an unsigned "$0k".
+// an unsigned "$0".
 export const NONE = '\u2014'
 
 export function money(k: number): string {
   if (!Number.isFinite(k)) return NONE
   const abs = Math.abs(k)
-  if (Math.round(abs) === 0) return '$0k'
+  if (Math.round(abs) === 0) return '$0'
   return k < 0 ? `${MINUS}${magnitude(abs)}` : magnitude(abs)
 }
 
 // Money where zero means "nothing here" — no loan, no repairs owed, no
-// launch cost: an em dash instead of a noisy "$0k". Use plain money() when
+// launch cost: an em dash instead of a noisy "$0". Use plain money() when
 // zero is itself a meaningful result (profit, a balance, a change).
 export function moneyOrNone(k: number | null | undefined): string {
   if (k === null || k === undefined || !Number.isFinite(k) || Math.round(k) === 0) return NONE
   return money(k)
 }
 
-// A change, always signed: "+$5.6M", "−$1.9M", and an unsigned "$0k" for no
+// A change, always signed: "+$5.6M", "−$1.9M", and an unsigned "$0" for no
 // change at all.
 export function signedMoney(k: number): string {
   return Number.isFinite(k) && Math.round(k) > 0 ? `+${magnitude(k)}` : money(k)
@@ -155,3 +155,6 @@ export function inQuarters(n: number): string {
 export function joinParts(parts: readonly (string | false | null | undefined | 0)[], sep = ' · '): string {
   return parts.filter((p): p is string => typeof p === 'string' && p.length > 0).join(sep)
 }
+
+// Distances read the same everywhere: "12,500 km".
+export const kmText = (km: number): string => `${km.toLocaleString('en-US')} km`

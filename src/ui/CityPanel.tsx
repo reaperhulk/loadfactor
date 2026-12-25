@@ -19,7 +19,7 @@ import { AirportCompany } from './AirportShares'
 import { PosterBand } from './PosterBand'
 import { ConfirmButton } from './ConfirmButton'
 import { viewSeat, dispatch } from './session'
-import { inQuarters, money, signed, tone } from './format'
+import { kmText, inQuarters, money, signed, tone } from './format'
 
 function Rating({ label, value }: { label: string; value: number }) {
   return (
@@ -308,7 +308,7 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
               <td>
                 {cityId}–{p.to}
               </td>
-              <td>{p.km}km</td>
+              <td>{kmText(p.km)}</td>
               <td>{p.demand}</td>
               <td>{money(p.marketK)}</td>
               <td className="dim">

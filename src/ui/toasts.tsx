@@ -16,7 +16,7 @@ import { quarterOf, yearOf } from '../engine/queries'
 import { execPerson } from './bosses'
 import { getLivery, viewSeat } from './session'
 import { article, shipName } from './shipNames'
-import { money, plural } from './format'
+import { kmText, money, plural } from './format'
 
 export interface Toast {
   id: number
@@ -118,7 +118,7 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
   if (state && quarterOf(state) === 1 && events.some((e) => e.type === 'quarter_report')) {
     for (const t of catalogFor(state.rulesVersion)) {
       if (t.availableFrom === yearOf(state)) {
-        out.push({ kind: 'delivery', icon: '🛒', text: `${t.name} is now on sale — ${t.seats} seats, ${t.rangeKm}km` })
+        out.push({ kind: 'delivery', icon: '🛒', text: `${t.name} is now on sale — ${t.seats} seats, ${kmText(t.rangeKm)}` })
       }
     }
   }

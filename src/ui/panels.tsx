@@ -695,6 +695,12 @@ export function AirportsPanel({ state }: { state: GameState }) {
       const mb = b.pop * 4 + b.biz * 3 + b.tour * 2
       return mb - ma
     })
+  // Capacity held with nothing flying it, everywhere but the home base.
+  const idleCities = CITIES.filter((c) => c.id !== player.hq)
+    .map((c) => ({ city: c.id, count: slotsHeld(player, c.id) - slotsUsed(player, c.id) }))
+    .filter((i) => i.count > 0)
+  const idleCount = idleCities.reduce((n, i) => n + i.count, 0)
+  const idleRent = idleCities.reduce((n, i) => n + i.count * slotRent(i.city), 0)
   return (
     <div data-testid="airports-panel">
       <label className="dim">
@@ -713,6 +719,19 @@ export function AirportsPanel({ state }: { state: GameState }) {
         data-testid="airports-search"
       />
       <SlotLegend />
+      {idleCities.length > 1 && (
+        <p data-testid="idle-slots">
+          You rent {idleCount} slots that nothing flies, for {money(idleRent)} a quarter.{' '}
+          <ConfirmButton
+            className="link-btn"
+            label="Hand them all back"
+            confirmLabel={`Give up ${idleCount} slots in ${idleCities.length} cities?`}
+            title="They return to each airport’s pool. Undo works until the quarter ends."
+            data-testid="idle-slots-return"
+            onConfirm={() => dispatchBatch(idleCities.map((i) => ({ type: 'release_slots', city: i.city, count: i.count })))}
+          />
+        </p>
+      )}
       <div className="table-scroll"><table>
         <thead>
           <tr>
@@ -774,7 +793,7 @@ export function AirportsPanel({ state }: { state: GameState }) {
                   {allocated}/{pool}
                   {queue.length > 0 && <span className="dim"> · {queue.length} in line</span>}
                 </td>
-                <td className={held > 0 ? '' : 'dim'}>{held > 0 ? money(held * slotRent(c.id)) : '—'}</td>
+                <td className={held > 0 && c.id !== player.hq ? '' : 'dim'}>{c.id === player.hq ? 'Free at home' : held > 0 ? money(held * slotRent(c.id)) : '—'}</td>
                 <td className="dim">{cityPax > 0 ? cityPax.toLocaleString('en-US') : '—'}</td>
                 <td className={cityPax === 0 ? 'dim' : cityProfit >= 0 ? 'pos' : 'neg'}>
                   {cityPax > 0 ? money(cityProfit) : '—'}

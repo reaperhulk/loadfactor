@@ -6,7 +6,7 @@ import { leaderTone, MINUS, money, moneyOrNone, NONE, plural, inQuarters, joinPa
 
 describe('money', () => {
   it('formats positive amounts by tier', () => {
-    expect(money(0)).toBe('$0k')
+    expect(money(0)).toBe('$0')
     expect(money(999)).toBe('$999k')
     expect(money(1000)).toBe('$1.0M')
     expect(money(1940)).toBe('$1.9M')
@@ -30,9 +30,9 @@ describe('money', () => {
   })
 
   it('treats negative zero as zero', () => {
-    expect(money(-0)).toBe('$0k')
-    expect(money(-0.4)).toBe('$0k')
-    expect(signedMoney(-0.4)).toBe('$0k')
+    expect(money(-0)).toBe('$0')
+    expect(money(-0.4)).toBe('$0')
+    expect(signedMoney(-0.4)).toBe('$0')
   })
 
   it('never renders a tier past its boundary', () => {
@@ -73,7 +73,7 @@ describe('signedMoney', () => {
     expect(signedMoney(1_250_000)).toBe('+$1.25B')
     expect(signedMoney(-1900)).toBe('−$1.9M')
     expect(signedMoney(-12)).toBe('−$12k')
-    expect(signedMoney(0)).toBe('$0k')
+    expect(signedMoney(0)).toBe('$0')
   })
 })
 

@@ -27,7 +27,7 @@ import { rulesOf } from '../engine/version'
 import { HubLegend, SpoolLegend } from './legends'
 import { getLivery, viewSeat, dispatch } from './session'
 import { shipName } from './shipNames'
-import { money, tone, pct } from './format'
+import { kmText, money, tone, pct } from './format'
 
 interface RouteDossierProps {
   onHighlight?: (focus:FlowFocus)=>void
@@ -88,7 +88,7 @@ export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlig
             {route.from}–{route.to}
           </h2>
           <span className="dim">
-            {km}km · demand {demand}/wk · fare ${fareFor(km, route.fareLevel)}
+            {kmText(km)} · demand {demand}/wk · fare ${fareFor(km, route.fareLevel)}
             {routeSpoolBp(player, route, state.turn) < 10000 && (
               <span className="neg" data-testid="route-ramping">
                 {' '}

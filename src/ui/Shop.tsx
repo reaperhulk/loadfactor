@@ -13,7 +13,7 @@ import type { GameState } from '../engine'
 import { estimateAircraftQuarterCost, estimateWeeklySeats, fareFor } from '../engine/market'
 import { yearOf } from '../engine/queries'
 import { viewSeat, dispatch } from './session'
-import { money, pct } from './format'
+import { kmText, money, pct } from './format'
 
 // The showroom: full specs, and — pick one of your routes — an honest
 // estimate of what each type would cost and carry there per quarter.
@@ -100,8 +100,8 @@ export function Shop({ state }: { state: GameState }) {
                 <tr key={t.id} className={outOfRange ? 'dim' : ''}>
                   <td><div><strong>{t.name}</strong>{year - t.availableFrom < 2 && t.availableFrom > 1957 && <small className="sale-note pos">New: passengers pay attention</small>}{t.availableTo === year && <small className="sale-note">Last year on sale</small>}</div><AircraftArt type={t.id} /></td>
                   <td data-label="Seats">{t.seats}</td>
-                  <td data-label="Range">{t.rangeKm}km</td>
-                  <td data-label="Speed">{t.speedKmh}km/h</td>
+                  <td data-label="Range">{kmText(t.rangeKm)}</td>
+                  <td data-label="Speed">{t.speedKmh} km/h</td>
                   <td data-label="Fuel / km">${t.fuelPerKm}</td>
                   <td data-label="Maintenance / q">{money(t.maintBase)}</td>
                   <td data-label="Delivery">{t.deliveryQuarters}q</td>
@@ -163,7 +163,7 @@ export function Shop({ state }: { state: GameState }) {
         return (
           <p className="dim" data-testid="shop-horizon">
             On the horizon:{' '}
-            {coming.map((t) => `${t.name} (${t.availableFrom} · ${t.seats} seats · ${t.rangeKm}km)`).join(' · ')}
+            {coming.map((t) => `${t.name} (${t.availableFrom} · ${t.seats} seats · ${kmText(t.rangeKm)})`).join(' · ')}
           </p>
         )
       })()}
