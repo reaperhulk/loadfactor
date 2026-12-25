@@ -277,12 +277,12 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         <div className="airline-fields">
           <label>
             Name
-            <input value={airlineName} placeholder="scenario default" maxLength={40} onChange={(e) => setAirlineName(e.target.value)} data-testid="airline-name" />
+            <input value={airlineName} placeholder="Scenario default" maxLength={40} onChange={(e) => setAirlineName(e.target.value)} data-testid="airline-name" />
           </label>
           <label>
             Home airport
             <select value={hq} onChange={(e) => setHq(e.target.value)} data-testid="airline-hq">
-              <option value="">scenario default</option>
+              <option value="">Scenario default</option>
               {[...CITIES]
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((c) => (
@@ -294,7 +294,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
           </label>
           <label title="the same seed always makes the same world: share it to race a friend">
             World seed
-            <input value={seed} placeholder="surprise me" onChange={(e) => setSeed(e.target.value)} data-testid="seed-input" />
+            <input value={seed} placeholder="Surprise me" onChange={(e) => setSeed(e.target.value)} data-testid="seed-input" />
           </label>
           <label>
             Rivals

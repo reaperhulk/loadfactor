@@ -415,7 +415,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         <span className="hud-stat hud-figure hud-objective" data-label="Objective" data-testid="networth">
           {scenario.objective.kind === 'netWorth' ? (
             <>
-              <AnimatedMoney value={netWorth(player)} /> <span className="hud-target">/ {money(objectiveOf(scenario.id, state.rulesVersion).target)}</span>
+              <span data-testid="objective-progress"><AnimatedMoney value={netWorth(player)} /> <span className="hud-target">/ {money(objectiveOf(scenario.id, state.rulesVersion).target)} {scenario.objective.label}</span></span>
               <ObjectiveBar gentle={state.rivalry === 'gentle'} scenario={scenario.id} unit="money" value={netWorth(player)} target={objectiveOf(scenario.id, state.rulesVersion).target} qualified={objectiveQualified(state, player)} />
             </>
           ) : (

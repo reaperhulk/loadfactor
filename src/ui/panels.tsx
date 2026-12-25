@@ -713,7 +713,7 @@ export function AirportsPanel({ state }: { state: GameState }) {
         Only my airports
       </label>{' '}
       <input
-        placeholder="find a city…"
+        placeholder="Find a city…"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         data-testid="airports-search"

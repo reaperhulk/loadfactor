@@ -45,7 +45,7 @@ export function Shop({ state }: { state: GameState }) {
           value={routeId}
           onChange={(e) => setRouteId(e.target.value === '' ? '' : Number(e.target.value))}
         >
-          <option value="">— pick a route —</option>
+          <option value="">Pick a route</option>
           {player.routes.map((r) => (
             <option key={r.id} value={r.id}>
               {r.from}–{r.to}
