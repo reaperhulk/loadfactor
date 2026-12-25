@@ -1,4 +1,7 @@
 import { ScenarioSelect } from './Menu'
+import { BossPortrait } from './BossPortrait'
+import { bossOf, campaignTitle } from './bosses'
+import { rivalColor } from './mapStyle'
 import { BuildStamp, SaveWarning } from './Chrome'
 import { needsFullReport } from './quarterPacing'
 import { useDisplayPreferences } from './display'
@@ -187,6 +190,7 @@ function GameOverOverlay({
         <ol data-testid="final-standings">
           {ranked.map((a) => (
             <li key={a.id} className={a.id === viewSeat() ? 'me' : ''}>
+              {a.controller === 'rival' && <BossPortrait look={bossOf(state, a).look} ring={rivalColor(a.id)} mood={a.bankrupt || won ? 'cross' : 'smug'} size={34} />}
               {a.name} —{' '}
               {a.bankrupt ? (
                 'bankrupt'
@@ -603,7 +607,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         <p>Scheduled deliveries: {player.orders.length === 0 ? 'none' : player.orders.map((o) => `${getAircraftType(o.type).name} ${inQuarters(o.quartersLeft)}${o.replacesAircraftId ? ' (replacement)' : ''}`).join(' · ')}</p>
         <p>Aircraft entering the market within two years: {AIRCRAFT.filter((t) => t.availableFrom > yearOf(state) && t.availableFrom <= yearOf(state) + 2).map((t) => `${t.name} (${t.availableFrom})`).join(' · ') || 'none announced'}.</p>
         <p>Airport programmes on your network: {[...new Set([...Object.keys(player.slots), ...player.slotRequests.map((r) => r.city)])].map((city) => ({ city, ...nextExpansion(state, city) })).filter((e) => e.quartersAway <= 8).sort((a,b) => a.quartersAway-b.quartersAway).map((e) => `${e.city}: +${e.slots} slots ${inQuarters(e.quartersAway)}`).join(' · ') || 'none opening in the next eight quarters'}.</p>
-        {state.airlines.filter((a) => a.campaign).map((a) => <p key={a.id}>{a.name}: {a.campaign!.kind} campaign at {a.campaign!.city}, through quarter {a.campaign!.untilTurn}.</p>)}
+        {state.airlines.filter((a) => a.campaign).map((a) => <p key={a.id}>{a.name}: {campaignTitle(a.campaign!)}, until {yearOf({ ...state, turn: a.campaign!.untilTurn })} Q{quarterOf({ ...state, turn: a.campaign!.untilTurn })}.</p>)}
       </details>}
       </aside></div>
       <CoachMarks state={state} />

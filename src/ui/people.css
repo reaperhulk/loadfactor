@@ -1,0 +1,18 @@
+/* Rival bosses: portraits, quotes and the rivals page cards. */
+.boss-portrait { flex: 0 0 auto; display: block; border-radius: 50%; }
+.boss-quote { display: flex; align-items: center; gap: 14px; margin: 14px 0; text-align: left; }
+.boss-quote > div { flex: 1; min-width: 0; position: relative; padding: 10px 14px; border-radius: 10px; background: var(--panel); border: 1px solid var(--rule); border-left: 3px solid var(--ring); }
+.boss-quote blockquote { margin: 0; font: italic 1.02rem/1.4 Georgia, 'Times New Roman', serif; color: var(--ink); }
+.boss-quote figcaption { margin-top: 5px; font-size: .76rem; color: var(--dim); }
+.rival-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+.rival-head h4 { font-size: 1.05rem; margin: 0; }
+.game-shell .rival-head .boss-name { margin: 3px 0 0; font-size: .84rem; line-height: 1.35; }
+.rival-word { margin: 8px 0; padding-left: 12px; border-left: 2px solid var(--rule); font: italic .95rem/1.4 Georgia, 'Times New Roman', serif; }
+.game-shell .rival-cards { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.game-shell .rival-card { background: var(--panel); border-color: var(--rule); padding: 14px 16px; border-radius: 12px; }
+[data-testid='final-standings'] li .boss-portrait { display: inline-block; vertical-align: middle; margin-right: 8px; }
+.rival-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px; margin: 12px 0; padding: 10px 0; border-block: 1px solid var(--rule); }
+.rival-stats dt { font-size: .72rem; color: var(--dim); } .rival-stats dd { margin: 1px 0 0; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rival-stats small { display: block; font-size: .72rem; font-weight: 400; color: var(--dim); } .rival-stats small.pos { color: var(--pos); } .rival-stats small.neg { color: var(--neg); }
+.preference-line { display: flex; flex-wrap: wrap; gap: 2px 12px; font-size: .8rem; }
+.game-shell [data-testid='rivals-panel'] .rival-cards { margin: 18px 0 26px; }

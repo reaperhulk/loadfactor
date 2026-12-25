@@ -12,6 +12,12 @@ const SEGMENTS = [
 export function CustomerIdentity({ airline, compact = false }: { airline: Airline; compact?: boolean }) {
   const preference = airline.customerPreference
   if (!preference) return null
+  if (compact) return (
+    <p className="preference-line" data-testid={`customer-identity-${airline.id}`} title="appeal by passenger segment against an unfamiliar airline; above zero wins share where you compete">
+      <span className="dim">Loyalty</span>
+      {SEGMENTS.map(({ key }) => <span key={key}>{key} <strong className={tone(preference[key] - 10000)}>{signedPct(preference[key] - 10000, 1)}</strong></span>)}
+    </p>
+  )
   return (
     <section className="customer-identity" data-testid={`customer-identity-${airline.id}`}>
       <h3>Earned customer preference</h3>
@@ -24,7 +30,7 @@ export function CustomerIdentity({ airline, compact = false }: { airline: Airlin
           </div>
         ))}
       </dl>
-      {!compact && <p className="hint">Only carried passengers build this identity. It changes gradually over several quarters; missed flights erode it.</p>}
+      <p className="hint">Only carried passengers build this identity. It changes gradually over several quarters; missed flights erode it.</p>
     </section>
   )
 }

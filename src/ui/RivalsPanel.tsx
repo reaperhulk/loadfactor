@@ -10,7 +10,10 @@ import { netWorth, objectiveScore, objectiveScoreAt, routeWeeklyCapacity, slotCi
 import { ENTRANT_GRACE_QUARTERS, TAKEOVER_BASE_K, TAKEOVER_PREMIUM_BP } from '../data/constants'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { ConfirmButton } from './ConfirmButton'
-import { RIVAL_COLORS } from './mapStyle'
+import { BossPortrait } from './BossPortrait'
+import { campaignLeft } from './ManagementBrief'
+import { bossOf, campaignTitle, standingWord } from './bosses'
+import { RIVAL_COLORS, rivalColor } from './mapStyle'
 import { RaceChart, Sparkline } from './Sparkline'
 import { TakeoverLegend } from './legends'
 import { viewSeat, dispatch, getChallengeTarget } from './session'
@@ -336,9 +339,6 @@ export function RivalsPanel({ state }: { state: GameState }) {
           </p>
         )
       })()}
-      <StandingsTable state={state} />
-      <HeadToHead state={state} />
-      <TakeoverLegend />
       <div className="rival-cards">
         {state.airlines.filter((a) => a.id !== viewSeat()).map((rival) => {
           const last = rival.history[rival.history.length - 1]
@@ -347,60 +347,42 @@ export function RivalsPanel({ state }: { state: GameState }) {
           const contested = rival.routes.filter((r) => myPairs.has(pairKey(r.from, r.to))).length
           return (
             <div key={rival.id} className="rival-card" data-testid={`rival-${rival.id}`}>
-              <h4>
-                <span
-                  className="rival-chip"
-                  style={{ background: RIVAL_COLORS[(rival.id - 1) % RIVAL_COLORS.length] }}
-                />
-                {rival.name} {rival.bankrupt && <span className="neg">— bankrupt</span>}
-              </h4>
+              {(() => {
+                const boss = rival.controller === 'rival' ? bossOf(state, rival) : null
+                const word = boss ? standingWord(state, rival, viewSeat()) : null
+                return (
+                  <>
+                    <div className="rival-head">
+                      {boss && <BossPortrait look={boss.look} ring={rivalColor(rival.id)} mood={word?.mood ?? 'calm'} size={64} />}
+                      <div>
+                        <h4>{rival.name} {rival.bankrupt && <span className="neg">— bankrupt</span>}</h4>
+                        {boss && <p className="boss-name" data-testid={`boss-${rival.id}`}>{boss.name}<span className="dim"> · {boss.style}</span></p>}
+                      </div>
+                    </div>
+                    {boss && word && <blockquote className="rival-word">“{word.text}”</blockquote>}
+                  </>
+                )
+              })()}
               <p className="dim">{PERSONALITY_BLURBS[rival.personality] ?? rival.personality}</p>
-              {rival.campaign && <p className="campaign" data-testid={`campaign-${rival.id}`}><strong>{rival.campaign.kind} campaign · {rival.campaign.pair ? `${rival.campaign.pair.replace('-', '–')}${rival.campaign.kind === 'raid' && rival.campaign.target === viewSeat() ? ' (your market)' : ''}` : rival.campaign.city}</strong> · {Math.max(0, rival.campaign.untilTurn - state.turn)}q remaining{rival.campaign.fromTurn > state.turn ? ' · starts next quarter' : ''}</p>}
-              {rival.campaign?.evidence && <div className="campaign-evidence"><p><strong>Observed:</strong> {rival.campaign.evidence}</p><p><strong>Announced intent:</strong> {rival.campaign.response}</p><p className="hint">Intent can be constrained by cash, aircraft and airport access. Inspect affected routes to compare price, service or capacity responses in your plan.</p></div>}
-              {rival.customerPreference && <CustomerIdentity airline={rival} compact />}
-              {!rival.bankrupt && (
+              {rival.campaign && <p className="campaign" data-testid={`campaign-${rival.id}`}><strong>{campaignTitle(rival.campaign)}{rival.campaign.kind === 'raid' && rival.campaign.target === viewSeat() ? ' (your market)' : ''}</strong> · {campaignLeft(rival.campaign.untilTurn - state.turn)}{rival.campaign.fromTurn > state.turn ? ' · starts next quarter' : ''}</p>}
+              {rival.campaign?.evidence && <div className="campaign-evidence"><p><strong>Why:</strong> {rival.campaign.evidence}</p><p><strong>Plan:</strong> {rival.campaign.response}</p></div>}
+                            {!rival.bankrupt && (
                 <>
-                  <p>
-                    Net worth {money(netWorth(rival))} · {rival.routes.length} routes ·{' '}
-                    {slotCities(rival).length} cities · hub {rival.hq}
-                    {rival.marketing > 0 && (
-                      <span title="their marketing level buys pair appeal in every shared market">
-                        {' '}
-                        · brand {['', 'low', 'mid', 'high'][rival.marketing]}
-                      </span>
-                    )}
-                    {contested > 0 && (
-                      <span className="neg">
-                        {' '}
-                        · ⚔ {contested} pair{contested === 1 ? '' : 's'} contested with you
-                      </span>
-                    )}
-                  </p>
-                  <p className="dim">
-                    Fields {fieldedSeats(rival, state.turn).toLocaleString('en-US')} seats/wk{' '}
-                    {mySeats > 0 && (
-                      <span title="their weekly seats vs yours">
-                        ({Math.round((fieldedSeats(rival, state.turn) * 100) / mySeats)}% of your capacity)
-                      </span>
-                    )}
-                    {(() => {
+                  <dl className="rival-stats">
+                    <div><dt>Net worth</dt><dd>{money(netWorth(rival))}</dd></div>
+                    <div><dt>Network</dt><dd>{rival.routes.length} routes<small>{slotCities(rival).length} cities, hub {rival.hq}</small></dd></div>
+                    <div><dt>Seats / week</dt><dd>{fieldedSeats(rival, state.turn).toLocaleString('en-US')}{mySeats > 0 && <small>{Math.round((fieldedSeats(rival, state.turn) * 100) / mySeats)}% of yours</small>}</dd></div>
+                    <div><dt>Passengers</dt><dd>{(last?.pax ?? 0).toLocaleString('en-US')}{(() => {
                       // Momentum: passengers now vs a year ago.
-                      const h = rival.history
-                      if (h.length < 5) return null
-                      const now = h[h.length - 1]!.pax
-                      const then = h[h.length - 5]!.pax
+                      const then = rival.history[rival.history.length - 5]?.pax ?? 0
                       if (then <= 0) return null
-                      const pct = Math.round(((now - then) * 100) / then)
-                      return (
-                        <span className={tone(pct)} title="passenger volume vs 4 quarters ago">
-                          {' '}
-                          · pax {pct >= 0 ? '▲' : '▼'}
-                          {Math.abs(pct)}%/y
-                        </span>
-                      )
-                    })()}
-                  </p>
-                  <p className="dim">{fleetSummary(rival)}</p>
+                      const change = Math.round((((last?.pax ?? 0) - then) * 100) / then)
+                      return <small className={tone(change)}>{change >= 0 ? '▲' : '▼'}{Math.abs(change)}% in a year</small>
+                    })()}</dd></div>
+                  </dl>
+                  {contested > 0 && <p className="neg">⚔ {contested} pair{contested === 1 ? '' : 's'} contested with you</p>}
+                  {rival.customerPreference && <CustomerIdentity airline={rival} compact />}
+                  <p className="dim">{fleetSummary(rival)}{rival.marketing > 0 && ` · ${['', 'low', 'mid', 'high'][rival.marketing]} brand spend`}</p>
                   {(() => {
                     // The endgame lever: distressed rivals can be bought
                     // outright — fleet, routes, slots, and their debt.
@@ -457,6 +439,9 @@ export function RivalsPanel({ state }: { state: GameState }) {
           )
         })}
       </div>
+      <StandingsTable state={state} />
+      <HeadToHead state={state} />
+      <TakeoverLegend />
     </div>
   )
 }

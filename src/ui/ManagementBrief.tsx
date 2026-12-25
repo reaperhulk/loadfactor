@@ -11,6 +11,7 @@ import { estimateAircraftQuarterCost, estimateWeeklySeats, pairWeeklyDemand } fr
 import { cabinSeats, isGrounded, roundTripsPerWeek, slotsFree } from '../engine/queries'
 import { viewSeat } from './session'
 import { money, tone } from './format'
+import { campaignTitle } from './bosses'
 import { getEventDef } from '../data/events'
 import { eventImpact } from './toasts'
 
@@ -78,7 +79,7 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
   if (airline.fuelHedge?.quartersLeft === 1) items.push({ priority:70,title:'Fuel hedge expires this quarter',detail:'Next quarter’s fuel bill will return to market prices.',action:'Review fuel protection',run:() => onTab('finance') })
   const raid = state.airlines.find((a) => a.id !== seat && !a.bankrupt && a.campaign?.kind === 'raid' && a.campaign.target === seat && state.turn < a.campaign.untilTurn)
   if (raid) items.push({ priority: 75, title: `${raid.name} is coming for ${raid.campaign!.pair!.replace('-', '–')}`, detail: `A raid on your market, announced ${raid.campaign!.fromTurn > state.turn ? 'for next quarter' : campaignLeft(raid.campaign!.untilTurn - state.turn)}. Compare fare, service and frequency on the pair before their first flight.`, action: 'Read rival plans', run: () => onTab('rivals') })
-  if (campaign && campaign !== raid) items.push({ priority: 40, title: `${campaign.name} has a plan`, detail: `${campaign.campaign!.kind} campaign${campaign.campaign!.pair ? ` on ${campaign.campaign!.pair.replace('-', '–')}` : ` at ${campaign.campaign!.city}`} · ${campaignLeft(campaign.campaign!.untilTurn - state.turn)}.`, action: 'Read rival plans', run: () => onTab('rivals') })
+  if (campaign && campaign !== raid) items.push({ priority: 40, title: `${campaign.name} has a plan`, detail: `${campaignTitle(campaign.campaign!)} · ${campaignLeft(campaign.campaign!.untilTurn - state.turn)}.`, action: 'Read rival plans', run: () => onTab('rivals') })
   // Rules 6: announced events are the quarter's decision window.
   // Global news always matters; a city or region only if the network touches it.
   const touches = (city: string) => (news: { city: string | null; region: string | null }) => news.city === city || (news.region !== null && getCity(city).region === news.region)

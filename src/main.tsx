@@ -9,6 +9,7 @@ import './ui/workspace.css'
 import './ui/refinements.css'
 import './ui/polish.css'
 import './ui/menu.css'
+import './ui/people.css'
 
 installDisplay()
 installHarness()

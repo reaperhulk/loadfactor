@@ -59,7 +59,7 @@ describe('forecast range', () => {
     expect(contested.drivers.some((d) => d.label.includes('contested pair'))).toBe(true)
     state.airlines[2]!.campaign = { kind: 'raid', city: 'MIA', pair: 'JFK-MIA', target: 0, fromTurn: state.turn, untilTurn: state.turn + 8 }
     const raided = forecastRange(state, 0, forecastQuarter(state, 0))
-    const raid = raided.drivers.find((d) => d.label.includes('raid campaign'))!
+    const raid = raided.drivers.find((d) => d.label.includes('Raid on JFK–MIA'))!
     expect(raid.low).toBeLessThan(0)
     expect(raid.high).toBe(0)
     expect(raided.low).toBeLessThan(contested.low)

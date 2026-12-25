@@ -7,6 +7,7 @@
 // can say what could move the number. Presentation only — nothing here enters
 // the simulation.
 
+import { campaignTitle } from './bosses'
 import { getEventDef } from '../data/events'
 import { DEMAND_NOISE_SPREAD_BP, ECONOMY_STEP_BP, FUEL_STEP_BP } from '../data/constants'
 import { getCity, pairKey } from '../data/cities'
@@ -92,7 +93,7 @@ export function forecastRange(state: GameState, seat: number, forecast: ReturnTy
     const hit = forecast.routes.filter((r) => (c.kind === 'raid' && c.pair === pairKey(r.from, r.to)) ||
       (c.kind === 'price' && (c.pair !== undefined ? c.pair === pairKey(r.from, r.to) : (r.from === c.city || r.to === c.city)) && rivalPairs.get(pairKey(r.from, r.to))?.includes(other.name)))
     const swing = Math.floor((revenueOf(hit) * CAMPAIGN_SWING_BP) / 10000)
-    if (swing > 0) drivers.push({ label: `${other.name}'s ${c.kind} campaign${c.pair ? ` on ${c.pair.replace('-', '–')}` : ` at ${c.city}`}`, low: -swing, high: 0 })
+    if (swing > 0) drivers.push({ label: `${other.name}: ${campaignTitle(c)}`, low: -swing, high: 0 })
   }
 
   let low = forecast.profit
