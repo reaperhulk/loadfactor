@@ -41,3 +41,10 @@
 .fleet-group :is(.aircraft-art figcaption, .aircraft-art text, .aircraft-datum, .aircraft-apron) { display: none; }
 :is(.fleet-table, .route-dossier) .ship { font-family: Georgia, 'Times New Roman', serif; font-size: .88rem; color: var(--ink); margin-right: 7px; }
 .ship-name input { font: italic 1.05rem Georgia, 'Times New Roman', serif; width: 100%; box-sizing: border-box; }
+
+/* Nothing on order: the newest drawing in the makers' catalogue. */
+.game-shell .orders-quiet { display: grid; grid-template-columns: minmax(200px, 340px) minmax(0, 1fr); align-items: center; gap: 24px; }
+.game-shell .orders-quiet .aircraft-art { width: 100%; max-height: none; margin: 0; } .game-shell .orders-quiet .aircraft-art svg { width: 100%; height: auto; border-radius: 8px; }
+.orders-quiet :is(.aircraft-art figcaption, .aircraft-art text, .aircraft-datum) { display: none; } .orders-quiet h3 { margin: 0 0 8px; }
+.game-shell .log-filter { flex-wrap: wrap; margin: 18px 0 10px; }
+@media (max-width: 700px) { .game-shell .orders-quiet { grid-template-columns: 1fr; gap: 12px; } }

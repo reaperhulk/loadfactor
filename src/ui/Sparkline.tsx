@@ -155,6 +155,17 @@ function useWidth(fallback: number): [React.RefCallback<HTMLDivElement>, number]
 // Multi-series chart with a shared y-scale — who's winning, at a glance.
 // Gridlines with real values, per-series end labels and a legend turn the
 // picture into data: no guessing what a line is or what it is worth.
+// Round numbers between the floor and the top of a chart, clear of the floor's
+// own label: 500,000 and 1,000,000, never 515,853.
+export function roundTicks(lo: number, hi: number): number[] {
+  const rough = (hi - lo) / 5
+  if (!(rough > 0)) return []
+  const size = 10 ** Math.floor(Math.log10(rough)), step = Math.max(1, [1, 2, 5, 10].find((m) => m * size >= rough)! * size)
+  const ticks: number[] = []
+  for (let v = Math.ceil((lo + step * 0.4) / step) * step; v <= hi; v += step) ticks.push(v + 0) // never "-0"
+  return ticks
+}
+
 export function RaceChart({
   series,
   height = 220,
@@ -191,7 +202,7 @@ export function RaceChart({
   const span = hi - lo || 1
   const top = 10, bottom = height - 22 // room for the date axis
   const yFor = (v: number) => bottom - ((Math.max(lo, Math.min(hi, v)) - lo) / span) * (bottom - top)
-  const gridLines = [0, 0.25, 0.5, 0.75, 1].map((f) => ({ v: lo + span * f, y: yFor(lo + span * f) }))
+  const gridLines = [lo, ...roundTicks(lo, hi)].map((v) => ({ v, y: yFor(v) }))
   const endText = series.map((s) => (s.points.length >= 2 ? format(Math.round(s.points[s.points.length - 1]!)) : ''))
   const plotX0 = Math.max(...gridLines.map((g) => labelWidth(format(Math.round(g.v))))) + 10
   const plotX1 = width - Math.max(24, ...endText.map((t) => labelWidth(t))) - 12

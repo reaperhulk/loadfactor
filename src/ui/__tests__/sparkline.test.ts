@@ -3,7 +3,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { money } from '../format'
-import { SPARK_LABEL_BAND, sparkGeometry, sparkSummary } from '../Sparkline'
+import { roundTicks, SPARK_LABEL_BAND, sparkGeometry, sparkSummary } from '../Sparkline'
 
 describe('sparkGeometry', () => {
   it('puts one tick per quarter across the full width', () => {
@@ -57,5 +57,14 @@ describe('sparkSummary', () => {
 
   it('handles an empty series', () => {
     expect(sparkSummary([], money)).toBe('Trend: no data')
+  })
+})
+
+describe('roundTicks', () => {
+  it('labels a race in round numbers, clear of the floor', () => {
+    expect(roundTicks(0, 2_063_412)).toEqual([500_000, 1_000_000, 1_500_000, 2_000_000])
+    expect(roundTicks(7500, 8200)).toEqual([7600, 7800, 8000, 8200])
+    expect(roundTicks(-40, 100)).toEqual([0, 50, 100])
+    expect(roundTicks(5, 5)).toEqual([])
   })
 })

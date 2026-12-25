@@ -1,6 +1,7 @@
 // The orders page: every aircraft on order, somewhere along its maker's line.
-import { getAircraftType } from '../data/aircraft'
-import type { Airline, AircraftOrder } from '../engine'
+import { getAircraftType, typesOnSale, type AircraftType } from '../data/aircraft'
+import { getScenario } from '../data/scenarios'
+import type { Airline, AircraftOrder, GameState } from '../engine'
 import { canWithdrawOrder, orderRefund } from '../engine/orders'
 import { AircraftArt } from './AircraftArt'
 import { ConfirmButton } from './ConfirmButton'
@@ -42,5 +43,22 @@ export function ProductionLine({ airline }: { airline: Airline }) {
         )
       })}
     </ul>
+  )
+}
+
+// Nothing on order: the makers' newest drawing, and the way to the market.
+export function QuietLine({ state, onMarket }: { state: GameState; onMarket?: () => void }) {
+  const now = getScenario(state.scenario).startYear + Math.floor(state.turn / 4)
+  const newest = typesOnSale(now, state.rulesVersion)
+    .reduce<AircraftType | null>((best, t) => (!best || t.availableFrom > best.availableFrom ? t : best), null)
+  return (
+    <div className="empty-state orders-quiet" data-testid="orders-empty">
+      {newest && <AircraftArt type={newest.id} build={1} />}
+      <div>
+        <h3>No aircraft on order</h3>
+        {newest && <p>The newest design on sale is the <strong>{newest.name}</strong>, from {newest.availableFrom}: {newest.seats} seats and {newest.rangeKm.toLocaleString('en-US')} km of range.</p>}
+        {onMarket && <button className="primary-action" data-testid="orders-open-market" onClick={onMarket}>Browse the aircraft market <span aria-hidden="true">→</span></button>}
+      </div>
+    </div>
   )
 }

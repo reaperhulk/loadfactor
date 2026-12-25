@@ -25,7 +25,7 @@ import {
   ROUTE_OVERHEAD_QUAD,
 } from '../data/constants'
 import { inflationBp } from '../engine/market'
-import { ProductionLine } from './ProductionLine'
+import { ProductionLine, QuietLine } from './ProductionLine'
 import { cityPool, nextExpansion, slotFee, slotQueue, slotRent, slotsRemaining } from '../engine/slots'
 import {
   airlinesOnPair,
@@ -665,7 +665,7 @@ export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftI
       })()}
       <CabinLegend modern={(state.rulesVersion ?? 1) >= 5} />
       </>}
-      {view === 'orders' && <>{player.orders.length === 0 ? <div className="empty-state" data-testid="orders-empty"><p className="hint">No aircraft on order. Choose an aircraft in the market to compare purchase and lease options.</p>{onMarket && <button className="primary-action" data-testid="orders-open-market" onClick={onMarket}>Browse the aircraft market <span aria-hidden="true">→</span></button>}</div> : <ProductionLine airline={player} />}</>}
+      {view === 'orders' && <>{player.orders.length === 0 ? <QuietLine state={state} onMarket={onMarket} /> : <ProductionLine airline={player} />}</>}
       {view === 'catalog' && <><ReliabilityLegend modern={!!player.operationsPolicy} /><Shop state={state} /></>}
     </div>
   )

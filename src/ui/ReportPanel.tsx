@@ -160,9 +160,12 @@ function eventSection(e: GameEvent): LogFilter {
     case 'launch_slipped':
     case 'order_cancelled':
     case 'cabin_refit':
+    case 'charter_taken':
+    case 'charter_done':
     case 'operations_report':
     case 'aircraft_grounded':
       return 'fleet'
+    case 'title_won':
     case 'world_event_started':
     case 'world_event_ended':
     case 'world_event_announced':
@@ -237,18 +240,19 @@ function QuarterPage({ state, events, turn, onInspect }: { state: GameState; eve
           </table>
         </div>
       )}
-      <p className="dim">
+      <div className="segmented log-filter" role="group" aria-label="news to show">
         {LOG_FILTERS.map((f) => (
           <button
             key={f.key}
-            className={`link-btn sort-btn${filter === f.key ? ' active' : ''}`}
+            className={`segment${filter === f.key ? ' active' : ''}`}
             data-testid={`report-filter-${f.key}`}
+            aria-pressed={filter === f.key}
             onClick={() => setFilter(f.key)}
           >
             {f.label}
           </button>
         ))}
-      </p>
+      </div>
       <ul className="report" data-testid="report">
         {lines.map((line, i) => (
           <li key={i}>{line}</li>
