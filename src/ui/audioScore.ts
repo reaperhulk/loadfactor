@@ -247,6 +247,12 @@ const CUES: Record<string, (at: number) => void> = {
   spray: (at) => burst(at, 0.42, 0.045, 5200, 7000, 0.9, 'effects', 0.06),
   // Two knocks of a gavel, and the room it is in.
   gavel: (at) => { for (const [d, v] of [[0, 1], [0.19, 0.8]] as const) { tone(196, at + d, 0.09, 0.22 * v, 'triangle', 'effects'); tone(392, at + d, 0.05, 0.08 * v, 'sine', 'effects'); burst(at + d, 0.04, 0.12 * v, 1400, 600, 1.2, 'effects', 0.001) } },
+  // A town band as the building rises, then fireworks a long way off, on the
+  // beat of the ones on screen.
+  opening: (at) => {
+    for (const [i, chord] of [[60, 64, 67], [62, 65, 69], [64, 67, 72], [67, 72, 76, 79]].entries()) for (const n of chord) tone(hz(n), at + 0.7 + i * 0.36, i === 3 ? 1.5 : 0.36, 0.045, 'triangle', 'effects')
+    for (let i = 0; i < 7; i++) { const t = at + 2.2 + i * 0.42; burst(t, 0.5, 0.12 - (i % 3) * 0.025, 190, 70, 0.8, 'effects', 0.004); burst(t + 0.12, 0.6, 0.016, 5200, 2600, 1.4, 'effects', 0.05) }
+  },
   // Ink on a signed contract.
   stamp: (at) => { tone(82, at, 0.14, 0.2, 'sine', 'effects'); burst(at, 0.05, 0.1, 500, 260, 0.9, 'effects', 0.001); burst(at + 0.22, 0.05, 0.02, 1800, 1400, 1, 'effects', 0.004) },
 }
@@ -277,7 +283,7 @@ export function playCue(name: string): void {
   const cue = CUES[name]
   if (!cue) return
   if (TEXTURE.has(name)) { cue(context.currentTime + 0.005); return }
-  const priority = name === 'victory' || name === 'defeat' || name === 'achievement'
+  const priority = name === 'victory' || name === 'defeat' || name === 'achievement' || name === 'opening'
   if (!priority && context.currentTime - lastEffect < 0.35) return
   lastEffect = context.currentTime
   if (duck) { duck.gain.cancelScheduledValues(context.currentTime); duck.gain.setTargetAtTime(0.4, context.currentTime, 0.04); duck.gain.setTargetAtTime(cabins ? 0.35 : 1, context.currentTime + 0.6, 0.3) }

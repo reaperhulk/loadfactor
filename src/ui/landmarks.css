@@ -13,3 +13,13 @@
 .ending-gifts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 190px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .ending-gifts li { overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; } .ending-gifts .landmark-art { display: block; width: 100%; height: 92px; }
 .ending-gifts div { padding: 8px 12px 10px; } .ending-gifts span { display: block; color: var(--dim); font-size: .88rem; }
+.opening-scene { height: auto; aspect-ratio: 300 / 140; max-height: 48dvh; background: #1d4668; } .opening-scene::after { display: none; }
+.opening-scene .landmark-art { position: absolute; inset: 0; width: 100%; height: 100%; }
+.opening-reveal { position: absolute; inset: 0; animation: opening-rise 2.4s cubic-bezier(.3, 0, .3, 1) both; }
+/* Dusk falls in time for the fireworks. */
+.opening-reveal::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0b1540e6, #1d2a6b9c 60%, #1d2a6b66); animation: opening-dusk 1.4s 1.9s ease-in both; }
+@keyframes opening-dusk { from { opacity: 0; } to { opacity: 1; } }
+@keyframes opening-rise { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0); } }
+.firework { position: absolute; width: 5px; height: 5px; border-radius: 50%; opacity: 0; animation: firework 1.5s ease-out forwards;
+  box-shadow: 0 -34px, 24px -24px, 34px 0, 24px 24px, 0 34px, -24px 24px, -34px 0, -24px -24px, 0 -18px, 13px 13px, -13px 13px, 17px -6px, -17px -6px; }
+@keyframes firework { 0% { transform: scale(.05); opacity: 1; } 55% { opacity: 1; } 100% { transform: scale(1.35) translateY(8px); opacity: 0; } }

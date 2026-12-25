@@ -38,3 +38,28 @@ for (const width of [1280, 390]) test(`giving a city a landmark, ${width}px`, as
   await openPanel(page, 'projects')
   await expect(page.getByTestId('landmark-garden')).toContainText('Open since 1960 Q3. Your gift')
 })
+
+test('an opening gets the stage, and a link to what stands there', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('seed-input').fill('gift')
+  await page.getByTestId('start-jet_age').click()
+  await page.evaluate(() => {
+    const me = window.__harness.getState()!.airlines[0]!
+    window.__harness.dispatch({ type: 'open_route', from: me.hq, to: 'MIA', aircraftId: me.fleet[0]!.id, frequency: 8 })
+  })
+  await page.getByTestId('skip-celebration').click()
+  await page.clock.install()
+  await page.evaluate(() => {
+    window.__harness.getState()!.airlines[0]!.cash = 100_000
+    window.__harness.dispatch({ type: 'give_landmark', landmark: 'garden', city: 'MIA' })
+    window.__harness.endQuarter()
+    window.__harness.endQuarter()
+  })
+  const scene = page.getByTestId('celebration')
+  await expect(scene).toContainText('Miami opens a botanical garden')
+  await scene.getByTestId('celebration-next').click()
+  await expect(scene).toHaveCount(0)
+  const close = page.getByTestId('report-card-close')
+  if (await close.isVisible()) await close.click()
+  await expect(page.getByTestId('landmark-garden')).toContainText('Your gift')
+})
