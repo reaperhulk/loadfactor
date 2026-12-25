@@ -231,7 +231,7 @@ adds its postcard to Network → Postcards, stamped with the quarter.
 
 ## Sound, display and controls
 
-Original generative music follows five era palettes and responds to financial
+Original generative music follows six era palettes and responds to financial
 pressure. **Sound mix** controls music, terminal ambience and effects separately;
 Mute silences everything. Audio starts after a gesture and suspends when hidden.
 
