@@ -90,8 +90,12 @@ export function frontPage(state: GameState, events: readonly GameEvent[], seat: 
   const feature = best.length ? best[roll('feature', Math.min(best.length, 6))]! : null
   if (feature) {
     const town = getCity(feature.to).name
-    add('feature', 20, pick('head', [`${town} within reach`, `A weekend in ${town}`, `Letter from ${town}`, `The road to ${town} is in the sky`, `${town}, by breakfast`]),
-      load > 0.9 ? pick('deck', ['Not a seat to be had, our correspondent reports', 'Standing room only at the check-in desk']) : pick('deck', ['Our correspondent recommends the window seat', 'Our correspondent finds the coffee improving', 'Our correspondent packs too much, again']), { city: feature.to })
+    // Taken in turn, so that a one-route airline never reads the same page twice running.
+    const next = (key: string, step: number, options: string[]) => options[(now.turn * step + fnv1a(`${state.seed}|${key}`)) % options.length]!
+    add('feature', 20, next('head', 3, [`${town} within reach`, `A weekend in ${town}`, `Letter from ${town}`, `The road to ${town} is in the sky`, `${town}, by breakfast`,
+      `What to pack for ${town}`, `${town} on a clerk’s wages`, `Lunch in ${town}`, `${town}, and how to say hello there`, `Our correspondent gets lost in ${town}`]),
+      load > 0.9 ? next('full', 2, ['Not a seat to be had, our correspondent reports', 'Standing room only at the check-in desk', 'The waiting list has a waiting list', 'Our correspondent was offered twice the fare for the seat', 'Hats on laps, coats on hats'])
+        : next('deck', 3, ['Our correspondent recommends the window seat', 'Our correspondent finds the coffee improving', 'Our correspondent packs too much, again', 'Room to stretch out, and nobody snored', 'The cheese course is worth the trip']), { city: feature.to })
   }
   if (!stories.length) add('quiet', 1, 'Quiet skies this quarter', 'Little to report, and the paper is thinner for it')
   const seen = new Set<string>()
