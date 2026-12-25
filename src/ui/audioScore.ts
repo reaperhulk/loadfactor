@@ -1,4 +1,4 @@
-// Original generative score: 96-bar arrangements, five era palettes, separate
+// Original generative score: 96-bar arrangements, six era palettes, separate
 // buses, a bounded scheduler and gesture-only AudioContext creation. No assets
 // or network request are needed to make the terminal feel alive.
 import { getScenario } from '../data/scenarios'
@@ -10,6 +10,9 @@ try {
   const saved = JSON.parse(localStorage.getItem(MIX_KEY) ?? '{}') as Partial<AudioMix>
   for (const key of ['music', 'ambience', 'effects'] as const) if (typeof saved[key] === 'number' && Number.isFinite(saved[key])) mix[key] = Math.min(1, Math.max(0, saved[key]!))
 } catch { /* use the authored mix */ }
+// Measured at the default mix: the band averages 40 dB below full scale and a
+// quarter's cue peaks at 16 dB below. The compressor catches anything louder.
+const LEVEL = 1.7
 let context: AudioContext | null = null
 let master: GainNode | null = null
 let duck: GainNode | null = null
@@ -30,26 +33,51 @@ export function setAudioMix(channel: keyof AudioMix, value: number): void {
 export function muteScore(value: boolean): void {
   muted = value
   if (!context || !master) return
-  master.gain.setTargetAtTime(value ? 0 : 0.65, context.currentTime, 0.03)
+  master.gain.setTargetAtTime(value ? 0 : LEVEL, context.currentTime, 0.03)
   if (!value && !document.hidden) void context.resume().catch(() => {})
   if (value) setTimeout(() => { if (muted) suspendScore() }, 60)
 }
-const PALETTES = [
-  { name: 'Departure Lounge · vibraphone & brushed rhythm', bpm: 84, root: 48, tone: 'sine' },
-  { name: 'Night Terminal · electric keys & warm bass', bpm: 88, root: 45, tone: 'triangle' },
-  { name: 'Departure Board · analog arpeggios', bpm: 108, root: 48, tone: 'triangle' },
-  { name: 'Open Horizons · spacious keys & downtempo', bpm: 92, root: 50, tone: 'sine' },
-  { name: 'Red Eye · restrained electronic pulse', bpm: 104, root: 45, tone: 'triangle' },
-] as const
+// One band per era. Chords last two bars and are semitones above the root;
+// bass and lead are played from the chord or from the era's own phrases, so
+// every line agrees with the harmony under it.
+interface Palette {
+  name: string; bpm: number; root: number; tone: OscillatorType
+  chords: readonly (readonly number[])[]
+  bass: readonly (number | null)[] // chord tone on each beat of a bar, null for a rest
+  phrases: readonly (readonly (number | null)[])[] // one note a half bar
+  arp?: readonly number[] // chord tones on every beat, in place of the phrases
+}
+const PALETTES: readonly Palette[] = [
+  { name: 'Departure Lounge · vibraphone & brushed rhythm', bpm: 84, root: 48, tone: 'sine',
+    chords: [[0, 4, 7, 11], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17], [5, 9, 12, 16], [4, 7, 11, 14], [2, 5, 9, 12], [7, 11, 14, 17]],
+    bass: [0, 1, 2, 1], // a walk
+    phrases: [[7, 11, 12, 16, 14, 11, 9, 7], [4, 7, 11, 9, 7, 4, 2, 0], [12, 16, 19, 16, 14, 12, 11, 7], [9, 7, 4, 2, 4, 7, 11, 12]] },
+  { name: 'Night Terminal · electric keys & warm bass', bpm: 88, root: 45, tone: 'triangle',
+    chords: [[0, 3, 7, 10], [5, 8, 12, 15], [-2, 2, 5, 9], [3, 7, 10, 14], [-4, 0, 3, 7], [5, 8, 12, 15], [7, 10, 14, 17], [0, 3, 7, 10]],
+    bass: [0, null, 2, 0],
+    phrases: [[7, 10, 12, null, 10, 7, 5, 3], [12, null, 10, 7, 5, null, 3, 0], [3, 5, 7, 10, null, 7, 5, null], [15, 12, 10, null, 12, 10, 7, 5]] },
+  { name: 'Departure Board · analog arpeggios', bpm: 108, root: 48, tone: 'triangle',
+    chords: [[0, 4, 7, 12], [7, 11, 14, 19], [9, 12, 16, 21], [5, 9, 12, 17], [0, 4, 7, 12], [4, 7, 11, 16], [5, 9, 12, 17], [7, 11, 14, 19]],
+    bass: [0, 0, 0, 2], phrases: [], arp: [0, 2, 3, 1, 2, 3, 1, 2] },
+  { name: 'Open Horizons · spacious keys & downtempo', bpm: 92, root: 50, tone: 'sine',
+    chords: [[0, 4, 7, 14], [-3, 0, 4, 11], [5, 9, 12, 16], [7, 12, 14, 19], [0, 4, 7, 14], [4, 7, 11, 14], [5, 9, 12, 16], [2, 5, 9, 12]],
+    bass: [0, null, null, 2],
+    phrases: [[14, null, 12, null, 7, null, 9, null], [16, 14, null, 12, null, null, 7, null], [7, null, 9, 12, null, 14, null, null], [19, null, 16, null, 14, 12, null, null]] },
+  { name: 'Red Eye · restrained electronic pulse', bpm: 104, root: 45, tone: 'triangle',
+    chords: [[0, 3, 7, 12], [-4, 0, 3, 8], [3, 7, 10, 15], [-2, 2, 5, 10], [0, 3, 7, 12], [5, 8, 12, 17], [-4, 0, 3, 8], [-2, 2, 5, 10]],
+    bass: [0, 0, 0, 0], phrases: [], arp: [0, 1, 2, 3, 2, 1, 3, 2] },
+  { name: 'Golden Hour · soft keys & tape drums', bpm: 78, root: 53, tone: 'sine',
+    chords: [[0, 4, 7, 11], [4, 7, 11, 14], [-3, 0, 4, 7], [2, 5, 9, 12], [5, 9, 12, 16], [4, 7, 11, 14], [2, 5, 9, 12], [7, 12, 14, 17]],
+    bass: [0, null, 0, 2],
+    phrases: [[11, null, 14, 12, null, 7, null, 9], [16, null, 14, null, 11, 12, null, null], [7, 9, null, 12, null, 14, 11, null], [null, 12, 11, 7, null, 4, null, 7]] },
+]
 function desiredEra(): number {
   const s = getSession()?.state
   const year = s ? getScenario(s.scenario).startYear + Math.floor(s.turn / 4) : 1960
-  return year < 1970 ? 0 : year < 1985 ? 1 : year < 1995 ? 2 : year < 2005 ? 3 : 4
+  return year < 1970 ? 0 : year < 1985 ? 1 : year < 1995 ? 2 : year < 2005 ? 3 : year < 2020 ? 4 : 5
 }
 export function audioTheme(): string { return PALETTES[desiredEra()]!.name }
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12)
-const CHORDS = [[0, 4, 7, 11], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17], [5, 9, 12, 16], [4, 7, 11, 14], [2, 5, 9, 12], [7, 11, 14, 17]]
-const MELODIES = [[7, 11, 12, 16, 14, 11, 9, 7], [4, 7, 11, 9, 7, 4, 2, 0], [12, 16, 19, 16, 14, 12, 11, 7], [9, 7, 4, 2, 4, 7, 11, 12]]
 function tone(freq: number, at: number, duration: number, peak: number, type: OscillatorType, channel: keyof AudioMix): void {
   if (!context || !buses || voices >= 72 || mix[channel] === 0) return
   const c = context, oscillator = c.createOscillator(), envelope = c.createGain()
@@ -112,18 +140,23 @@ function schedule(): void {
     }
     const palette = PALETTES[era]!, step = 60 / palette.bpm
     const section = Math.floor(beat / 32) % 12, bar = Math.floor(beat / 4)
-    const chord = CHORDS[(Math.floor(bar / 2) + Math.floor(section / 4)) % CHORDS.length]!
+    const chord = palette.chords[(Math.floor(bar / 2) + Math.floor(section / 4)) % palette.chords.length]!
     const state = getSession()?.state, airline = state?.airlines[viewSeat()]
     const tense = Boolean(airline && (airline.cash < (airline.history.at(-1)?.costs ?? 0) || (airline.history.at(-1)?.profit ?? 0) < 0))
     const root = palette.root + (tense ? -3 : 0)
     if (beat % 8 === 0) for (const note of chord.slice(0, 3)) tone(hz(root + note + 12), nextBeat, step * 5, 0.035, 'sine', 'music')
-    if (beat % 2 === 0) tone(hz(root + (beat % 4 === 0 ? chord[0]! : chord[2]!) - 12), nextBeat, step * 1.3, 0.09, 'triangle', 'music')
+    const low = palette.bass[beat % 4]
+    // Off the first beat the bass steps back, or four to the bar would plod.
+    if (low !== null && low !== undefined) tone(hz(root + chord[low]! - (root + chord[low]! < 45 ? 0 : 12)), nextBeat, step * (palette.bass[(beat + 1) % 4] === null ? 1.9 : 0.95), beat % 4 === 0 ? 0.09 : 0.06, 'triangle', 'music')
     // A breathing phrase every fourth section prevents a relentless melody.
-    if (section % 4 !== 3 && (beat % 2 === 0 || era === 2 || era === 4)) {
-      const melody = MELODIES[(section + Math.floor(bar / 8)) % MELODIES.length]!
-      const n = melody[Math.floor(beat / (era === 2 ? 1 : 2)) % melody.length]!
-      tone(hz(root + n + 24), nextBeat + (beat % 2 ? step * 0.08 : 0), step * (era === 0 ? 1.5 : 0.8), 0.045, palette.tone, 'music')
-      if (era === 0) tone(hz(root + n + 36), nextBeat, step * 0.4, 0.008, 'sine', 'music')
+    if (section % 4 !== 3) {
+      const phrase = palette.phrases[(section + Math.floor(bar / 8)) % Math.max(1, palette.phrases.length)]
+      // An arpeggio climbs an octave in every other section.
+      const n = palette.arp ? chord[palette.arp[beat % palette.arp.length]!]! - (section % 2 ? 0 : 12) : beat % 2 === 0 ? phrase![Math.floor(beat / 2) % phrase!.length]! : null
+      if (n !== null) {
+        tone(hz(root + n + 24), nextBeat, step * (era === 0 ? 1.5 : era === 3 || era === 5 ? 2.4 : 0.8), 0.045, palette.tone, 'music')
+        if (era === 0 || era === 3 || era === 5) tone(hz(root + n + 36), nextBeat, step * 0.4, 0.008, 'sine', 'music')
+      }
     }
     if (era >= 2 && beat % 4 === 0) tone(55, nextBeat, 0.14, 0.12, 'sine', 'music')
     if (tense && beat % 2 === 1) tone(hz(root - 12), nextBeat, 0.15, 0.045, 'triangle', 'music')
@@ -144,7 +177,7 @@ export function unlockScore(): void {
   if (typeof AudioContext === 'undefined' || document.hidden || muted) return
   if (!context) {
     context = new AudioContext()
-    master = context.createGain(); master.gain.value = muted ? 0 : 0.65
+    master = context.createGain(); master.gain.value = muted ? 0 : LEVEL
     const compressor = context.createDynamicsCompressor()
     compressor.threshold.value = -16; compressor.ratio.value = 5
     master.connect(compressor).connect(context.destination)
