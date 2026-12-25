@@ -9,6 +9,7 @@
 // Every function is pure: (state, airlineIdx, dials) → Command[] computed
 // against the given snapshot. Callers decide when to apply and in what order.
 
+import { careerQuarters } from './encore'
 import { baseCandidates, baseCost, officesAt } from './bases'
 import { barredBy, pactQuote } from './pacts'
 import { PROJECTS, type ProjectId } from '../data/projects'
@@ -408,7 +409,7 @@ export function takeoverCommands(
 // books must be less than the slot fees it would take to rebuild its airport
 // positions, with at least TAKEOVER_MIN_HORIZON quarters left to use them.
 export function takeoverPaysFor(state: GameState, target: Airline, price: number): boolean {
-  if (getScenario(state.scenario).quarters - state.turn < TAKEOVER_MIN_HORIZON) return false
+  if (careerQuarters(state) - state.turn < TAKEOVER_MIN_HORIZON) return false
   let slotValue = 0
   for (const city of Object.keys(target.slots).sort()) {
     if (city === target.hq) continue
@@ -693,7 +694,7 @@ export function terminalCommands(
 ): Command[] {
   if ((state.rulesVersion ?? 1) < 6) return []
   const airline = state.airlines[idx]!
-  if (getScenario(state.scenario).quarters - state.turn < TERMINAL_MIN_HORIZON) return []
+  if (careerQuarters(state) - state.turn < TERMINAL_MIN_HORIZON) return []
   if (airline.cash < cashBufferFor(airline) * 4) return []
   const city = slotTarget(state, idx, dials, 'fund')
   if (city === null || airline.cash < terminalCost(state, city) + cashBufferFor(airline) * 4) return []
@@ -708,7 +709,7 @@ export function projectCommands(state: GameState, idx: number, bufferMult = 2): 
   const airline = state.airlines[idx]!
   if (airline.projects?.building || airline.history.length < 4) return []
   const spare = airline.cash - cashBufferFor(airline) * bufferMult
-  const left = getScenario(state.scenario).quarters - state.turn
+  const left = careerQuarters(state) - state.turn
   let best: ProjectId | null = null
   let bestPayback = Infinity
   for (const def of PROJECTS) {

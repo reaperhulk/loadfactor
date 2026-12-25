@@ -2,9 +2,9 @@
 // another. Management cost grows with the square of the routes one office runs
 // (ROUTE_OVERHEAD_QUAD), so splitting them between offices is the way a large
 // airline keeps growing, and where it splits them is the decision.
+import { careerQuarters } from './encore'
 import { distanceKm, getCity, isCity } from '../data/cities'
 import { BASE_COST_K, BASE_MIN_KM, BASE_MIN_ROUTES, BASE_QUARTERS } from '../data/constants'
-import { getScenario } from '../data/scenarios'
 import { inflationBp } from './market'
 import type { Airline, GameEvent, GameState } from './types'
 
@@ -58,7 +58,7 @@ export function baseBlocked(state: GameState, airline: Airline, city: string): s
   if (routesTouching(airline, city) < BASE_MIN_ROUTES) return `a base needs ${BASE_MIN_ROUTES} of your routes to run`
   const near = [airline.hq, ...bases.map((b) => b.city)].find((c) => distanceKm(c, city) < BASE_MIN_KM)
   if (near) return `too close to your office at ${getCity(near).name}`
-  if (state.turn + BASE_QUARTERS >= getScenario(state.scenario).quarters) return 'would not open before the career ends'
+  if (state.turn + BASE_QUARTERS >= careerQuarters(state)) return 'would not open before the career ends'
   if (airline.cash < baseCost(state, airline)) return 'insufficient cash'
   return null
 }

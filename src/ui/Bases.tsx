@@ -1,9 +1,9 @@
 // Second bases (rules 10): where a network too big for one head office could
 // open another, as posters of the cities that qualify.
+import { careerQuarters } from '../engine/encore'
 import { useMemo } from 'react'
 import { getCity } from '../data/cities'
 import { BASE_COST_K, BASE_DEMAND_BP, BASE_MIN_KM, BASE_MIN_ROUTES, BASE_QUARTERS } from '../data/constants'
-import { getScenario } from '../data/scenarios'
 import type { GameState } from '../engine'
 import { baseBlocked, baseCandidates, baseCost, officeLoads, officesAt } from '../engine/bases'
 import { forecastBase } from '../engine/forecast'
@@ -14,7 +14,7 @@ import { dispatch, viewSeat } from './session'
 
 export function Bases({ state, active }: { state: GameState; active: boolean }) {
   const seat = viewSeat(), airline = state.airlines[seat]!, bases = airline.bases ?? []
-  const left = getScenario(state.scenario).quarters - state.turn
+  const left = careerQuarters(state) - state.turn
   const sites = useMemo(() => {
     if (!active || !airline.history.length) return []
     const now = planningForecast(state, seat).profit

@@ -8,6 +8,7 @@
 // against. They are offered to the PLAYER only: rivals are policy-driven and
 // have no way to weigh a gamble, and a coin-flip AI answer would be noise.
 
+import { careerQuarters } from './encore'
 import { CITIES, REGION_NAMES, distanceKm, getCity, pairKey } from '../data/cities'
 import { catalogFor, getAircraftType, typesOnSale } from '../data/aircraft'
 import { AIRLIFT_CAPACITY_BP_V7, AIRLIFT_FEE_BP_V7, AIRLIFT_OFFER_MAX_LF_BP_V7, OFFICIAL_CARRIER_MAX_LF_BP_V7, AIRLIFT_CAPACITY_BP_V6, OFFICIAL_CARRIER_DEMAND_BP_V6, AI_MIN_ROUTE_KM, EARLY_DELIVERY_PREMIUM_BP, FLEET_SALE_PRICE_BP, OFFER_EVERY_QUARTERS_V5, ROUTE_RIGHTS_QUARTERS, STRIKE_CAPACITY_BP } from '../data/constants'
@@ -28,7 +29,6 @@ import {
   OFFER_GAMES_LEAD_QUARTERS,
   OFFER_SLOTS_GRANTED,
 } from '../data/constants'
-import { getScenario } from '../data/scenarios'
 import { STANDING_DECLINE } from '../data/pacts'
 import { shiftStanding } from './pacts'
 import { chanceBp, fnv1a, nextInt } from './rng'
@@ -198,7 +198,7 @@ export function launchOffers(state: GameState, events: GameEvent[]): void {
   const type = catalogFor(state.rulesVersion).find((t) => t.availableFrom === next)
   // The first delivery has to leave time to fly it.
   const due = state.turn + 5
-  if (!type || due + LAUNCH_SLIP_QUARTERS + 4 > getScenario(state.scenario).quarters) return
+  if (!type || due + LAUNCH_SLIP_QUARTERS + 4 > careerQuarters(state)) return
   const each = Math.floor((type.price * (10000 - LAUNCH_DISCOUNT_BP)) / 10000)
   for (const airline of state.airlines) {
     if (airline.controller !== 'player' || airline.bankrupt) continue

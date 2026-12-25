@@ -23,6 +23,7 @@ import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useRef, useState
 import { catalogFor, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
 import { nextMark } from '../data/medals'
+import { careerQuarters } from '../engine/encore'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { netWorth, networkCities, objectiveQualified, objectiveScore, quarterOf, yearOf, isGrounded } from '../engine/queries'
 import { nextExpansion } from '../engine/slots'
@@ -323,7 +324,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
     <SaveWarning />
     <header className="app-header" data-testid="app-header">
       <div className="airline-brand"><Icon name="aircraft" /><div><h1 title={player.name}>{player.name}</h1><small>Load Factor</small></div></div>
-      <span className="app-date"><span data-testid="date">{yearOf(state)} Q{quarterOf(state)}</span><small data-testid="race-clock">{Math.max(0, scenario.quarters - state.turn)}q left</small></span>
+      <span className="app-date"><span data-testid="date">{yearOf(state)} Q{quarterOf(state)}</span><small data-testid="race-clock">{Math.max(0, careerQuarters(state) - state.turn)}q left</small></span>
       {/* Not a separate inbox: the Desk is where new items live. The button
           says so, and lands on the Desk's heading. */}
       <button className="inbox-button" data-testid="open-inbox" aria-label={attentionCount ? `Desk · ${attentionCount} new` : 'Desk'} title="Go to the Desk. The count is what is new since your last visit; opening the Desk marks it as seen." onClick={() => { setTab('desk'); requestAnimationFrame(() => document.getElementById('desk-heading')?.focus()) }}><Icon name="inbox" /><span>Desk</span>{attentionCount > 0 && <b aria-hidden="true">{attentionCount} new</b>}</button>

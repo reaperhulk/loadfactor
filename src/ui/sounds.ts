@@ -30,6 +30,7 @@ export function setMuted(value: boolean): void {
 function soundFor(events: GameEvent[]): string | null {
   // Loudest moment wins; one jingle per engine call.
   for (const e of events) {
+    if (e.type === 'encore_ended') return 'victory'
     if (e.type === 'game_over') return e.result === 'won' ? 'victory' : 'defeat'
   }
   for (const e of events) {

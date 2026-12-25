@@ -1,8 +1,8 @@
 // The management team (rules 12): three chairs at the table, and this year's
 // people looking for one, each with what they would do to this very network.
+import { careerQuarters } from '../engine/encore'
 import { useMemo } from 'react'
 import { EXEC_REVIEW_QUARTERS, EXEC_SEATS, EXEC_SEVERANCE_QUARTERS, EXEC_TERM_QUARTERS, getExecRole, SKILL_NAMES, type ExecRole, type ExecSkill } from '../data/executives'
-import { getScenario } from '../data/scenarios'
 import type { Executive, GameState } from '../engine'
 import { candidatesFor, dismissalCost, execPay, hireBlocked } from '../engine/executives'
 import { forecastExec, forecastWithout } from '../engine/forecast'
@@ -40,7 +40,7 @@ export function TeamPanel({ state, active }: { state: GameState; active: boolean
     ])
   }, [state, seat, active, flown, modern])
   if (!modern) return <section data-testid="team"><div className="page-heading"><h2>Your team</h2></div><p className="hint">This career began under earlier rules, before airlines had a management team. New careers can hire one.</p></section>
-  const left = getScenario(state.scenario).quarters - state.turn, planning = state.phase === 'planning'
+  const left = careerQuarters(state) - state.turn, planning = state.phase === 'planning'
   const nextYear = 5 - quarterOf(state)
   return (
     <section className="team-page" data-testid="team">

@@ -9,14 +9,14 @@ import { getProject } from '../data/projects'
 import { useEffect, useRef, useState } from 'react'
 import { catalogFor, getAircraftType } from '../data/aircraft'
 import { getCity, pairKey } from '../data/cities'
-import { ROUTE_SPOOL_BP } from '../data/constants'
+import { ENCORE_QUARTERS, ROUTE_SPOOL_BP } from '../data/constants'
 import { WORLD_EVENTS_V5 } from '../data/events'
 import type { GameEvent, GameState } from '../engine'
 import { quarterOf, yearOf } from '../engine/queries'
 import { execPerson } from './bosses'
 import { getLivery, viewSeat } from './session'
 import { article, shipName } from './shipNames'
-import { money } from './format'
+import { money, plural } from './format'
 
 export interface Toast {
   id: number
@@ -316,6 +316,12 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
         break
       case 'strike_hit':
         if (e.airline === viewSeat()) out.push({ kind: 'error', icon: '✊', text: `Strike at ${e.city}: ${e.trips} round trips cancelled this quarter` })
+        break
+      case 'flew_on':
+        out.push({ kind: 'event', icon: '🛫', text: `The score is settled. ${plural(e.quarters / 4, 'more year')} for the love of it` })
+        break
+      case 'encore_ended':
+        out.push({ kind: 'victory', icon: '🛬', text: `${plural(ENCORE_QUARTERS / 4, 'more year')} in the book` })
         break
       case 'game_over':
         out.push(

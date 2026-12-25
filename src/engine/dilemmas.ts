@@ -1,9 +1,9 @@
 // Dilemmas (rules 16, data/dilemmas.ts). At most one is open at a time, for
 // human airlines only. Which one, when and where hash from the seed, and so
 // does how a gamble falls: taking the answer back does not roll it again.
+import { careerQuarters } from './encore'
 import { DILEMMAS, DILEMMA_EVERY, DILEMMA_FROM_TURN, DILEMMA_OPEN_QUARTERS, getDilemma, type DilemmaEffects } from '../data/dilemmas'
 import { REPUTATION_MIN_BP } from '../data/constants'
-import { getScenario } from '../data/scenarios'
 import { shiftStanding } from './pacts'
 import { fnv1a } from './rng'
 import type { Airline, GameEvent, GameState } from './types'
@@ -58,7 +58,7 @@ export function postDilemmas(state: GameState, turn: number, events: GameEvent[]
     const open = airline.dilemma
     if (open && (open.chosen !== undefined || turn >= open.sinceTurn + DILEMMA_OPEN_QUARTERS)) delete airline.dilemma
     const year = Math.floor(turn / DILEMMA_EVERY)
-    if (airline.dilemma || turn < DILEMMA_FROM_TURN || turn >= getScenario(state.scenario).quarters) continue
+    if (airline.dilemma || turn < DILEMMA_FROM_TURN || turn >= careerQuarters(state)) continue
     if (turn !== year * DILEMMA_EVERY + (roll(state, airline, `when${year}`) % DILEMMA_EVERY)) continue
     const cities = [...new Set(airline.routes.filter((r) => r.lastPax > 0).flatMap((r) => [r.from, r.to]))].filter((c) => c !== airline.hq).sort()
     if (cities.length === 0) continue

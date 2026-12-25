@@ -346,7 +346,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
         const me = state.airlines[viewSeat()]!
         const h = me.history
         const remaining = scenario.quarters - state.turn
-        if (h.length < 8 || remaining <= 0) return null
+        if (h.length < 8 || remaining <= 0 || state.encore) return null
         const now = objectiveScore(me, scenario.objective.kind)
         const then = objectiveScoreAt(me, scenario.objective.kind, h.length - 7)
         const slope = Math.floor((now - then) / 7)

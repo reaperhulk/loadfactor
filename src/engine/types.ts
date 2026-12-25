@@ -405,6 +405,7 @@ export interface GameState {
   world: WorldState
   airlines: Airline[]
   titles?: Partial<Record<TitleId, HeldTitle>> // rules 15
+  encore?: { quarters: number; result: 'won' | 'lost' } // years flown past the era, and the verdict that stands
 }
 
 // Player actions. Serializable, validated by applyCommand; invalid commands
@@ -464,6 +465,7 @@ export type Command =
   | { type: 'release_slots'; city: string; count: number }
   | { type: 'take_loan'; amount: number }
   | { type: 'repay_loan'; loanId: number; amount: number }
+  | { type: 'fly_on' }
   | { type: 'end_quarter' }
 
 // Observable effects — the only channel out of the engine. The UI report,
@@ -559,6 +561,8 @@ export type GameEvent =
   | { type: 'aircraft_grounded'; airline: number; aircraftId: number; aircraftType: string; quarters: number; repairK: number }
   | { type: 'milestone_reached'; airline: number; label: string; pctOfTarget: number }
   | { type: 'game_over'; result: 'won' | 'lost'; reason: string }
+  | { type: 'flew_on'; airline: number; quarters: number }
+  | { type: 'encore_ended'; airline: number }
 
 export interface EngineResult {
   state: GameState

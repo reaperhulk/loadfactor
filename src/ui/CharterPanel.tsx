@@ -1,10 +1,10 @@
 // The charter board (rules 14): three jobs that each want a whole aircraft.
+import { careerQuarters } from '../engine/encore'
 import { lazy, Suspense, useState } from 'react'
 import { getAircraftType } from '../data/aircraft'
 import { CHARTER_FROM_TURN, CHARTER_MAX, type CharterKind } from '../data/charters'
 import { getCity } from '../data/cities'
 import { CABIN_REFIT_COST_BP } from '../data/constants'
-import { getScenario } from '../data/scenarios'
 import type { GameState } from '../engine'
 import { charterBlocked, charterBoard, charterMisfit, chartersRunning, type CharterJob } from '../engine/charters'
 import { cabinSeats, isGrounded } from '../engine/queries'
@@ -37,7 +37,7 @@ function Job({ state, job, onAircraft }: { state: GameState; job: CharterJob; on
     return { a, route, earns: Math.floor((route.lastRevenue - route.lastCost) / share) }
   }).sort((x, y) => x.earns - y.earns)[0]
   const refit = !fits.length && job.kind.cabin ? airline.fleet.find((a) => a.routeId === null && !a.charter && !charterMisfit(job, { ...a, cabin: job.kind.cabin! })) : undefined
-  const last = getScenario(state.scenario).quarters - state.turn
+  const last = careerQuarters(state) - state.turn
   return (
     <article className={`charter-job ${taken ? 'charter-gone' : ''}`} data-testid={`charter-${job.id}`}>
       <PosterBand cityId={job.to} />

@@ -1,3 +1,4 @@
+import { careerQuarters } from './encore'
 import { clonePlain } from './clone'
 import { updateCustomerIdentity } from './customerIdentity'
 import { summarizeFlows } from './flows'
@@ -562,6 +563,12 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   } else if (player.insolventQuarters >= INSOLVENCY_QUARTERS_TO_FAIL) {
     state.phase = 'lost'
     events.push({ type: 'game_over', result: 'lost', reason: 'bankruptcy' })
+  } else if (state.encore) {
+    // The era's verdict was given years ago and stands.
+    if (state.turn + 1 >= careerQuarters(state)) {
+      state.phase = state.encore.result
+      events.push({ type: 'encore_ended', airline: 0 })
+    }
   } else if (state.turn + 1 >= scenario.quarters) {
     // Scored on the ERA's own measure, not always net worth (PLAN §2.4):
     // finish #1 among the live airlines AND clear the qualifying bar.

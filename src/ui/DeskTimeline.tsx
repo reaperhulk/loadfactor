@@ -1,7 +1,7 @@
+import { careerQuarters } from '../engine/encore'
 import { getCity } from '../data/cities'
 import type { GameState } from '../engine'
 import { getAircraftType } from '../data/aircraft'
-import { getScenario } from '../data/scenarios'
 import { EXEC_REVIEW_QUARTERS, EXEC_TERM_QUARTERS, getExecRole } from '../data/executives'
 import { execPerson } from './bosses'
 import { getProject } from '../data/projects'
@@ -27,7 +27,7 @@ export function DeskTimeline({ state, onTab }: { state: GameState; onTab:(page:W
   for(const city of new Set([...Object.keys(a.slots),...a.slotRequests.map((r)=>r.city)])) { const e=nextExpansion(state,city);if(e.quartersAway<=8) programmes.set(e.quartersAway,[...(programmes.get(e.quartersAway) ?? []),{city,slots:e.slots}]) }
   // Airports that build in the same quarter share one line.
   for(const [quarters,list] of programmes) { const names=list.map((x)=>x.city).sort();entries.push({key:`airport-${names[0]}`,in:quarters,title:list.length===1 ? `${names[0]} adds ${plural(list[0]!.slots,'slot')}` : `${names.slice(0,4).join(', ')}${names.length>4 ? ` and ${names.length-4} more` : ''} add slots`,detail:'Airport capacity programme',page:'airports'}) }
-  const left=getScenario(state.scenario).quarters-state.turn // nothing after the last quarter matters
+  const left=careerQuarters(state)-state.turn // nothing after the last quarter matters
   entries.splice(0,entries.length,...entries.filter((e)=>e.in<left))
   entries.sort((x,y)=>x.in-y.in || x.key.localeCompare(y.key))
   const date=(q:number)=>{const quarter=quarterOf(state)-1+q;return `${yearOf(state)+Math.floor(quarter/4)} Q${quarter%4+1}`}

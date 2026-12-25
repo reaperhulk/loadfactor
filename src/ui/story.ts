@@ -84,6 +84,7 @@ export function careerStory(state: GameState, archive: readonly StoryQuarter[], 
     else add(i, 78, 'bad', 'The lead slips away', lead[i] === null ? 'Nobody saw it coming' : `${state.airlines[lead[i]!]!.name} goes in front, and stays there`)
     break
   }
+  if (state.encore) add(getScenario(state.scenario).quarters - 1, 95, state.encore.result === 'won' ? 'good' : 'plain', `${getScenario(state.scenario).name} is ${state.encore.result === 'won' ? 'won' : 'over'}`, 'The score was settled, and the airline flew on')
   // One moment a quarter, the weightiest; then the best few, in order.
   const byTurn = new Map<number, Chapter>()
   for (const c of chapters) if ((byTurn.get(c.turn)?.weight ?? -1) < c.weight) byTurn.set(c.turn, c)

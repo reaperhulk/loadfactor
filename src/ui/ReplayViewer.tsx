@@ -4,6 +4,7 @@ import { rulesOf } from '../engine/version'
 // at every quarter boundary; the viewer then just scrubs snapshots.
 
 import { useEffect, useMemo, useState } from 'react'
+import { ENCORE_QUARTERS } from '../data/constants'
 import { getScenario } from '../data/scenarios'
 import { applyCommandBatchFor, newGame, type GameEvent, type GameState, type Replay } from '../engine'
 import { objectiveScore, objectiveScoreAt, quarterOf, yearOf } from '../engine/queries'
@@ -37,6 +38,12 @@ function headlinesFor(state: GameState, events: GameEvent[]): string[] {
         break
       case 'slots_granted':
         if (e.airline === 0) out.push(`🤝 won slots at ${e.city}`)
+        break
+      case 'flew_on':
+        out.push(`🛫 ${name(e.airline)} keeps flying after the final score`)
+        break
+      case 'encore_ended':
+        out.push(`🛬 ${name(e.airline)} puts ${ENCORE_QUARTERS / 4} more years in the book`)
         break
       case 'game_over':
         out.push(e.result === 'won' ? `🏆 ${e.reason}` : `🕯️ ${e.reason}`)

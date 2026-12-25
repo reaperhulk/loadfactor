@@ -1,9 +1,9 @@
 // Company projects (rules 8, data/projects.ts): prices, effects, and the
 // quarter's construction. Pure reads plus two in-place mutators for the
 // command validator and the turn.
+import { careerQuarters } from './encore'
 import { getProject, PROJECTS, type ProjectDef, type ProjectEffect, type ProjectId } from '../data/projects'
 import { BASE_DEMAND_BP } from '../data/constants'
-import { getScenario } from '../data/scenarios'
 import { RIVALRY } from '../data/rivalry'
 import { execValue } from './executives'
 import { inflationBp } from './market'
@@ -22,7 +22,7 @@ export function projectBlocked(state: GameState, airline: Airline, id: ProjectId
   if (airline.projects?.building) return 'another project is under construction'
   if (stage > def.stages.length) return 'already complete'
   if (yearOf(state) < def.availableFrom) return `not possible before ${def.availableFrom}`
-  if (state.turn + def.stages[stage - 1]!.quarters >= getScenario(state.scenario).quarters) return 'would not open before the career ends'
+  if (state.turn + def.stages[stage - 1]!.quarters >= careerQuarters(state)) return 'would not open before the career ends'
   if (airline.cash < projectCost(state, id, stage)) return 'insufficient cash'
   return null
 }

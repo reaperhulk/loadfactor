@@ -449,3 +449,9 @@ export const AIRLIFT_FEE_BP_V7 = 3500
 export const AIRLIFT_OFFER_MAX_LF_BP_V7 = 9000
 // The official-carrier deal is offered only where there are seats to sell.
 export const OFFICIAL_CARRIER_MAX_LF_BP_V7 = 9000
+
+// Flying on after the final score: years are added in blocks, up to a cap
+// that keeps replays quick and stays inside the aircraft catalog's calendar.
+export const ENCORE_QUARTERS = 20
+export const ENCORE_MAX_QUARTERS = 160
+export const ENCORE_MAX_YEAR = 2046

@@ -531,7 +531,7 @@ export function dispatch(command: Command): GameEvent[] {
   const { state, events } = applyCommandFor(session.state, seat, command)
   // Fame and achievements are solo concepts: a hot-seat or link game has no
   // single "the player" to credit.
-  if (session.mode === 'solo' && wasPlanning && state.phase !== 'planning') recordFame(state)
+  if (session.mode === 'solo' && wasPlanning && state.phase !== 'planning' && !state.encore) recordFame(state)
   const unlocks = session.mode === 'solo' ? checkAchievements(state, events) : []
   const resolved =
     command.type === 'end_quarter' &&

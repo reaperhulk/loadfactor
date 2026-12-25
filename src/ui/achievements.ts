@@ -115,7 +115,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     icon: '🥇',
     name: 'Gold standard',
     desc: 'Win any career with a gold medal',
-    test: (s) => s.phase === 'won' && medalFor(s.scenario, objectiveOf(s.scenario, s.rulesVersion).target, objectiveScore(s.airlines[0]!, getScenario(s.scenario).objective.kind)) === 'gold',
+    test: (s) => !s.encore && s.phase === 'won' && medalFor(s.scenario, objectiveOf(s.scenario, s.rulesVersion).target, objectiveScore(s.airlines[0]!, getScenario(s.scenario).objective.kind)) === 'gold',
   },
   {
     id: 'handshake',
@@ -144,7 +144,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     icon: '🔥',
     name: 'The hard way',
     desc: 'Win a career against fierce rivals',
-    test: (s) => s.phase === 'won' && s.rivalry === 'fierce',
+    test: (s) => !s.encore && s.phase === 'won' && s.rivalry === 'fierce',
   },
   {
     id: 'for_hire',
@@ -257,7 +257,7 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     icon: '🏆',
     name: 'Tycoon',
     desc: 'Win any scenario',
-    test: (s) => s.phase === 'won',
+    test: (s) => !s.encore && s.phase === 'won',
   },
 ]
 

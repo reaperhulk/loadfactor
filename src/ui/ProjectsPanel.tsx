@@ -1,9 +1,9 @@
 // Company projects (rules 8): the home field on top, then one card per
 // programme with what the next stage would do to this very network.
+import { careerQuarters } from '../engine/encore'
 import { useMemo } from 'react'
 import { PROJECTS, type ProjectDef } from '../data/projects'
 import { getCity } from '../data/cities'
-import { getScenario } from '../data/scenarios'
 import type { GameState } from '../engine'
 import { forecastProject } from '../engine/forecast'
 import { projectBlocked, projectCost, projectStage } from '../engine/projects'
@@ -31,7 +31,7 @@ const dateAt = (state: GameState, turn: number) => `${yearOf({ ...state, turn })
 export function ProjectsPanel({ state, active }: { state: GameState; active: boolean }) {
   const seat = viewSeat(), airline = state.airlines[seat]!, building = airline.projects?.building
   const home = getCity(airline.hq).name
-  const left = getScenario(state.scenario).quarters - state.turn
+  const left = careerQuarters(state) - state.turn
   const flown = airline.history.length > 0 && airline.routes.length > 0
   const gains = useMemo(() => {
     if (!active || !flown) return null

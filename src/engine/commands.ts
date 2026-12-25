@@ -30,6 +30,7 @@ import {
   HEDGE_HALF_COVER_PRICE_BP_V7,
 } from '../data/constants'
 import { buyLot, buyLotBlocked, lotsHeld, sellLot } from './airports'
+import { flyOn, flyOnBlocked } from './encore'
 import { answerBlocked, answerDilemma } from './dilemmas'
 import { charterBlocked, takeCharter } from './charters'
 import { dismissalCost, dismissExec, hireBlocked, hireExec } from './executives'
@@ -86,6 +87,10 @@ export function hedgePremium(state: GameState, airline: Airline, quarters: numbe
 export function applyPlanningCommand(state: GameState, airlineIdx: number, command: Command): Applied {
   const airline = state.airlines[airlineIdx]
   if (!airline) return reject(airlineIdx, command, 'no such airline')
+  if (command.type === 'fly_on') {
+    const blocked = airlineIdx === 0 ? flyOnBlocked(state) : 'only a solo career can fly on'
+    return blocked ? reject(airlineIdx, command, blocked) : { events: [flyOn(state)] }
+  }
   if (state.phase !== 'planning') return reject(airlineIdx, command, 'game is over')
   if (airline.bankrupt) return reject(airlineIdx, command, 'airline is bankrupt')
 

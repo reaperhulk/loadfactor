@@ -3,13 +3,14 @@
 // has come to like you will sell too, for its worth, years of its earnings and
 // a premium its owner's temperament sets. One function answers both the
 // command and the screen, so a price shown is a price honoured.
+import { careerQuarters } from './encore'
 import { distanceKm } from '../data/cities'
 import {
   BASE_COST_K, BASE_MIN_KM, BASE_MIN_ROUTES, ENTRANT_GRACE_QUARTERS, MERGER_CLOSING_QUARTERS, MERGER_EARNINGS_QUARTERS, MERGER_GAP_QUARTERS,
   MERGER_SHARE_MAX_BP, TAKEOVER_BASE_K, TAKEOVER_PREMIUM_BP,
 } from '../data/constants'
 import { MERGER_TERMS } from '../data/pacts'
-import { getScenario, type RivalPersonality } from '../data/scenarios'
+import { type RivalPersonality } from '../data/scenarios'
 import { partnerEase } from './executives'
 import { routesTouching } from './bases'
 import { standingOf } from './pacts'
@@ -63,7 +64,7 @@ export function takeoverQuote(state: GameState, seat: number, targetId: number):
   const shareBp = total > 0 ? Math.floor(((boardings(airline) + boardings(target)) * 10000) / total) : 10000
   const wait = (reason: string) => no(reason, { kind: 'merger', priceK, needs, shareBp })
   if (young !== null) return wait('it has only just started')
-  if (state.turn + MERGER_CLOSING_QUARTERS >= getScenario(state.scenario).quarters) return wait('the lawyers could not finish before the career ends')
+  if (state.turn + MERGER_CLOSING_QUARTERS >= careerQuarters(state)) return wait('the lawyers could not finish before the career ends')
   if (airline.mergedTurn !== undefined && state.turn - airline.mergedTurn < MERGER_GAP_QUARTERS) return wait(`your last merger needs ${MERGER_GAP_QUARTERS - (state.turn - airline.mergedTurn)} more quarters to settle`)
   if (worth >= netWorth(airline)) return wait('it is worth more than you are')
   if (standingOf(target, seat) < needs) return wait(`standing must reach ${needs}`)

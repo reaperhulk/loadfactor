@@ -120,6 +120,8 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return e.airline === viewSeat()
         ? `Quarter closed: revenue ${money(e.revenue)}, profit ${money(e.profit)}, net worth ${money(e.netWorth)}`
         : null
+    case 'encore_ended':
+      return 'Another five years in the book'
     case 'game_over':
       return e.result === 'won' ? `VICTORY: ${e.reason}` : `DEFEAT: ${e.reason}`
     default:

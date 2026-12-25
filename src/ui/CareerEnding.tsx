@@ -3,6 +3,8 @@
 import { lazy, Suspense, useMemo } from 'react'
 import { ACHIEVEMENTS } from './achievements'
 import { getAircraftType } from '../data/aircraft'
+import { careerQuarters, flyOnBlocked } from '../engine/encore'
+import { ENCORE_QUARTERS } from '../data/constants'
 import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
 import { medalWon, nextMark } from '../data/medals'
 import { MedalArt } from './MedalArt'
@@ -17,7 +19,7 @@ import { EraScene } from './EraScene'
 import { copyText, count, money, objectiveValue, plural } from './format'
 import { rivalColor } from './mapStyle'
 import { randomSeed } from './seeds'
-import { getChallengeTarget, getLivery, getPlayerColor, getReplay, getSession, reset, startGame, viewSeat } from './session'
+import { dispatch, getChallengeTarget, getLivery, getPlayerColor, getReplay, getSession, reset, startGame, viewSeat } from './session'
 import { RaceChart } from './Sparkline'
 import { article, shipName } from './shipNames'
 import { careerStory, epitaph } from './story'
@@ -33,6 +35,8 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
   const ranked = [...state.airlines].sort((a, b) =>
     Number(qualifies(b)) - Number(qualifies(a)) || (obj.higherIsBetter ? score(b) - score(a) : score(a) - score(b)))
   const won = state.winnerSeat === undefined ? state.phase === 'won' : state.winnerSeat === seat
+  // Years flown past the era: the verdict was given then, and stands.
+  const encore = state.encore, eraEnd = scenario.quarters - 1
   const broke = me.bankrupt || me.insolventQuarters > 0
   const archive = getSession()?.reportArchive
   const story = useMemo(() => careerStory(state, archive ?? [], seat), [state, archive, seat])
@@ -42,23 +46,26 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
   const word = best && best.controller === 'rival' ? endingWord(state, best, won) : null
   const date = (turn: number) => `${scenario.startYear + Math.floor(turn / 4)} Q${(turn % 4) + 1}`
   const total = (f: (h: (typeof me.history)[number]) => number) => me.history.reduce((n, h) => n + f(h), 0)
-  const headline = won ? `${me.name} wins ${scenario.name}` : broke ? `${me.name} runs out of money` : best ? `${best.name} wins ${scenario.name}` : `${me.name} falls short`
+  const place = ranked.findIndex((a) => a.id === seat) + 1
+  const stands = encore ? (encore.result === 'won' ? `${scenario.name} was won in ${date(eraEnd)}, and that stands.` : `${scenario.name} was scored in ${date(eraEnd)}, and that is history now.`) : ''
+  const headline = encore && !broke ? `${me.name} is still flying` : won ? `${me.name} wins ${scenario.name}` : broke ? `${me.name} runs out of money` : best ? `${best.name} wins ${scenario.name}` : `${me.name} falls short`
   const gap = best ? Math.abs(score(me) - score(best)) : 0
-  const verdict = broke ? `The last quarter was ${date(state.turn - 1)}. Two quarters in the red closed the books.`
+  const verdict = broke ? `The last quarter was ${date(state.turn - 1)}. Two quarters in the red closed the books.${stands ? ` ${stands}` : ''}`
+    : encore ? `${stands} ${['Five', 'Ten', 'Fifteen', 'Twenty', 'Twenty-five', 'Thirty', 'Thirty-five'][encore.quarters / ENCORE_QUARTERS - 1]} years later you are ${place === 1 ? 'first' : `number ${place}`} of ${ranked.length} on ${obj.label}, with ${objectiveValue(score(me), obj.unit)}.`
     : won && ranked[0]?.id !== seat ? `Past the ${objectiveValue(obj.target, obj.unit)} on ${obj.label} it took. ${ranked[0]!.name} did better still, but nobody asked you to finish first.`
     : won ? (best ? `First on ${obj.label}, ${objectiveValue(gap, obj.unit)} clear of ${best.name}.` : `Nobody else was left standing.`)
     : ranked[0]?.id === seat ? `First on ${obj.label}, but short of the ${objectiveValue(obj.target, obj.unit)} the era asked for.`
     : `${objectiveValue(gap, obj.unit)} short on ${obj.label}.`
-  const medal = won ? medalWon(state.scenario, obj.target, score(me), state.rivalry) : null, higher = won && state.rivalry !== 'gentle' ? nextMark(state.scenario, obj.target, score(me)) : null
+  const medal = won && !encore ? medalWon(state.scenario, obj.target, score(me), state.rivalry) : null, higher = won && !encore && state.rivalry !== 'gentle' ? nextMark(state.scenario, obj.target, score(me)) : null
   const span = Math.max(...state.airlines.map((a) => a.history.length), 0)
   const top = Math.max(1, ...ranked.map(score))
   const duel = getChallengeTarget()
   const next = won ? SCENARIOS[SCENARIOS.findIndex((s) => s.id === state.scenario) + 1] : undefined
-  const unlocked = next && SCENARIOS.some((s) => s.id === state.scenario) ? next : undefined
+  const unlocked = !encore && next && SCENARIOS.some((s) => s.id === state.scenario) ? next : undefined
   const again = () => { const color = getPlayerColor() ?? undefined, livery = getLivery() ? { ...getLivery()!, given: {} } : undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color, livery, rivals: state.rivalry }) }
   return (
     <Dialog label="Career results" className="gameover-overlay" testId="gameover-overlay" onClose={() => {}}>
-      {won && (
+      {won && !encore && (
         <div className="confetti" aria-hidden="true" data-testid="confetti">
           {/* Deterministic scatter: the index drives position, drift and delay. */}
           {Array.from({ length: 28 }, (_, i) => (
@@ -67,7 +74,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
         </div>
       )}
       <div className="gameover-card ending">
-        <EraScene year={scenario.startYear} />
+        <EraScene year={scenario.startYear + (encore ? Math.floor((state.turn - 1) / 4) : 0)} />
         <header className="ending-head">
           <span className="eyebrow">{scenario.name}, {date(0)} to {date(Math.max(0, state.turn - 1))}</span>
           <h2 data-testid="ending-headline" className={won ? 'pos' : ''}>{headline}</h2>
@@ -83,10 +90,10 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
           })()}
           {unlocked && <p className="pos" data-testid="era-unlocked">{unlocked.name} is now open to you.</p>}
         </header>
-        {best && word && <BossQuote testId="ending-word" name={bossOf(state, best).name} airline={best.name} look={bossOf(state, best).look} ring={rivalColor(best.id)} mood={word.mood} text={word.text} />}
+        {best && word && !encore && <BossQuote testId="ending-word" name={bossOf(state, best).name} airline={best.name} look={bossOf(state, best).look} ring={rivalColor(best.id)} mood={word.mood} text={word.text} />}
         <section className="ending-legacy" data-testid="ending-legacy"><small>Remembered as</small><strong>{legacy.title}</strong><span>{legacy.because}</span>{veteran && veteran.ageQuarters >= 8 && <span data-testid="ending-veteran">The old lady of the fleet: <em>{shipName(getLivery(), veteran.id) ?? `number ${veteran.id}`}</em>, {article(getAircraftType(veteran.type).name)} {getAircraftType(veteran.type).name} of {Math.floor(veteran.ageQuarters / 4)} years</span>}</section>
         <section>
-          <h3>Final standings</h3>
+          <h3>{encore ? 'Where everybody stands' : 'Final standings'}</h3>
           <p className="dim" data-testid="objective-name">
             Scored on {obj.label}, target {objectiveValue(obj.target, obj.unit)}{rulesOf(state) >= 2 && obj.kind === 'loadFactor' ? '. Qualification requires 1.5M total boardings and three active routes.' : ''}
           </p>
@@ -125,6 +132,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
         {earned.length > 0 && <section data-testid="career-achievements"><h3>Earned on the way</h3><p className="achievement-row">{ACHIEVEMENTS.filter((a) => earned.includes(a.id)).map((a) => <span key={a.id} className="event-chip" title={a.desc}>{a.icon} {a.name}</span>)}</p></section>}
         <div className="ending-actions">
           <button data-testid="new-game" className="primary-action" onClick={() => reset()}>Back to the start</button>
+          {getSession()?.mode === 'solo' && !duel && flyOnBlocked(state) === null && <button data-testid="fly-on" title={`Keep this airline until ${date(careerQuarters(state) + ENCORE_QUARTERS - 1)}. The final score stands.`} onClick={() => dispatch({ type: 'fly_on' })}>Keep flying, {ENCORE_QUARTERS / 4} more years</button>}
           {getSession()?.mode === 'solo' && !duel && <button data-testid="fly-again" onClick={again}>Fly this era again</button>}
           <button data-testid="watch-replay" onClick={() => { const replay = getReplay(); if (replay) onWatchReplay(replay) }}>Watch replay</button>
           <button data-testid="copy-result" onClick={() => copyText(`${headline}. ${verdict} Remembered as ${legacy.title.toLowerCase()}: ${legacy.because.toLowerCase()}. Load Factor, seed ${state.seed}.`, 'Result')}>Copy result</button>

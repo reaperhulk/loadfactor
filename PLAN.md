@@ -1380,3 +1380,14 @@ reputation or the goodwill of rivals.
   points of regard) and regard fades by an eighth of the gap each quarter, as it
   always has. Bots, rivals and so the balance envelope never see them; goldens
   changed only in their hashes. Rules 15 goldens are pinned.
+
+### Flying on after the score
+
+A solo career is scored once, when its era ends. `fly_on` (`engine/encore.ts`)
+then adds five years at a time to an airline that is still solvent, up to 160
+quarters or 2046. `state.encore` holds the added quarters and the verdict,
+which nothing later can change: no second medal, fame entry, daily score or
+winning achievement. `careerQuarters(state)` is the only answer to "when does
+this career end"; do not read `scenario.quarters` for that. The command only
+works on a finished career, where every command used to be refused, so it
+needs no new rules version and works for careers of any age.
