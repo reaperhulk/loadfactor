@@ -134,6 +134,20 @@ export function DilemmasLegend() {
   )
 }
 
+export function AuctionsLegend() {
+  return (
+    <details className="game-legend" data-testid="auctions-legend">
+      <summary className="dim">How much should I bid?</summary>
+      <p className="dim">
+        Less than it is worth to you, and more than anybody else writes. Every year and a half one thing is sold by sealed
+        bid, and the winner pays what it wrote. The card on your desk says what it would earn on today’s network, who wants it
+        most and who is short of cash. A rival will usually write between half and most of its worth. Every envelope is opened
+        the quarter after, so you can see how close it was.
+      </p>
+    </details>
+  )
+}
+
 export function BasesLegend() {
   return (
     <details className="game-legend" data-testid="bases-legend">
