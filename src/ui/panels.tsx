@@ -50,7 +50,7 @@ import { assignAllIdle, assignAndSchedule, balancedScheduleCommands } from './as
 import { sortHeaderFactory } from './sortHeader'
 import { ConfirmButton } from './ConfirmButton'
 import { viewSeat, dispatch, dispatchBatch } from './session'
-import { copyTsv, inQuarters, money, pct, tone } from './format'
+import { copyTsv, inQuarters, money, pct, plural, tone } from './format'
 import { Icon } from './Icon'
 import {
   CabinLegend,
@@ -721,11 +721,11 @@ export function AirportsPanel({ state }: { state: GameState }) {
       <SlotLegend />
       {idleCities.length > 1 && (
         <p data-testid="idle-slots">
-          You rent {idleCount} slots that nothing flies, for {money(idleRent)} a quarter.{' '}
+          You rent {plural(idleCount, 'slot')} that nothing flies, for {money(idleRent)} a quarter.{' '}
           <ConfirmButton
             className="link-btn"
             label="Hand them all back"
-            confirmLabel={`Give up ${idleCount} slots in ${idleCities.length} cities?`}
+            confirmLabel={`Give up ${plural(idleCount, 'slot')} in ${plural(idleCities.length, 'city', 'cities')}?`}
             title="They return to each airport’s pool. Undo works until the quarter ends."
             data-testid="idle-slots-return"
             onConfirm={() => dispatchBatch(idleCities.map((i) => ({ type: 'release_slots', city: i.city, count: i.count })))}
@@ -799,7 +799,7 @@ export function AirportsPanel({ state }: { state: GameState }) {
                   {cityPax > 0 ? money(cityProfit) : '—'}
                 </td>
                 <td className="dim" data-testid={`expansion-${c.id}`} title={expansion.name}>
-                  +{expansion.slots} slots {inQuarters(expansion.quartersAway)}
+                  +{plural(expansion.slots, 'slot')} {inQuarters(expansion.quartersAway)}
                 </td>
                 <td>
                   {myPlace >= 0 ? (
@@ -808,7 +808,7 @@ export function AirportsPanel({ state }: { state: GameState }) {
                       title={`#${myPlace + 1} in line — ${money(fee)} refunded if you leave`}
                       onClick={() => dispatch({ type: 'cancel_slot_request', city: c.id })}
                     >
-                      #{myPlace + 1} in line — leave
+                      #{myPlace + 1} in line. Leave?
                     </button>
                   ) : (
                     <button
