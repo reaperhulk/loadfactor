@@ -490,7 +490,7 @@ test('airline identity: name, livery, and a custom HQ with derived footholds', a
   await page.reload()
   await page.getByTestId('watch-save-replay').click()
   await expect(page.getByTestId('replay-viewer')).toBeVisible()
-  await expect(page.locator('.standings')).toContainText('Pan Galactic')
+  await expect(page.getByRole('region', { name: 'Where everybody stands' })).toContainText('Pan Galactic')
   await page.getByTestId('replay-exit').click()
   await page.getByTestId('continue-save').click()
   const resumed = await page.evaluate(() => window.__harness.getState()!.airlines[0]!.name)
