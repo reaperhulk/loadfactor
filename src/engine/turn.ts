@@ -47,6 +47,7 @@ import { isGrounded, netWorth, objectiveQualified, objectiveBeats, objectiveMet,
 import { eventOffers, expireOffersAndDeals, launchOffers, launchSlips, maybeOfferDeal } from './offers'
 import { deriveFootholds } from './newGame'
 import { openBases } from './bases'
+import { reviewTeams } from './executives'
 import { openProjects } from './projects'
 import { resolvePacts, rivalProposals } from './pacts'
 import { runRivalTurn } from './rivals'
@@ -585,6 +586,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   if ((state.rulesVersion ?? 1) >= 6) openFundedTerminals(state, state.turn + 1, events)
   openProjects(state, state.turn + 1, events)
   openBases(state, state.turn + 1, events)
+  reviewTeams(state, state.turn + 1, events)
   state.turn++
 
   return { state, events }

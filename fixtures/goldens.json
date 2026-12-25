@@ -1,10 +1,10 @@
 {
   "greedy-alpha": {
     "checkpointHashes": {
-      "10": "ba4259a7",
-      "20": "210dde89",
-      "30": "19db45c3",
-      "40": "73e4029f"
+      "10": "6544d272",
+      "20": "f42e0d02",
+      "30": "fa0954c0",
+      "40": "78ae4290"
     },
     "summary": {
       "turn": 40,
@@ -18,10 +18,10 @@
   },
   "greedy-beta": {
     "checkpointHashes": {
-      "10": "92aadacd",
-      "20": "f61bb46d",
-      "30": "7c8821e1",
-      "40": "69360ada"
+      "10": "cd8a6f8c",
+      "20": "b91ae728",
+      "30": "976af8ca",
+      "40": "a93c3cd9"
     },
     "summary": {
       "turn": 40,
@@ -35,10 +35,10 @@
   },
   "naive-alpha": {
     "checkpointHashes": {
-      "10": "6fa45487",
-      "20": "d2f24315",
-      "30": "834c5d74",
-      "40": "1c91c6a4"
+      "10": "d32db688",
+      "20": "bc81332c",
+      "30": "bb94f7ab",
+      "40": "1e04ad45"
     },
     "summary": {
       "turn": 40,
@@ -52,10 +52,10 @@
   },
   "oil-crisis-greedy": {
     "checkpointHashes": {
-      "10": "4acb05f9",
-      "20": "6b8b00e9",
-      "30": "1b89da06",
-      "40": "0482d096"
+      "10": "b20c9888",
+      "20": "b335bd2c",
+      "30": "2efde5ef",
+      "40": "32e5e253"
     },
     "summary": {
       "turn": 40,
@@ -69,10 +69,10 @@
   },
   "deregulation-greedy": {
     "checkpointHashes": {
-      "10": "5f7493cf",
-      "20": "5df160e4",
-      "30": "e5b4489d",
-      "40": "6144aaa1"
+      "10": "6f44e634",
+      "20": "e04e0445",
+      "30": "39c3bec2",
+      "40": "3aa22d96"
     },
     "summary": {
       "turn": 40,
@@ -86,10 +86,10 @@
   },
   "open-skies-greedy": {
     "checkpointHashes": {
-      "10": "b902eda4",
-      "20": "17f2fecb",
-      "30": "29e56942",
-      "40": "ca7c57de"
+      "10": "f3b79151",
+      "20": "30cb400e",
+      "30": "7343f0d1",
+      "40": "7dba426f"
     },
     "summary": {
       "turn": 40,
@@ -103,10 +103,10 @@
   },
   "lcc-wars-greedy": {
     "checkpointHashes": {
-      "10": "130268d5",
-      "20": "e24ea58c",
-      "30": "28095aa0",
-      "40": "b66eaf35"
+      "10": "7acaef10",
+      "20": "3979306f",
+      "30": "2aca5b73",
+      "40": "f553e850"
     },
     "summary": {
       "turn": 40,

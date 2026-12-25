@@ -127,6 +127,11 @@ npm run dev     # http://localhost:5173
   computer, a flyers' club) turn idle cash into lower bills, more travellers or
   new income. One is under construction at a time, each opens for good, and the
   home airfield on the Projects page grows with them. Rivals build as well.
+- **Hire the people who run it.** Three seats at your table and nine jobs that
+  want one: a fuel buyer, a chief engineer, a network planner, a head of
+  partnerships and more. Four new people look for work each year, the page says
+  what each would be worth to your network, and they improve, ask for more and
+  retire as the years pass.
 - **See the world at once.** Thirty major cities are labeled at world view, and
   the map's "Unserved demand" lens draws the richest markets nobody flies from
   your network, thicker where more demand goes unmet.

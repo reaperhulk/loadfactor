@@ -4,6 +4,7 @@
 
 import { distanceKm, getCity, pairKey } from '../data/cities'
 import { getAircraftType, isSupersonic, isWidebodyAircraft } from '../data/aircraft'
+import { EXEC_SEATS } from '../data/executives'
 import type { GameEvent, GameState } from '../engine'
 import { yearAwards } from './awards'
 import { netWorth, objectiveScore, quarterOf, slotCities, yearOf } from '../engine/queries'
@@ -134,6 +135,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     name: 'Second home',
     desc: 'Open a base beyond your home city',
     test: (_s, events) => events.some((e) => e.type === 'base_opened' && e.airline === 0),
+  },
+  {
+    id: 'full_table',
+    icon: '🪑',
+    name: 'Every chair taken',
+    desc: 'Fill all three seats on your management team',
+    test: (s) => (s.airlines[0]!.team?.length ?? 0) >= EXEC_SEATS,
   },
   {
     id: 'smoke_filled',

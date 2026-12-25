@@ -1245,3 +1245,33 @@ that signs deals and buys whoever will sell, only 3 healthy rivals were ever
 bought, and its net worth stayed close to the same bot without purchases.
 
 Tests: `rulesV11.test.ts`; `e2e/pacts.spec.ts` buys a rival from the call.
+
+### Rules 12: the management team
+
+- **Three seats, nine jobs** (`src/data/executives.ts`, `src/engine/executives.ts`).
+  Each job moves one number by its holder's skill (1 to 3): fuel, maintenance,
+  salaries, landing fees, office overhead, ticket revenue, demand, the start of
+  a new route, or the standing rivals want before they sign. One person to a job.
+- **Who is available** is a stateless hash of seed and year: four people, four
+  different jobs. `hire_exec` and `dismiss_exec` are ordinary commands, so Undo,
+  replays and shared seats work without anything new.
+- **Pay** is a floor plus a cut of last quarter's revenue, agreed on the day and
+  charged in overhead. Every 12 quarters skill rises by one and pay is agreed
+  again, never downwards. After 40 quarters they retire. Letting someone go
+  costs two quarters' pay, or nothing in the quarter they were hired. A head of
+  partnerships persuades nobody until the quarter after, or one afternoon's
+  hire would buy every pact.
+- Names and faces come from `execPerson` in `src/ui/bosses.ts`; the engine only
+  knows an id.
+- Rivals and reference bots hire nobody, so medal marks and every bot career are
+  unchanged from rules 11 (a test compares them; the goldens differ only in the
+  version they carry).
+
+**Balance.** At skill 2 most jobs are worth 20 to 80 basis points of revenue
+after pay, depending on the airline. The greedy bot filling its seats with
+whatever the forecast liked best, against itself without a team, in 64 careers
+over four eras: total net worth up 4.5%, median career up about 5%, better in
+47 of 64. Single careers swing far more either way, because a different second
+year leads to a different network.
+
+Tests: `rulesV12.test.ts`, `e2e/team.spec.ts`.

@@ -1,0 +1,19 @@
+.team-page > h3 { margin: 30px 0 12px; }
+.team-table { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; padding: 22px 18px 30px; border: 1px solid var(--rule); border-radius: 12px;
+  background: linear-gradient(#0000 calc(100% - 16px), #6d472c calc(100% - 16px), #8a5c39 calc(100% - 12px), #5a3922 100%), linear-gradient(#24465a, #1a3140); }
+.seat { display: flex; flex-direction: column; align-items: center; gap: 7px; text-align: center; min-width: 0; }
+.game-shell .seat h4 { margin: 4px 0 0; font-size: 1.05rem; }
+.game-shell .seat p { margin: 0; font-size: .9rem; line-height: 1.4; }
+.game-shell .seat .seat-title { color: var(--accent, #ebc588); font-size: .92rem; }
+.seat button { min-height: 44px; margin-top: auto; }
+.seat.empty { justify-content: center; min-height: 170px; }
+.empty-chair { width: 74px; height: 84px; border: 2px dashed #ffffff40; border-bottom-width: 8px; border-radius: 26px 26px 10px 10px; }
+.skill-line { display: inline-flex; align-items: center; gap: 8px; font-size: .82rem; color: var(--dim); }
+.candidate header { justify-content: flex-start; align-items: center; }
+.game-shell .candidate header p { margin: 1px 0 3px; }
+.candidate .project-action { margin-top: auto; }
+@media (max-width: 700px) {
+  .team-table { grid-template-columns: minmax(0, 1fr); gap: 22px; }
+  .seat.empty { min-height: 0; flex-direction: row; justify-content: flex-start; gap: 16px; }
+  .empty-chair { width: 44px; height: 48px; border-radius: 16px 16px 6px 6px; border-bottom-width: 6px; }
+}

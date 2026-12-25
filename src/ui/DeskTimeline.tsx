@@ -2,6 +2,8 @@ import { getCity } from '../data/cities'
 import type { GameState } from '../engine'
 import { getAircraftType } from '../data/aircraft'
 import { getScenario } from '../data/scenarios'
+import { EXEC_REVIEW_QUARTERS, EXEC_TERM_QUARTERS, getExecRole } from '../data/executives'
+import { execPerson } from './bosses'
 import { getProject } from '../data/projects'
 import { nextExpansion } from '../engine/slots'
 import { yearOf, quarterOf } from '../engine/queries'
@@ -15,6 +17,7 @@ export function DeskTimeline({ state, onTab }: { state: GameState; onTab:(page:W
   for(const o of a.orders) entries.push({key:`order-${o.id}`,in:o.quartersLeft,title:`${getAircraftType(o.type).name} delivery`,detail:o.replacesAircraftId ? `Replaces aircraft #${o.replacesAircraftId}` : 'New capacity arriving',page:'orders'})
   for(const b of a.bases ?? []) if(b.opensTurn>state.turn) entries.push({key:`base-${b.city}`,in:b.opensTurn-state.turn,title:`${getCity(b.city).name} base opens`,detail:'Second head office',page:'projects'})
   if(a.projects?.building) { const b=a.projects.building;entries.push({key:'project',in:b.opensTurn-state.turn,title:`${getProject(b.id).stages[b.stage-1]!.name} opens`,detail:getProject(b.id).name,page:'projects'}) }
+  for(const e of a.team ?? []) { const served=state.turn-e.sinceTurn,review=EXEC_REVIEW_QUARTERS-served%EXEC_REVIEW_QUARTERS,term=EXEC_TERM_QUARTERS-served;entries.push({key:`exec-${e.id}`,in:Math.min(review,term),title:`${execPerson(state,e.id).name} ${term<=review ? 'retires' : 'is due a review'}`,detail:getExecRole(e.role).title,page:'team'}) }
   for(const p of state.world.pacts ?? []) if(p.seat===a.id) entries.push({key:`pact-${p.rival}-${p.kind}`,in:Math.max(0,p.untilTurn-state.turn),title:`${p.kind==='truce' ? 'Truce' : p.kind==='codeshare' ? 'Codeshare' : 'Fare understanding'} ends`,detail:state.airlines[p.rival]!.name,page:'rivals'})
   if(a.fuelHedge) entries.push({key:'hedge',in:a.fuelHedge.quartersLeft,title:'Fuel protection ends',detail:'Review exposure before expiry',page:'finance'})
   for(const d of a.deals ?? []) entries.push({key:`deal-${d.offerId}`,in:Math.max(0,d.untilTurn-state.turn),title:d.city ? `${d.city} commitment ends` : 'Fuel contract ends',detail:'Accepted board commitment',page:'desk'})

@@ -9,6 +9,7 @@ import { resolveMarket } from './market'
 import { getAircraftType } from '../data/aircraft'
 import { getProject, type ProjectId } from '../data/projects'
 import type { PactKind } from '../data/pacts'
+import { execPay, type Candidate } from './executives'
 import { projectStage } from './projects'
 import { LEASE_BP_PER_QUARTER } from '../data/constants'
 import { currentLoanRateBp, resaleValue } from './queries'
@@ -69,6 +70,17 @@ export function forecastProject(previous: GameState, seat: number, id: ProjectId
   const built = { ...airline.projects?.built, [id]: projectStage(airline, id) + 1 }
   if (built[id]! > getProject(id).stages.length) return evaluateQuarter(previous, seat).profit
   return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a === airline ? { ...a, projects: { ...a.projects, built } } : a) }, seat).profit
+}
+
+// The quarter with one more person on the team, their pay included.
+export function forecastExec(previous: GameState, seat: number, candidate: Candidate): number {
+  const airline = previous.airlines[seat]!
+  const exec = { id: candidate.id, role: candidate.role, skill: candidate.skill, payK: execPay(previous, airline, candidate.skill), sinceTurn: previous.turn }
+  return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a === airline ? { ...a, team: [...(a.team ?? []), exec] } : a) }, seat).profit
+}
+// And without somebody who is on it.
+export function forecastWithout(previous: GameState, seat: number, id: string): number {
+  return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a.id === seat ? { ...a, team: (a.team ?? []).filter((e) => e.id !== id) } : a) }, seat).profit
 }
 
 // The same for a second base in `city`, as if it were already open.

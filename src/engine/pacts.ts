@@ -12,6 +12,7 @@ import type { RivalPersonality } from '../data/scenarios'
 import { inflationBp } from './market'
 import { netWorth, slotsFree } from './queries'
 import { fnv1a } from './rng'
+import { partnerEase } from './executives'
 import { slotFee } from './slots'
 import type { Airline, GameEvent, GameState, Pact, WorldOffer } from './types'
 
@@ -74,7 +75,8 @@ export function pactQuote(state: GameState, seat: number, rivalId: number, kind:
   if (!rival || rival.controller !== 'rival' || rival.bankrupt || me.controller !== 'player' || me.bankrupt) return no('no such partner')
   const standing = standingOf(rival, seat)
   const asks = getPact(kind).needs
-  const needs = (asks[rival.personality as RivalPersonality] ?? asks.balanced) + (netWorth(me) > netWorth(rival) * 2 ? STANDING_OVERSHADOWED : 0)
+  // Rules 12: a head of partnerships is trusted before you are.
+  const needs = (asks[rival.personality as RivalPersonality] ?? asks.balanced) - partnerEase(state, me) + (netWorth(me) > netWorth(rival) * 2 ? STANDING_OVERSHADOWED : 0)
   if (activePact(state, seat, rivalId, kind)) return no('already agreed', needs, standing)
   if (!me.routes.length || !rival.routes.length) return no('you both need to be flying first', needs, standing)
   if (kind === 'truce' && peaceBetween(state, seat, rivalId)) return no('your codeshare already keeps the peace', needs, standing)

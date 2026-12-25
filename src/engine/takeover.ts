@@ -10,6 +10,7 @@ import {
 } from '../data/constants'
 import { MERGER_TERMS } from '../data/pacts'
 import { getScenario, type RivalPersonality } from '../data/scenarios'
+import { partnerEase } from './executives'
 import { routesTouching } from './bases'
 import { standingOf } from './pacts'
 import { netWorth } from './queries'
@@ -57,7 +58,7 @@ export function takeoverQuote(state: GameState, seat: number, targetId: number):
   }
   // Mergers are for the people at the table; rivals keep to rescues.
   if (rules < 11 || airline.controller !== 'player') return no('they are not for sale — too healthy to fold')
-  const priceK = mergerPrice(target), needs = (MERGER_TERMS[target.personality as RivalPersonality] ?? MERGER_TERMS.balanced).needs
+  const priceK = mergerPrice(target), needs = (MERGER_TERMS[target.personality as RivalPersonality] ?? MERGER_TERMS.balanced).needs - partnerEase(state, airline)
   const total = state.airlines.reduce((n, a) => n + boardings(a), 0)
   const shareBp = total > 0 ? Math.floor(((boardings(airline) + boardings(target)) * 10000) / total) : 10000
   const wait = (reason: string) => no(reason, { kind: 'merger', priceK, needs, shareBp })

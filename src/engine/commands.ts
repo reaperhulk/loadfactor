@@ -29,6 +29,7 @@ import {
   OFFICIAL_CARRIER_DEMAND_BP_V6,
   HEDGE_HALF_COVER_PRICE_BP_V7,
 } from '../data/constants'
+import { dismissalCost, dismissExec, hireBlocked, hireExec } from './executives'
 import { fundTerminal, slotFee, slotQueue } from './slots'
 import { canWithdrawOrder, ordersPlacedThisQuarter, orderRefund } from './orders'
 import { effFuelBp, hedgeLockBpFor } from './worldEvents'
@@ -724,6 +725,21 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       const blocked = baseBlocked(state, airline, command.city)
       if (blocked) return reject(airlineIdx, command, blocked)
       return { events: [foundBase(state, airline, command.city)] }
+    }
+
+    // Rules 12: the people who run it.
+    case 'hire_exec': {
+      if ((state.rulesVersion ?? 1) < 12) return reject(airlineIdx, command, 'a management team requires rules 12')
+      const blocked = hireBlocked(state, airline, command.candidate)
+      if (blocked) return reject(airlineIdx, command, blocked)
+      return { events: [hireExec(state, airline, command.candidate)] }
+    }
+
+    case 'dismiss_exec': {
+      const exec = airline.team?.find((e) => e.id === command.exec)
+      if (!exec) return reject(airlineIdx, command, 'nobody by that name works here')
+      if (airline.cash < dismissalCost(state, exec)) return reject(airlineIdx, command, 'insufficient cash')
+      return { events: [dismissExec(state, airline, exec)] }
     }
 
     case 'request_slots': {

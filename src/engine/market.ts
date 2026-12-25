@@ -53,6 +53,7 @@ import {
   SERVICE_YIELD_BY_SEGMENT_V7,
   CABIN_YIELD_BY_SEGMENT_V7,
 } from '../data/constants'
+import { execValue } from './executives'
 import { capacityDealKind, dealAppealBp, strikeCapacityBp } from './offers'
 import { SEGMENTS } from './itineraries'
 import { hashNoiseBp } from './rng'
@@ -225,7 +226,8 @@ export function routeSpoolBp(airline: Airline, route: Route, turn: number): numb
   if (flown >= ROUTE_SPOOL_BP.length) return 10000
   const last = airline.servedUntil[pairKey(route.from, route.to)]
   if (last !== undefined && turn - last <= ROUTE_MEMORY_QUARTERS) return 10000
-  return ROUTE_SPOOL_BP[flown] ?? 10000
+  // Rules 12: a network planner fills new routes sooner.
+  return Math.min(10000, (ROUTE_SPOOL_BP[flown] ?? 10000) + execValue(airline, 'launches'))
 }
 
 // Per-route weekly accumulator, finalized to quarterly numbers at the end.

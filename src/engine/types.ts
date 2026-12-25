@@ -1,5 +1,6 @@
 import type { Region } from '../data/cities'
 import type { ProjectId } from '../data/projects'
+import type { ExecRole, ExecSkill } from '../data/executives'
 import type { PactKind } from '../data/pacts'
 import type { Rng } from './rng'
 
@@ -207,7 +208,11 @@ export interface CompanyProjects {
   built: Partial<Record<ProjectId, number>>
   building?: { id: ProjectId; stage: number; opensTurn: number; cost: number }
 }
+// Rules 12: somebody on the management team. `id` names the market they came
+// from ('<year>-<place>'), which is also what their name and face hash from.
+export interface Executive { id: string; role: ExecRole; skill: ExecSkill; payK: number; sinceTurn: number }
 export interface Airline {
+  team?: Executive[]
   projects?: CompanyProjects
   mergedTurn?: number // rules 11: when it last bought a healthy rival
   soldTo?: { airline: number; turn: number; priceK: number; merger: boolean } // rules 11: who owns it now
@@ -421,6 +426,8 @@ export type Command =
   | { type: 'fund_terminal'; city: string }
   | { type: 'start_project'; project: ProjectId }
   | { type: 'found_base'; city: string }
+  | { type: 'hire_exec'; candidate: string }
+  | { type: 'dismiss_exec'; exec: string }
   | { type: 'propose_pact'; rival: number; pact: PactKind }
   | { type: 'end_pact'; rival: number; pact: PactKind }
   | { type: 'buy_slots'; rival: number; city: string }
@@ -457,6 +464,9 @@ export type GameEvent =
   | { type: 'terminal_funded'; airline: number; city: string; cost: number; slots: number; opensTurn: number }
   | { type: 'base_founded'; airline: number; city: string; cost: number; opensTurn: number }
   | { type: 'base_opened'; airline: number; city: string }
+  | { type: 'exec_hired'; airline: number; exec: Executive }
+  | { type: 'exec_review'; airline: number; exec: Executive; before: number; improved: boolean }
+  | { type: 'exec_left'; airline: number; exec: Executive; cost: number; reason: 'dismissed' | 'retired' }
   | { type: 'project_started'; airline: number; project: ProjectId; stage: number; cost: number; opensTurn: number }
   | { type: 'project_opened'; airline: number; project: ProjectId; stage: number }
   | { type: 'pact_signed'; airline: number; rival: number; pact: PactKind; untilTurn: number; priceK: number }

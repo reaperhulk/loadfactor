@@ -4,6 +4,7 @@
 import { getProject, PROJECTS, type ProjectDef, type ProjectEffect, type ProjectId } from '../data/projects'
 import { BASE_DEMAND_BP } from '../data/constants'
 import { getScenario } from '../data/scenarios'
+import { execValue } from './executives'
 import { inflationBp } from './market'
 import { yearOf } from './queries'
 import type { Airline, GameEvent, GameState } from './types'
@@ -47,10 +48,10 @@ export function projectDemandBp(state: GameState, sellers: Iterable<number>, fro
   let best = 0
   for (const id of sellers) {
     const airline = state.airlines[id]!
-    if (!airline.projects && !airline.bases) continue
+    if (!airline.projects && !airline.bases && !airline.team) continue
     // A second base is a home too: locals who prefer it, and the terminal's trade.
     const based = airline.bases?.some((b) => b.opensTurn <= state.turn && (b.city === from || b.city === to)) ?? false
-    best = Math.max(best, valueOf(airline, 'demand') + (based ? BASE_DEMAND_BP : 0) + (from === airline.hq || to === airline.hq || based ? valueOf(airline, 'homeDemand') : 0))
+    best = Math.max(best, valueOf(airline, 'demand') + execValue(airline, 'sales') + (based ? BASE_DEMAND_BP : 0) + (from === airline.hq || to === airline.hq || based ? valueOf(airline, 'homeDemand') : 0))
   }
   return 10000 + best
 }

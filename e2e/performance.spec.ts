@@ -6,6 +6,10 @@ const replay=JSON.parse(readFileSync(new URL('./fixtures/performance-career.json
 interface Recording {frames:number[];longTasks:number[];last:number;request:number;observer?:PerformanceObserver}
 
 for(const [width,height,textSize] of [[1440,900,100],[390,844,100],[768,1024,125],[1366,768,125]] as const) test(`recorded workload ${width}px ${textSize}%: mature planning, globe, memory and save reload`,async({page,browserName},info)=>{
+  // The whole journey takes 50 to 60 s where WebKit draws the globe in software.
+  // The parts that must be quick have their own limits below; the sum only has
+  // to finish, on a machine half as fast.
+  test.setTimeout(150_000)
   await page.setViewportSize({width,height})
   await page.addInitScript(({save,textSize})=>{
     if(!localStorage.getItem('loadfactor:save:v1'))localStorage.setItem('loadfactor:save:v1',JSON.stringify(save))

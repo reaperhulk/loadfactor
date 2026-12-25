@@ -2,6 +2,7 @@
 // from GameEvents in the session (the engine stays presentation-free) and
 // auto-dismiss; animations respect prefers-reduced-motion via CSS.
 
+import { SKILL_NAMES } from '../data/executives'
 import { getProject } from '../data/projects'
 import { useEffect, useRef, useState } from 'react'
 import { catalogFor, getAircraftType } from '../data/aircraft'
@@ -10,6 +11,7 @@ import { ROUTE_SPOOL_BP } from '../data/constants'
 import { WORLD_EVENTS_V5 } from '../data/events'
 import type { GameEvent, GameState } from '../engine'
 import { quarterOf, yearOf } from '../engine/queries'
+import { execPerson } from './bosses'
 import { getLivery, viewSeat } from './session'
 import { article, shipName } from './shipNames'
 import { money } from './format'
@@ -199,6 +201,15 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
         break
       case 'project_opened':
         if (e.airline === viewSeat()) out.push({ kind: 'victory', icon: '🎀', text: `${getProject(e.project).stages[e.stage - 1]!.name} is open` })
+        break
+      case 'exec_hired':
+        if (e.airline === viewSeat() && state) out.push({ kind: 'victory', icon: '🤝', text: `${execPerson(state, e.exec.id).name} joins your team` })
+        break
+      case 'exec_review':
+        if (e.airline === viewSeat() && state) out.push({ kind: 'event', icon: '📈', text: `${execPerson(state, e.exec.id).name} ${e.improved ? `is now ${SKILL_NAMES[e.exec.skill - 1]!.toLowerCase()}` : 'stays on'}, at ${money(e.exec.payK)} a quarter` })
+        break
+      case 'exec_left':
+        if (e.airline === viewSeat() && state) out.push({ kind: 'event', icon: '👋', text: e.reason === 'retired' ? `${execPerson(state, e.exec.id).name} retires after ten years with you` : `${execPerson(state, e.exec.id).name} clears their desk` })
         break
       case 'pact_signed':
         if (e.airline === viewSeat()) out.push({ kind: 'victory', icon: '🤝', text: `${e.pact === 'truce' ? 'Truce' : e.pact === 'codeshare' ? 'Codeshare' : 'Understanding'} with ${state?.airlines[e.rival]?.name ?? 'a rival'}` })

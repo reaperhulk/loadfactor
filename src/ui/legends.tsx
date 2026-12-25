@@ -46,6 +46,7 @@ import {
 } from '../data/constants'
 
 import { STANDING_BREAK, SWEETENER_MAX } from '../data/pacts'
+import { EXEC_CANDIDATES, EXEC_REVIEW_QUARTERS, EXEC_ROLES, EXEC_SEATS, EXEC_SEVERANCE_QUARTERS, EXEC_TERM_QUARTERS } from '../data/executives'
 import { PROJECTS } from '../data/projects'
 import { LENS_COLORS, LENS_DASH, LENS_LABELS, type LensBucket, type MapLens } from './mapStyle'
 
@@ -67,6 +68,20 @@ export function ProjectsLegend() {
         You pay for a stage up front, it opens a few quarters later, and it works for the rest of the
         career. The builders take one job at a time, so order matters: savings pay best on a big fleet,
         and nothing pays back if the career ends first. Rivals build too.
+      </p>
+    </details>
+  )
+}
+
+export function TeamLegend() {
+  return (
+    <details className="game-legend" data-testid="team-legend">
+      <summary className="dim">Who should be on my team?</summary>
+      <p className="dim">
+        Whoever works on your biggest bill. A fuel buyer suits thirsty jets, a chief engineer an old fleet, a network
+        planner a year of openings. {EXEC_ROLES.length} jobs compete for {EXEC_SEATS} seats, and {EXEC_CANDIDATES} new people look for work each year. Pay is
+        set by your size on the day, so hiring before you grow is cheaper. Every {EXEC_REVIEW_QUARTERS / 4} years a member improves and pay
+        is agreed again, and after {EXEC_TERM_QUARTERS / 4} years they retire. Letting someone go costs {EXEC_SEVERANCE_QUARTERS} quarters’ pay.
       </p>
     </details>
   )

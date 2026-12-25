@@ -81,29 +81,42 @@ export function campaignTitle(c: RivalCampaign): string {
 
 const pick = <T,>(list: readonly T[], h: number): T => list[h % list.length]!
 
+// The low bits of FNV track each other between similar keys: stir them, or
+// every bun comes in the same brown.
+const hasher = (who: string) => (key: string): number => {
+  const x = fnv1a(`${who}|${key}`)
+  return Math.imul(x ^ (x >>> 15), 2246822519) >>> 8
+}
+type Face = readonly [skin: number, hair: number, style: number, glasses: boolean, beard: number]
+const faceFrom = (h: (key: string) => number): Face => [h('skin') % SKIN.length, h('hair') % HAIR.length, h('style') % 8, h('glasses') % 3 === 0, h('beard') % 5]
+const lookOf = ([skin, hair, style, glasses, beard]: Face, h: (key: string) => number, cast = false): Look => ({
+  skin: SKIN[skin]!, hair: HAIR[hair]!, style, glasses,
+  // Only the short styles ever carry a moustache or beard.
+  beard: beard <= 2 && (cast || style <= 2) ? beard : 0,
+  jacket: pick(JACKET, h('jacket')), tie: pick(TIE, h('tie')),
+})
+
 export function bossOf(state: Pick<GameState, 'seed'>, airline: Pick<Airline, 'name' | 'hq' | 'personality'>): Boss {
-  // The low bits of FNV track each other between similar keys: stir them, or
-  // every bun comes in the same brown.
-  const h = (key: string) => {
-    const x = fnv1a(`${state.seed}|boss|${airline.name}|${key}`)
-    return Math.imul(x ^ (x >>> 15), 2246822519) >>> 8
-  }
+  const h = hasher(`${state.seed}|boss|${airline.name}`)
   const [first, last] = NAMES[getCity(airline.hq).region]
   // An authored boss looks the same in every career.
   const cast = FOUNDERS[airline.name]
   const [name, skin, hair, style, glasses, beard] = cast ?? [
-    `${pick(first, h('first'))} ${pick(last, h('last'))}`, h('skin') % SKIN.length, h('hair') % HAIR.length, h('style') % 8, h('glasses') % 3 === 0, h('beard') % 5,
+    `${pick(first, h('first'))} ${pick(last, h('last'))}`, ...faceFrom(h),
   ]
   return {
     name,
     style: pick(STYLES[airline.personality] ?? STYLES['balanced']!, h('line')),
-    look: {
-      skin: SKIN[skin]!, hair: HAIR[hair]!, style, glasses,
-      // Only the short styles ever carry a moustache or beard.
-      beard: beard <= 2 && (cast || style <= 2) ? beard : 0,
-      jacket: pick(JACKET, h('jacket')), tie: pick(TIE, h('tie')),
-    },
+    look: lookOf([skin, hair, style, glasses, beard], h, cast !== undefined),
   }
+}
+
+// Somebody on a management team, or hoping to be. Their id is the same for
+// everyone who meets them, so a face never changes between screen and paper.
+export function execPerson(state: Pick<GameState, 'seed'>, id: string): Pick<Boss, 'name' | 'look'> {
+  const h = hasher(`${state.seed}|staff|${id}`)
+  const [first, last] = NAMES[pick(Object.keys(NAMES) as Region[], h('from'))]
+  return { name: `${pick(first, h('first'))} ${pick(last, h('last'))}`, look: lookOf(faceFrom(h), h) }
 }
 
 export interface BossWord { airline: number; text: string; mood: Mood }

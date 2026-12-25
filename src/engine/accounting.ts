@@ -22,6 +22,7 @@ import { inflationBp } from './market'
 import { routeWeeklyCapacity } from './queries'
 import { slotRentTotal } from './slots'
 import { dealIncome, dealUpkeep } from './offers'
+import { execSaving, teamPay } from './executives'
 import { projectIncome, projectSaving } from './projects'
 import type { Airline, GameState, OperationsSummary } from './types'
 
@@ -66,6 +67,11 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
   maintenance += (t.operations?.repairCost ?? 0) + (t.operations?.checkCost ?? 0)
   maintenance -= projectSaving(airline, 'maintenance', maintenance)
   salaries -= projectSaving(airline, 'salaries', salaries)
+  // Rules 12: what the management team trims, each from a bill of their own.
+  maintenance -= execSaving(airline, 'engineering', maintenance)
+  salaries -= execSaving(airline, 'crews', salaries)
+  const fuelSaved = execSaving(airline, 'fuel', t.fuel)
+  const feesSaved = execSaving(airline, 'airports', t.fees)
   const recovery = t.operations?.recoveryCost ?? 0
   admin = Math.floor(admin * commonalityBp / 10000)
   const routeOverhead = Math.floor(
@@ -75,6 +81,8 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
       10000,
   )
   let overhead = inflate(AIRLINE_OVERHEAD_PER_QUARTER + routeOverhead)
+  overhead -= execSaving(airline, 'office', overhead)
+  overhead += teamPay(airline)
   // Regulatory scrutiny: past a share of industry seats, dominance costs
   // real money (compliance, political friction, punitive fees, fare caps).
   // Charged against REVENUE so it scales with the airline it restrains —
@@ -126,8 +134,8 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
   // you are not flying is a position you are paying to deny to someone else.
   const slotRent = slotRentTotal(airline)
   const breakdown = {
-    fuel: t.fuel,
-    fees: t.fees + recovery,
+    fuel: t.fuel - fuelSaved,
+    fees: t.fees - feesSaved + recovery,
     flightPay: t.flightPay,
     service: t.service,
     salaries,
@@ -141,9 +149,10 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
   }
   // Rules 6: airlift contracts pay a fixed charter fee on top of ticket sales.
   const projects = projectIncome(state, airline, t.revenue, t.capacity ?? 0)
-  const revenue = t.revenue + ((state.rulesVersion ?? 1) >= 6 ? dealIncome(state, airline) : 0) + projects
+  // Sold seats at better prices: the head of fares works on tickets alone.
+  const revenue = t.revenue + execSaving(airline, 'fares', t.revenue) + ((state.rulesVersion ?? 1) >= 6 ? dealIncome(state, airline) : 0) + projects
   const costs =
-    t.cost + recovery + salaries + ownership + maintenance + admin + slotRent + overhead + marketing + interest
+    t.cost - fuelSaved - feesSaved + recovery + salaries + ownership + maintenance + admin + slotRent + overhead + marketing + interest
   const profit = revenue - costs
   return { revenue, costs, profit, debtPayment, breakdown, projectIncome: projects }
 }

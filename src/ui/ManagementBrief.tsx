@@ -4,14 +4,18 @@ import { useMemo } from 'react'
 import { getAircraftType } from '../data/aircraft'
 import { distanceKm, getCity } from '../data/cities'
 import { applyCommandBatchFor, type GameState } from '../engine'
-import { planningEvaluator } from './forecast'
+import { EXEC_SEATS, getExecRole, SKILL_NAMES } from '../data/executives'
+import { candidatesFor, execPay, hireBlocked } from '../engine/executives'
+import { forecastExec } from '../engine/forecast'
+import { execEffect } from './execText'
+import { planningEvaluator, planningForecast } from './forecast'
 import { mergePlanningCommands, usePlanningCommands } from './planningDrafts'
 import { idleSlotRent } from '../engine/slots'
 import { estimateAircraftQuarterCost, estimateWeeklySeats, pairWeeklyDemand } from '../engine/market'
 import { cabinSeats, isGrounded, roundTripsPerWeek, slotsFree } from '../engine/queries'
 import { viewSeat } from './session'
 import { money, plural, tone } from './format'
-import { campaignTitle } from './bosses'
+import { campaignTitle, execPerson } from './bosses'
 import { PosterBand } from './PosterBand'
 import { getProject } from '../data/projects'
 import { baseCost } from '../engine/bases'
@@ -21,7 +25,7 @@ import { pactQuote } from '../engine/pacts'
 import { getEventDef } from '../data/events'
 import { eventImpact } from './toasts'
 
-type BriefTab = 'routes' | 'fleet' | 'finance' | 'rivals' | 'airports' | 'projects'
+type BriefTab = 'routes' | 'fleet' | 'finance' | 'rivals' | 'airports' | 'projects' | 'team'
 
 // A campaign's remaining run in words: never "0 quarters remaining".
 export function campaignLeft(quarters: number): string {
@@ -67,6 +71,14 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
       return { from: a.hq, to, quote, preset: { aircraftId: launch.id, frequency } }
     }).filter((choice) => choice.quote.errors.length === 0)
     return { forecast, firstFlights }
+  }, [state, seat, draft])
+  // Rules 12: the best person looking for work, while there is a chair for them.
+  const hire = useMemo(() => {
+    const a = state.airlines[seat]!
+    if ((state.rulesVersion ?? 1) < 12 || draft.length || a.history.length < 2 || !a.routes.length || (a.team?.length ?? 0) >= EXEC_SEATS) return null
+    const now = planningForecast(state, seat).profit
+    return candidatesFor(state).filter((c) => !hireBlocked(state, a, c.id)).map((c) => ({ ...c, gain: forecastExec(state, seat, c) - now, pay: execPay(state, a, c.skill) }))
+      .filter((c) => c.gain * 2 > c.pay).sort((x, y) => y.gain - x.gain)[0] ?? null
   }, [state, seat, draft])
   const airline = state.airlines[seat]!
   // An idle aircraft is a question; answer it with the two best places to
@@ -117,6 +129,7 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
     items.push({ priority: 45, title: 'Your builders are free', detail: `The treasury can spare ${money(projectCost(state, build.project, projectStage(airline, build.project) + 1))} for the ${next.name.toLowerCase()}, open in ${next.quarters} quarters. It would earn its price back well before the career ends.`, action: 'Compare projects', run: () => onTab('projects') })
   }
   if (build?.type === 'found_base') items.push({ priority: 45, title: `Open a base in ${getCity(build.city).name}?`, detail: `One office is running ${airline.routes.length} routes. Another would cost ${money(baseCost(state, airline))}, take the routes around ${getCity(build.city).name}, and earn its price back well before the career ends.`, action: 'Compare sites', run: () => onTab('projects') })
+  if (hire) items.push({ priority: 47, title: `${execPerson(state, hire.id).name} is looking for work`, detail: `${SKILL_NAMES[hire.skill - 1]} ${getExecRole(hire.role).title.toLowerCase()}, asking ${money(hire.pay)} a quarter. ${execEffect(hire.role, hire.skill)}, worth about ${money(hire.gain)} more than the pay.`, action: 'Meet the candidates', run: () => onTab('team') })
   if (!items.length) items.push({ priority: 0, title: 'Choose your next move', detail: 'Compare an expansion with improving the network you already have. Retain enough cash for a difficult quarter.', action: 'Plan route changes', run: () => onTab('routes') })
   return <section className="management-brief" data-testid="management-brief">
     <div className="brief-heading"><h2>Needs attention</h2><span>{draft.length ? 'With shared plan:' : 'Planned quarter:'} <strong className={tone(forecast.profit)}>{money(forecast.profit)} net profit</strong></span></div>
