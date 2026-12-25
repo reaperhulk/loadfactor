@@ -1,0 +1,33 @@
+import { expect, test } from '@playwright/test'
+import { flyQuarter, openPanel } from './workspace'
+
+for (const width of [1440, 390]) test(`postcards ${width}px: plan by poster, fly, collect, find on the map`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 })
+  await page.goto('/')
+  await page.getByTestId('seed-input').fill('postcards')
+  await page.getByTestId('start-jet_age').click()
+  const first = page.locator('[data-testid^=plan-first-]').first()
+  const city = (await first.getAttribute('data-testid'))!.replace('plan-first-', '')
+  await first.click()
+  await expect(page.getByTestId('route-setup').getByTestId(`band-${city}`).locator('svg')).toBeVisible()
+  await page.getByTestId('route-setup-confirm').click()
+  const skip = page.getByTestId('skip-celebration')
+  if (await skip.isVisible()) await skip.click()
+  await openPanel(page, 'postcards')
+  await expect(page.getByTestId('postcards')).toContainText('0 of 164 cities')
+  await flyQuarter(page)
+  await expect(page.getByTestId('new-postcards').getByTestId(`poster-${city}`)).toBeVisible()
+  await page.getByTestId('report-card-close').click()
+  await openPanel(page, 'postcards')
+  await expect(page.getByTestId('postcards')).toContainText('2 of 164 cities')
+  await page.getByTestId(`poster-${city}`).click()
+  await expect(page.getByTestId('poster-dialog')).toContainText('Q1 1960')
+  await page.getByRole('button', { name: 'Show on the map' }).click()
+  await expect(page.getByTestId('city-panel').getByTestId(`band-${city}`)).toBeVisible()
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  // A resumed save finds the same rack.
+  await page.reload()
+  await page.getByTestId('continue-save').click()
+  await openPanel(page, 'postcards')
+  await expect(page.getByTestId('postcards')).toContainText('2 of 164 cities')
+})

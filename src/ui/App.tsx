@@ -82,6 +82,8 @@ const OperationsBoard = lazy(loadOperationsBoard)
 const loadCapitalOutlook = () => import('./CapitalOutlook').then(m=>({default:m.CapitalOutlook}))
 const CapitalOutlook = lazy(loadCapitalOutlook)
 const CareerEnding = lazy(() => import('./CareerEnding').then((m) => ({ default: m.CareerEnding })))
+const loadPostcardsPanel = () => import('./PostcardsPanel').then(m=>({default:m.PostcardsPanel}))
+const PostcardsPanel = lazy(loadPostcardsPanel)
 const loadProjectsPanel = () => import('./ProjectsPanel').then(m=>({default:m.ProjectsPanel}))
 const ProjectsPanel = lazy(loadProjectsPanel)
 // Navigation keeps the desk and route editor mounted. Their subscriptions
@@ -570,6 +572,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         {visited.has('rivals') && <section className="workspace-page" hidden={tab !== 'rivals'} data-testid="page-rivals"><Suspense fallback={<p role="status">Loading rival intelligence…</p>}><RivalsPanel state={state} /></Suspense></section>}
         {visited.has('operations') && <section className="workspace-page" hidden={tab !== 'operations'} data-testid="page-operations"><Suspense fallback={<p role="status">Preparing operations calendar…</p>}><OperationsBoard state={state} active={tab==='operations'} /></Suspense></section>}
         {visited.has('outlook') && <section className="workspace-page" hidden={tab !== 'outlook'} data-testid="page-outlook"><Suspense fallback={<p role="status">Preparing capital outlook…</p>}><CapitalOutlook state={state} active={tab==='outlook'} /></Suspense></section>}
+        {visited.has('postcards') && <section className="workspace-page" hidden={tab !== 'postcards'} data-testid="page-postcards"><Suspense fallback={<p role="status">Sorting the post…</p>}><PostcardsPanel state={state} seat={seat} rack={session.postcards[seat] ?? {}} onCity={(id) => { setTab('map'); setSelectedCity(id) }} /></Suspense></section>}
         {visited.has('projects') && <section className="workspace-page" hidden={tab !== 'projects'} data-testid="page-projects"><Suspense fallback={<p role="status">Loading projects…</p>}><ProjectsPanel state={state} active={tab === 'projects'} /></Suspense></section>}
         {visited.has('finance') && <section className="workspace-page" hidden={tab !== 'finance'} data-testid="page-finance"><Suspense fallback={<p role="status">Loading finances…</p>}><FinancePanel state={state} /></Suspense></section>}
         {visited.has('report') && <section className="workspace-page" hidden={tab !== 'report'} data-testid="page-report"><Suspense fallback={<p role="status">Loading reports…</p>}><ReportPanel state={state} archive={session.reportArchive} onInspect={(id) => { setTab('routes'); inspectRoute(id) }} /></Suspense></section>}

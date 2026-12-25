@@ -1,0 +1,34 @@
+/* Travel posters: paper border, flat inks, narrow capitals. */
+.poster-art { display: block; width: 100%; height: 100%; }
+.poster { container-type: inline-size; box-sizing: border-box; width: 100%; position: relative; display: flex; min-width: 0; flex-direction: column; margin: 0; padding: 6px; background: #f6eedb; box-shadow: 0 6px 18px rgb(0 0 0 / .35); }
+.poster .poster-art { aspect-ratio: 120 / 138; height: auto; }
+.poster figcaption { display: grid; flex: 1; align-content: center; gap: 2px; padding: 8px 8px 9px; text-align: center; }
+.poster strong { font: 700 12cqw/1.1 Georgia, 'Times New Roman', serif; letter-spacing: .08em; text-transform: uppercase; }
+.poster em { min-height: 2.4em; font: italic max(.72rem, 7cqw)/1.2 Georgia, 'Times New Roman', serif; }
+.poster small { font-size: max(.6rem, 5cqw); letter-spacing: .1em; text-transform: uppercase; opacity: .85; }
+.poster-stamp { position: absolute; top: 12px; right: 12px; padding: 4px 6px; border: 2px solid #8c2f2f; border-radius: 4px; color: #8c2f2f; background: rgb(246 238 219 / .85); font-size: .65rem; font-weight: 700; letter-spacing: .06em; transform: rotate(7deg); }
+
+.poster-band { position: relative; height: 96px; margin: 0 0 12px; overflow: hidden; border-radius: 6px; background: var(--rule); }
+.poster-band-copy { position: absolute; inset: auto 0 0; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 22px 12px 8px; background: linear-gradient(0deg, rgb(6 14 24 / .82), transparent); color: #fff6dc; }
+.poster-band-copy strong { font: 700 1.15rem/1.1 Georgia, 'Times New Roman', serif; letter-spacing: .04em; }
+.poster-band-copy em { font: italic .82rem/1.25 Georgia, 'Times New Roman', serif; }
+.launch-band { height: 116px; }
+
+.postcard-region { margin-top: 20px; }
+.postcard-region header { display: flex; align-items: baseline; gap: 10px; margin-bottom: 10px; }
+.postcard-region h3 { margin: 0; }
+.postcard-rack { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.game-shell .postcard-rack button { display: block; width: 100%; height: auto; padding: 0; border: 0; border-radius: 0; background: none; text-align: inherit; transition: transform .16s; }
+.postcard-rack .poster { height: 100%; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) { .postcard-rack button:hover { transform: translateY(-3px) rotate(-.6deg); } }
+.postcards .game-legend { margin-top: 22px; }
+.postcards .game-legend p { line-height: 1.9; }
+.postcards .game-legend button { margin-right: 10px; }
+.poster-large { width: min(400px, calc(100vw - 32px), calc((100dvh - 110px) * .66)); }
+.poster-large .dialog-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 12px; }
+
+.new-postcards { margin: 0 0 18px; }
+.new-postcards h3 { margin: 0 0 10px; font: 400 1.25rem/1.2 Georgia, 'Times New Roman', serif; color: var(--accent-2, #e9b872); }
+.new-postcards > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(88px, 128px)); justify-content: center; gap: 12px; }
+.new-postcards > p { margin: 10px 0 0; }
+@media (max-width: 480px) { .postcard-rack { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; } .new-postcards > div { gap: 8px; } }

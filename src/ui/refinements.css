@@ -132,17 +132,11 @@
   .menu .paint-preview { position:absolute; inset:0 auto 0 2%; width:28%; display:grid; align-items:center; }
 }
 
-.business-market { --destination:url('./business.svg'); --sky:#34657a; }
-.leisure-market { --destination:url('./leisure.svg'); --sky:#af6755; }
-.game-shell .brief-grid :is(.business-market,.leisure-market) {
-  background:linear-gradient(90deg,var(--panel) 42%,transparent 77%),
-    linear-gradient(0deg,var(--panel),transparent 28px) top right / 100% 96px no-repeat,
-    var(--destination) top right / auto 96px no-repeat,
-    linear-gradient(var(--sky),var(--panel)) top / 100% 96px no-repeat var(--panel);
-}
-.brief-grid :is(.business-market,.leisure-market) :is(h3,p,.eyebrow) {
-  text-shadow:0 1px 3px #071921,0 0 5px #071921;
-}
+.brief-grid .first-market { position:relative; overflow:hidden; isolation:isolate; }
+.first-market .poster-band { position:absolute; inset:0 0 auto; height:104px; margin:0; border-radius:0; z-index:-1; }
+.first-market .poster-band::after { content:''; position:absolute; inset:0; background:linear-gradient(90deg,var(--panel) 8%,color-mix(in srgb,var(--panel) 70%,transparent) 38%,transparent 62%),linear-gradient(0deg,var(--panel),transparent 24px); }
+.first-market .poster-art { width:130%; }
+.first-market :is(h3,p,.eyebrow) { text-shadow:0 1px 3px #071921,0 0 5px #071921; }
 
 .sparkline .spark-area { fill:var(--accent); fill-opacity:.17; stroke:none; }
 .spark-profit .spark-area { fill:var(--pos); }

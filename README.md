@@ -142,7 +142,7 @@ for reproducible algorithm and browser workloads.
 
 Four persistent destinations keep navigation, cash, objectives and quarter review
 on screen: **Desk** for prioritized decisions and upcoming commitments,
-**Network** for the map, routes and airports, **Fleet** for owned aircraft,
+**Network** for the map, routes, airports and postcards, **Fleet** for owned aircraft,
 orders and the market, and **Company** for finance, rivals and reports.
 
 Routes and aircraft use compact comparison lists with focused inspectors. Search by
@@ -164,6 +164,11 @@ reliability while retaining a chosen cash reserve. Company → Outlook compares
 four/eight quarters of known commitments, including replacement deliveries and
 debt payments, under baseline and adverse conditions; it never predicts hidden
 random draws or future rival decisions.
+
+Every one of the 164 cities has its own travel poster, drawn from shapes in
+`src/ui/posterArt.ts` and specified in one line each in `src/ui/posters.ts`. It
+heads the route planner and the airport inspector, and the first flight to a city
+adds its postcard to Network → Postcards, stamped with the quarter.
 
 ## Sound, display and controls
 

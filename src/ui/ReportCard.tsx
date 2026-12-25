@@ -1,5 +1,5 @@
 import { PlanReview } from './PlanReview'
-import { approvedPlan } from './session'
+import { approvedPlan, getSession } from './session'
 import { OperationsSummary } from './OperationsSummary'
 import { Dialog } from './Dialog'
 // The quarterly report card: what just happened, at a glance — shown after
@@ -14,6 +14,8 @@ import type { GameEvent, GameState } from '../engine'
 import { objectiveScoreAt, quarterOf, yearOf } from '../engine/queries'
 import { COST_LABELS, money, pct, tone } from './format'
 import { YearAwards } from './Awards'
+import { NewPostcards } from './PostcardsPanel'
+import { newPostcards } from './postcards'
 import { BossQuote } from './BossPortrait'
 import { bossOf, wordOfTheQuarter } from './bosses'
 import { rivalColor } from './mapStyle'
@@ -116,6 +118,7 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
           const boss = bossOf(state, rival)
           return <BossQuote testId="boss-word" name={boss.name} airline={rival.name} look={boss.look} ring={rivalColor(rival.id)} mood={word.mood} text={word.text} />
         })()}
+        <NewPostcards cities={newPostcards(getSession()?.postcards[viewSeat()] ?? {}, now.turn, player.hq)} airline={player.name} />
         <YearAwards state={state} seat={viewSeat()} />
         <PlanReview plan={approvedPlan(now.turn)} actual={now} events={events} onInspect={onInspect} />
         <p className="profit-bridge" data-testid="profit-bridge">

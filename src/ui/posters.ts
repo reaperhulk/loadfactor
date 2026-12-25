@@ -1,0 +1,215 @@
+// One travel poster per city: which landmark stands on it, what is at its feet,
+// what colour the hour is, and a line of copy. Presentation only; the drawing
+// lives in Poster.tsx and the shapes in posterArt.ts.
+
+import type { FrameName, GroundName, LandmarkName } from './posterArt'
+
+export interface Palette {
+  sky: string
+  low: string // sky near the horizon
+  sun: string
+  far: string // distant hills
+  main: string
+  shade: string
+  light: string
+  ground: string
+  near: string
+}
+
+export const PALETTES = {
+  dawn: { sky: '#f2a47a', low: '#fbd9a5', sun: '#fff1cf', far: '#d98871', main: '#7d3f55', shade: '#55294a', light: '#ffe2b0', ground: '#3f3357', near: '#2b2342' },
+  noon: { sky: '#4fa9c6', low: '#bfe5dd', sun: '#fff6d6', far: '#7fc0bd', main: '#e8d9b4', shade: '#b98f62', light: '#fffaf0', ground: '#2c7c83', near: '#1b5661' },
+  dusk: { sky: '#35456f', low: '#e88f6d', sun: '#ffcf87', far: '#8b5a74', main: '#26304f', shade: '#171e38', light: '#ffd58c', ground: '#1c2947', near: '#111a31' },
+  night: { sky: '#101b3a', low: '#3b5385', sun: '#f3ecd0', far: '#223462', main: '#4d6695', shade: '#2b3f6d', light: '#ffe08a', ground: '#0d1630', near: '#080e20' },
+  gold: { sky: '#f0b84e', low: '#fbe6a7', sun: '#fff8df', far: '#d99a45', main: '#a4502f', shade: '#73331f', light: '#fff0c4', ground: '#5b3320', near: '#3d2117' },
+  mint: { sky: '#8fd0b8', low: '#e4f3d2', sun: '#fffbe0', far: '#6bb39d', main: '#2f6f6b', shade: '#1d4d52', light: '#f8f3d4', ground: '#24565a', near: '#163b42' },
+  coral: { sky: '#ee6f5e', low: '#fbc08d', sun: '#ffeec0', far: '#cf5560', main: '#f7e3c2', shade: '#b23f51', light: '#fff9ea', ground: '#27647a', near: '#174456' },
+  ice: { sky: '#7fb2d6', low: '#e6f1f2', sun: '#ffffff', far: '#a9cbdc', main: '#466f93', shade: '#2d4c6e', light: '#fbfdfc', ground: '#dfeaf0', near: '#a9c4d3' },
+} satisfies Record<string, Palette>
+
+export type PaletteName = keyof typeof PALETTES
+
+export interface PosterSpec {
+  landmark: LandmarkName
+  ground: GroundName
+  frame: FrameName
+  palette: PaletteName
+  line: string
+}
+
+// id: landmark / ground / frame / palette / copy
+const SHEETS: Readonly<Record<string, string>> = {
+  JFK: 'liberty/sea/none/dusk/The city that keeps the lights on',
+  ORD: 'deco/sea/none/mint/Where the prairie learned to climb',
+  LAX: 'observatory/street/palms/dawn/Three hundred days of afternoon',
+  SFO: 'bridge/sea/none/coral/Mind the fog, love the view',
+  MIA: 'hotel/sand/palms/coral/Winter is somebody else’s problem',
+  YYZ: 'spire/sea/none/ice/A fresh wind off the lake',
+  MEX: 'column/street/none/gold/High, wide and wonderful',
+  ATL: 'deco/street/pines/dawn/All roads change here',
+  DEN: 'peaks/land/pines/ice/One mile up already',
+  IAH: 'rocket/street/none/night/Next stop, considerably higher',
+  SEA: 'needle/sea/pines/mint/Evergreen, whatever the weather',
+  BOS: 'lighthouse/sea/none/noon/Chowder, history, home by ten',
+  YVR: 'peaks/sea/pines/mint/Ski at noon, sail at four',
+  HAV: 'dome/street/palms/coral/The night is just warming up',
+  PTY: 'canal/sea/palms/noon/The short way round the world',
+  GRU: 'wave/street/none/dusk/Fourteen million people, one coffee',
+  GIG: 'redeemer/sea/palms/gold/Arms open since 1931',
+  EZE: 'obelisk/street/none/dusk/It takes two to get here',
+  BOG: 'peaks/land/none/mint/Emeralds, and that is just the hills',
+  LIM: 'dome/sand/none/gold/City of kings, coast of cooks',
+  SCL: 'peaks/street/none/dawn/Dinner beneath the Andes',
+  CCS: 'peaks/land/palms/noon/Always spring, never still',
+  LHR: 'clock/sea/none/dusk/Arrive in time for tea',
+  CDG: 'eiffel/street/none/dawn/You will think of a reason',
+  FRA: 'deco/sea/none/night/Business before breakfast',
+  AMS: 'windmill/sea/none/noon/Below the sea, above the ordinary',
+  MAD: 'bull/street/none/gold/Dinner is at eleven',
+  BCN: 'sagrada/sea/none/coral/Unfinished, and in no hurry',
+  FCO: 'colosseum/street/pines/gold/Still open after two thousand years',
+  MXP: 'duomo/street/none/dawn/Dress for the arrivals hall',
+  ZRH: 'horn/snow/pines/ice/On time, and above the clouds',
+  VIE: 'wheel/street/none/dusk/One more waltz',
+  MUC: 'spires/street/pines/noon/Room at the long table',
+  TXL: 'gate/street/none/night/Everyone has a Berlin story',
+  CPH: 'gables/sea/none/noon/Small streets, long summers',
+  ARN: 'gables/sea/pines/gold/Fourteen islands, one ticket',
+  DUB: 'lighthouse/land/none/mint/Bring a coat and a story',
+  LIS: 'tram/street/none/gold/Seven hills and a tram',
+  ATH: 'parthenon/land/none/noon/Older than the word for old',
+  WAW: 'spires/street/none/dusk/Built twice, loved more',
+  BUD: 'parliament/sea/none/night/Two cities and a river between',
+  SVO: 'onion/snow/none/ice/Wear the big hat',
+  IST: 'mosque/sea/none/dusk/Breakfast in Europe, lunch in Asia',
+  CAI: 'pyramids/sand/none/gold/The oldest skyline in the world',
+  DXB: 'windtower/sand/palms/dawn/Watch this shore',
+  TLV: 'hotel/sand/palms/noon/The beach is the main street',
+  RUH: 'mudmosque/sand/none/gold/Gardens in the desert',
+  DOH: 'dhow/sea/none/dusk/Pearls, and what came after',
+  THR: 'horn/land/none/dawn/Snow above, pomegranates below',
+  JNB: 'tvtower/land/none/gold/The city that gold built',
+  LOS: 'hotel/sea/palms/dusk/Nobody sleeps before the last song',
+  NBO: 'acacia/sand/none/gold/Lions at the city limits',
+  ADD: 'dome/land/none/mint/Coffee, from the source',
+  ACC: 'arch/sand/palms/coral/Highlife all night',
+  CMN: 'mosque/sea/palms/noon/Of all the towns in all the world',
+  HND: 'fuji/land/none/coral/The mountain sends its regards',
+  KIX: 'castle/street/pines/dawn/Come hungry',
+  SEL: 'castle/land/pines/mint/Five palaces and a night market',
+  PEK: 'wall/land/pines/gold/The long wall is a morning away',
+  SHA: 'tvtower/sea/none/night/Neon on the Bund',
+  CAN: 'pagoda/sea/palms/mint/Trading since the silk ships',
+  HKG: 'junk/sea/none/dusk/The harbour never closes',
+  TPE: 'pagoda/street/none/coral/Follow the lanterns',
+  MNL: 'spires/sea/palms/dusk/The best sunset in the service',
+  BKK: 'prang/sea/palms/gold/City of a thousand temples',
+  SGN: 'spires/street/palms/dawn/Mind the scooters',
+  KUL: 'twins/street/palms/night/Three kitchens, one table',
+  SIN: 'shophouses/sea/palms/coral/The world changes planes here',
+  CGK: 'column/street/palms/noon/Seventeen thousand islands start here',
+  DEL: 'taj/sea/none/dawn/The Taj is an afternoon away',
+  BOM: 'arch/sea/none/coral/The gateway, and everything behind it',
+  MAA: 'temple/sand/palms/dawn/The long beach at Madras',
+  CCU: 'dome/sea/palms/dusk/Poets on every corner',
+  KHI: 'dhow/sea/none/noon/City of lights by the sea',
+  DAC: 'dhow/sea/palms/mint/Seven hundred rivers',
+  SYD: 'opera/sea/none/noon/Best seen from the left side',
+  MEL: 'tram/street/none/dusk/Four seasons, same afternoon',
+  BNE: 'bridge/sea/palms/dawn/Shorts are acceptable',
+  PER: 'crater/sea/palms/gold/A long way, and worth it',
+  AKL: 'volcano/sea/none/mint/More sails than sense',
+  HNL: 'crater/sea/palms/dawn/Aloha is a full sentence',
+  PHL: 'parliament/street/none/noon/Where they signed for it',
+  DCA: 'dome/street/none/dawn/Cherry blossom and closed doors',
+  DTW: 'factory/street/none/dusk/Motor city, day and night shift',
+  MSP: 'farm/snow/pines/ice/Ten thousand lakes, most of them frozen',
+  STL: 'gateway/sea/none/noon/The door to the west',
+  MCO: 'wheel/land/palms/coral/Grown-ups may also board',
+  LAS: 'neon/sand/none/night/Return fare recommended',
+  PHX: 'cactus/sand/none/gold/It is a dry heat',
+  SAN: 'lighthouse/sea/palms/gold/Seventy-two degrees and holding',
+  SLC: 'peaks/snow/pines/ice/The greatest snow',
+  YUL: 'spires/sea/none/dusk/Bonjour, hi',
+  YYC: 'horn/land/pines/ice/Boots, hats and the Rockies',
+  CUN: 'terraces/sand/palms/coral/Turquoise, as advertised',
+  GDL: 'duomo/street/none/gold/Bring the band',
+  MTY: 'horn/street/none/dawn/Industry with a mountain on top',
+  SJU: 'hillfort/sea/palms/noon/Blue cobbles, old walls',
+  MDE: 'tram/land/none/mint/The city of eternal spring',
+  UIO: 'volcano/land/none/dawn/One foot in each hemisphere',
+  ASU: 'dome/land/palms/coral/Slow river, sweet guitar',
+  MVD: 'obelisk/sea/none/noon/The long walk by the water',
+  BSB: 'wave/land/none/noon/Tomorrow, already built',
+  REC: 'bridge/sea/palms/coral/Rivers, reefs and carnival',
+  SSA: 'gables/sea/palms/gold/Every colour, all at once',
+  FOR: 'dhow/sand/palms/noon/Fishermen’s sails at five o’clock',
+  BRU: 'gables/street/none/dusk/Chocolate, then paperwork',
+  GVA: 'horn/sea/none/ice/Diplomats, watches and a very tall fountain',
+  NCE: 'hotel/sea/palms/noon/The blue coast',
+  MAN: 'factory/street/none/mint/It makes things, it plays football',
+  EDI: 'hillfort/land/none/dusk/A castle in the middle of town',
+  HAM: 'junk/sea/none/ice/Gateway to every ocean',
+  DUS: 'tvtower/sea/none/mint/The longest bar on the Rhine',
+  STR: 'factory/land/pines/gold/Engines and vineyards',
+  GOT: 'lighthouse/sea/pines/ice/Salt air and strong coffee',
+  OSL: 'fjord/sea/pines/mint/The fjord comes to the door',
+  HEL: 'dome/snow/pines/ice/White nights, white church',
+  KRK: 'hillfort/street/none/gold/The dragon is mostly retired',
+  BEG: 'hillfort/sea/none/dawn/Where two rivers argue',
+  ZAG: 'spires/street/none/mint/Coffee is a full-time job',
+  SOF: 'onion/land/none/gold/Roses and gold domes',
+  OTP: 'arch/street/none/dawn/Little Paris, larger appetite',
+  KBP: 'onion/land/none/noon/Chestnuts along the river',
+  LED: 'dome/sea/none/ice/Palaces on the ice',
+  PRG: 'spires/sea/none/gold/A hundred spires, give or take',
+  AMM: 'parthenon/sand/none/gold/Pillars on the hill',
+  BEY: 'hotel/sea/palms/gold/Swim, ski, dance, repeat',
+  BGW: 'mosque/sand/palms/dusk/A thousand and one of them',
+  KWI: 'needle/sea/palms/coral/Towers by the warm Gulf',
+  BAH: 'windtower/sea/palms/noon/Where two seas meet',
+  MCT: 'hillfort/sea/palms/dawn/Frankincense on the breeze',
+  ALG: 'medina/sea/palms/noon/The white city',
+  TUN: 'medina/sand/palms/dawn/Carthage is on the tram line',
+  TIP: 'arch/sea/palms/gold/Marble by the sea',
+  DKR: 'lighthouse/sea/palms/coral/Africa’s farthest west',
+  ABJ: 'twins/sea/palms/dawn/Lagoon lights',
+  EBB: 'falls/land/palms/mint/On the shore of the great lake',
+  DAR: 'dhow/sea/palms/gold/Haven of peace',
+  HRE: 'acacia/land/none/dusk/When the jacarandas bloom',
+  CPT: 'table/sea/none/noon/The table is laid',
+  LAD: 'hillfort/sand/palms/coral/Red cliffs, long bay',
+  PUS: 'bridge/sea/none/night/Fish market at dawn',
+  NGO: 'castle/street/none/noon/Golden dolphins on the roof',
+  FUK: 'pagoda/sea/none/dusk/Noodles by lantern light',
+  CTS: 'peaks/snow/pines/ice/Snow festival, warm beer hall',
+  CTU: 'pagoda/land/pines/mint/Pandas and peppercorns',
+  XIY: 'pagoda/sand/none/gold/Where the silk road begins',
+  WUH: 'pagoda/sea/none/dawn/The tower of the yellow crane',
+  SHE: 'heaven/snow/pines/ice/The other palace',
+  KMG: 'terraces/land/pines/mint/Spring stays all year',
+  HAN: 'pagoda/sea/palms/dawn/The lake of the returned sword',
+  PNH: 'temple/sea/palms/dusk/Where four rivers meet',
+  RGN: 'stupa/land/palms/gold/Gold you can see from the air',
+  DPS: 'pagoda/sea/palms/dusk/An offering every morning',
+  SUB: 'volcano/land/palms/dawn/Sunrise over the crater',
+  CEB: 'huts/sea/palms/noon/Mangoes and coral',
+  HYD: 'mosque/street/none/gold/Four minarets and a biryani',
+  BLR: 'dome/land/palms/mint/The garden city',
+  LHE: 'mosque/street/none/coral/Nobody is born till they have seen it',
+  ADL: 'dome/land/pines/gold/Festivals and vineyards',
+  WLG: 'tram/sea/none/ice/Hold on to your hat',
+  CHC: 'spires/land/pines/noon/Gardens under the Alps',
+  NAN: 'huts/sea/palms/coral/Shoes optional',
+  PPT: 'huts/sea/palms/dusk/The far end of the brochure',
+  GUM: 'crater/sea/palms/noon/Where the day begins',
+}
+
+export function posterFor(cityId: string): PosterSpec {
+  const sheet = SHEETS[cityId]
+  if (!sheet) throw new Error(`no poster for ${cityId}`)
+  const [landmark, ground, frame, palette, line] = sheet.split('/')
+  return { landmark: landmark as LandmarkName, ground: ground as GroundName, frame: frame as FrameName, palette: palette as PaletteName, line: line! }
+}
+
+export const POSTER_CITIES: readonly string[] = Object.keys(SHEETS)

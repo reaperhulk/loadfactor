@@ -15,6 +15,7 @@ import { baseFare, pairWeeklyDemand, seasonalBp } from '../engine/market'
 import { cityPool, expansionSize, nextExpansion, slotFee, slotQueue, slotRent, slotsRemaining, terminalBlocker, terminalCost, terminalFunderSlots } from '../engine/slots'
 import { airlinesOnPair, networkCities, slotsAllocated, slotsFree, slotsHeld, slotsUsed } from '../engine/queries'
 import { cityMass, cityTier } from './mapStyle'
+import { PosterBand } from './PosterBand'
 import { ConfirmButton } from './ConfirmButton'
 import { viewSeat, dispatch } from './session'
 import { inQuarters, money, signed, tone } from './format'
@@ -118,6 +119,7 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
           ✕
         </button>
       </header>
+      <PosterBand cityId={cityId} line />
 
       <Rating label="population" value={city.pop} />
       <Rating label="business" value={city.biz} />

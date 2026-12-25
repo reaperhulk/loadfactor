@@ -1,15 +1,16 @@
 import type { ExpansionOption } from '../engine/expansion'
 import { Dialog } from './Dialog'
+import { PosterBand } from './PosterBand'
 // Opening a route is a scheduling decision: pick the launch aircraft and the
 // weekly round-trip frequency it will fly (bounded by its speed and the
 // distance), plus fare and service posture. Confirm dispatches open_route.
 
 import { useMemo, useState } from 'react'
 import { getAircraftType } from '../data/aircraft'
-import { distanceKm } from '../data/cities'
+import { distanceKm, getCity } from '../data/cities'
 import type { GameState } from '../engine'
 import { estimateAircraftQuarterCost, estimateWeeklySeats, fareFor, pairWeeklyDemand } from '../engine/market'
-import { cabinSeats, isGrounded, roundTripsPerWeek } from '../engine/queries'
+import { cabinSeats, isGrounded, networkCities, roundTripsPerWeek } from '../engine/queries'
 import { forecastQuarter } from '../engine/forecast'
 import { viewSeat } from './session'
 import { stagePlanningCommands, usePlanningCommands, mergePlanningCommands } from './planningDrafts'
@@ -27,6 +28,8 @@ interface RouteSetupDialogProps {
 export function RouteSetupDialog({ state, from, to, onClose, preset }: RouteSetupDialogProps) {
   const player = state.airlines[viewSeat()]!
   const km = distanceKm(from, to)
+  // The picture is of wherever is new to the network.
+  const destination = networkCities(player).has(to) && !networkCities(player).has(from) ? from : to
   const candidates = player.fleet
     .filter((ac) => ac.routeId === null && !ac.reserve && !isGrounded(ac, state.turn) && getAircraftType(ac.type).rangeKm >= km)
     .sort((a, b) => {
@@ -62,8 +65,9 @@ export function RouteSetupDialog({ state, from, to, onClose, preset }: RouteSetu
       <div className="gameover-card report-card review-layout route-launch-review" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><h2>Open {from}–{to}</h2><button aria-label="Close route planning" onClick={onClose}>×</button></div>
         <div className="dialog-scroll">
+        <PosterBand cityId={destination} className="launch-band" line><strong>{getCity(destination).name}</strong></PosterBand>
         <p className="dim">
-          {km}km · demand {demand}/wk · base fare ${fareFor(km, fareLevel)}
+          {km.toLocaleString('en-US')} km · demand {demand.toLocaleString('en-US')}/wk · base fare ${fareFor(km, fareLevel)}
         </p>
         {candidates.length === 0 ? (
           <>

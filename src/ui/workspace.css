@@ -220,8 +220,8 @@ main.game-shell {
 }
 /* A shared visual rhythm across workspaces. */
 main.game-shell { --bg:#10232c; --panel:#19333e; --ink:#ede9de; --dim:#a4b4b9; --rule:#36505a; --pos:#83d6ac; --neg:#ff9c90; }
-.game-shell .primary-nav { background:#0d2029; }
-.game-shell .workspace-tabs { background:#142c36; }
+.game-shell .primary-nav { background:color-mix(in srgb,var(--bg) 82%,#000); }
+.game-shell .workspace-tabs { background:color-mix(in srgb,var(--panel) 55%,var(--bg)); }
 .game-shell .workspace-page { background:var(--bg); }
 .game-shell .workspace-page :is(input,select) { border-color:var(--rule); color:var(--ink); background:#102630; border-radius:4px; }
 .game-shell .workspace-page :is(h2,h3) { color:var(--ink); }

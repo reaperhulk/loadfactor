@@ -1,3 +1,4 @@
+import { collectPostcards, type Racks } from './postcards'
 import { clearPlanningDraft } from './planningDrafts'
 import { capturePlan, readApprovedPlans, type ApprovedPlan } from './planReview'
 import { identityOf, rulesOf, RULES_VERSION, CONTENT_VERSION, type RulesIdentity } from '../engine/version'
@@ -47,6 +48,7 @@ export interface Session {
   lastEvents: GameEvent[] // events from the most recent engine call
   reportEvents: GameEvent[] // events from the most recent end_quarter
   reportArchive: QuarterRecord[] // every resolved quarter, oldest first
+  postcards: Racks // cities each seat has flown to, and since when
   commandLog: Command[]
   lastUnlocks: AchievementDef[] // achievements unlocked by the latest engine call
   careerUnlocks: string[] // achievement ids earned during this career
@@ -351,6 +353,7 @@ export function startGame(
     lastEvents: [],
     reportEvents: [],
     reportArchive: [],
+    postcards: {},
     commandLog: [],
     lastUnlocks: [],
     careerUnlocks: [],
@@ -486,6 +489,7 @@ export function dispatch(command: Command): GameEvent[] {
     reportArchive: resolved
       ? [...session.reportArchive, { turn: session.state.turn, events }]
       : session.reportArchive,
+    postcards: resolved ? collectPostcards(session.postcards, state, session.state.turn, session.seats) : session.postcards,
     commandLog: [...session.commandLog, command],
     lastUnlocks: unlocks,
     careerUnlocks: unlocks.length
@@ -633,6 +637,7 @@ function sessionFromEntries(record: RulesIdentity & {
   let state = newGame(record.scenario, record.seed, record.player, record.seats.slice(1), rulesOf(record))
   quarterBoundary = { state, entryCount: 0 }
   const reportArchive: QuarterRecord[] = []
+  let postcards: Racks = {}
   let planningEntries: SeatCommand[] = []
   for (const [index, e] of record.entries.entries()) {
     if (e.command.type !== 'end_quarter') {
@@ -652,6 +657,7 @@ function sessionFromEntries(record: RulesIdentity & {
       res.events.some((ev) => ev.type === 'quarter_report' || ev.type === 'game_over')
     ) {
       reportArchive.push({ turn: turnBefore, events: res.events })
+      postcards = collectPostcards(postcards, state, turnBefore, record.seats)
     }
   }
   if (planningEntries.length > 0) state = applyCommandBatchFor(state, planningEntries).state
@@ -660,6 +666,7 @@ function sessionFromEntries(record: RulesIdentity & {
     lastEvents: [],
     reportEvents: reportArchive[reportArchive.length - 1]?.events ?? [],
     reportArchive,
+    postcards,
     commandLog: record.entries.map((e) => e.command),
     approvedPlans: readApprovedPlans(record.approvedPlans).filter(p => p.turn <= state.turn && record.seats.includes(p.seat)),
     lastUnlocks: [],

@@ -1,12 +1,12 @@
-export type WorkspacePage = 'desk' | 'map' | 'routes' | 'airports' | 'fleet' | 'operations' | 'orders' | 'catalog' | 'finance' | 'projects' | 'outlook' | 'rivals' | 'report'
+export type WorkspacePage = 'desk' | 'map' | 'routes' | 'airports' | 'postcards' | 'fleet' | 'operations' | 'orders' | 'catalog' | 'finance' | 'projects' | 'outlook' | 'rivals' | 'report'
 export type WorkspaceArea = 'desk' | 'network' | 'fleet' | 'company'
 
 export const AREA_PAGES: Record<WorkspaceArea, readonly WorkspacePage[]> = {
-  desk: ['desk'], network: ['map', 'routes', 'airports'],
+  desk: ['desk'], network: ['map', 'routes', 'airports', 'postcards'],
   fleet: ['fleet', 'operations', 'orders', 'catalog'], company: ['finance', 'projects', 'outlook', 'rivals', 'report'],
 }
 export const PAGE_LABELS: Record<WorkspacePage, string> = {
-  desk: 'Operations desk', map: 'Map', routes: 'Routes', airports: 'Airports',
+  desk: 'Operations desk', map: 'Map', routes: 'Routes', airports: 'Airports', postcards: 'Postcards',
   fleet: 'Owned aircraft', operations: 'Operations', orders: 'Orders', catalog: 'Aircraft market',
   finance: 'Finances', projects: 'Projects', outlook: 'Outlook', rivals: 'Rivals', report: 'Reports',
 }
