@@ -5,6 +5,7 @@ import type { GameState } from '../engine'
 import { quarterOf, yearOf } from '../engine/queries'
 import { Dialog } from './Dialog'
 import { Poster } from './Poster'
+import { loadPassport } from './passport'
 import { shelves, type Rack } from './postcards'
 
 const RouteMap = lazy(() => import('./RouteMap').then((m) => ({ default: m.RouteMap })))
@@ -48,6 +49,7 @@ export function NewPostcards({ cities, airline }: { cities: readonly string[]; a
       <h3>{cities.length === 1 ? 'A new postcard' : `${cities.length} new postcards`}</h3>
       <div>{shown.map((c) => <Poster key={c} cityId={c} airline={airline} />)}</div>
       {cities.length > 3 && <p className="dim">And {cities.slice(3).map((c) => getCity(c).name).join(', ')}. They are all in Network, under Postcards.</p>}
+      <p className="dim" data-testid="passport-count">Your passport holds {Object.keys(loadPassport()).length} of {CITIES.length} cities, across every airline you have run.</p>
     </section>
   )
 }

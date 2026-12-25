@@ -10,6 +10,7 @@ import { RULES_VERSION, rulesOf } from '../engine/version'
 import { ACHIEVEMENTS, loadAchievements } from './achievements'
 import { AircraftArt } from './AircraftArt'
 import { BuildStamp, SaveWarning } from './Chrome'
+import { PassportBook } from './PassportBook'
 import { DailyCard } from './DailyCard'
 import { dailySeed } from './daily'
 import { ConfirmButton } from './ConfirmButton'
@@ -445,6 +446,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
           </details>
         )
       })()}
+      <PassportBook />
       {(savedRows.length > 0 || fame.length > 0) && (
         <p className="dim menu-housekeeping">
           <ConfirmButton

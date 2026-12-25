@@ -112,6 +112,8 @@ npm run dev     # http://localhost:5173
 - **Coast when it is quiet.** From the second year, fly one plan to the year's
   end. The game hands back the controls for any offer, delivery, rival move,
   loss or news that touches your network.
+- **Fill your passport.** Every city any of your airlines lands in adds an ink
+  stamp to the passport on the start screen, and it carries over between careers.
 - **Print your route map.** Postcards and the end of a career both offer the
   network as a ticket-office poster, saved as a picture.
 - **Play for a medal.** Beating the target and finishing first is bronze. Silver

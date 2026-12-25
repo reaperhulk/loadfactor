@@ -17,6 +17,7 @@ for (const width of [1440, 390]) test(`postcards ${width}px: plan by poster, fly
   await expect(page.getByTestId('postcards')).toContainText('0 of 164 cities')
   await flyQuarter(page)
   await expect(page.getByTestId('new-postcards').getByTestId(`poster-${city}`)).toBeVisible()
+  await expect(page.getByTestId('passport-count')).toContainText('2 of 164')
   await page.getByTestId('report-card-close').click()
   await openPanel(page, 'postcards')
   await expect(page.getByTestId('postcards')).toContainText('2 of 164 cities')
@@ -27,6 +28,9 @@ for (const width of [1440, 390]) test(`postcards ${width}px: plan by poster, fly
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
   // A resumed save finds the same rack.
   await page.reload()
+  // The passport on the start screen keeps the city for every later career.
+  await page.getByTestId('passport').locator('summary').click()
+  await expect(page.getByTestId('passport-na')).toContainText(city)
   await page.getByTestId('continue-save').click()
   await openPanel(page, 'postcards')
   await expect(page.getByTestId('postcards')).toContainText('2 of 164 cities')

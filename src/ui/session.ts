@@ -2,6 +2,7 @@ import { recordDaily } from './daily'
 import { MEDALS, medalWon, type Medal } from '../data/medals'
 import { isRivalry, type Rivalry } from '../data/rivalry'
 import { readLivery, type Livery } from './livery'
+import { clearPassport, stampPassport } from './passport'
 import { collectPostcards, type Racks } from './postcards'
 import { clearPlanningDraft } from './planningDrafts'
 import { capturePlan, readApprovedPlans, type ApprovedPlan } from './planReview'
@@ -433,6 +434,7 @@ export function clearAllData(): void {
   try {
     localStorage.removeItem(FAME_KEY)
     localStorage.removeItem(MEDALS_KEY)
+    clearPassport()
     localStorage.removeItem(FIERCE_KEY)
     localStorage.removeItem(MP_KEY)
     for (const key of Object.keys(localStorage)) {
@@ -514,6 +516,12 @@ function rememberPlan(): void {
   session = { ...session, approvedPlans: [...(session.approvedPlans ?? []).filter(p => p.turn !== plan.turn || p.seat !== plan.seat), plan].slice(-400) }
 }
 
+// Cities flown to at this device go in the player's passport for good.
+function stampRacks(): void {
+  if (!session || session.mode === 'link') return
+  for (const seat of session.seats) stampPassport(session.postcards[seat], getScenario(session.state.scenario).startYear)
+}
+
 export function dispatch(command: Command): GameEvent[] {
   if (!session) throw new Error('no active session')
   if (session.mode === 'link' && session.mp?.awaiting) return [] // their sitting
@@ -553,6 +561,7 @@ export function dispatch(command: Command): GameEvent[] {
     entries: [...session.entries, { seat, command }],
     mp: session.mp,
   }
+  if (resolved) stampRacks()
   if (command.type === 'end_quarter') {
     clearPlanningDraft()
     undoGroups = []
@@ -748,6 +757,7 @@ function sessionFromEntries(record: RulesIdentity & {
     entries: [...record.entries],
     mp: record.mp,
   }
+  stampRacks()
 }
 
 export function startLinkGame(scenarioId: string, seed: string): void {
