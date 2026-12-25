@@ -250,7 +250,9 @@ and route inspectors fill the workspace and keep their own scrolling area.
 Space or E opens quarter review; 1–6 selects a panel; Escape closes the current overlay
 or selection; Ctrl/Cmd+Z undoes a planning action. Shortcuts stay out of form
 controls. Saves are automatic, with export/import and visible recovery when
-browser storage is unavailable. Visit once online to install the offline shell.
+browser storage is unavailable. One visit online is enough
+to play every page offline: the game downloads the rest of itself in the
+background a few seconds after it opens.
 
 ## Testing and profiling
 

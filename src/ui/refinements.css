@@ -179,3 +179,6 @@
 .sale-note { display: block; margin: 2px 0; }
 .offer-aircraft { max-width: 320px; margin: 4px 0 8px; } .offer-aircraft .aircraft-art { margin: 0; }
 .offer-answers { display: flex; flex-wrap: wrap; gap: 8px; }
+
+.crash { max-width: 34rem; margin: 18vh auto 0; padding: 0 24px; line-height: 1.6; }
+.crash pre { white-space: pre-wrap; color: var(--dim); font-size: .85rem; }

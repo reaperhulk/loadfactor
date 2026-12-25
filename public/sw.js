@@ -1,7 +1,11 @@
 // Fresh documents, immutable assets, and a bounded offline shell. Only this
 // game's cache is owned here: other applications may share the same origin.
 const CACHE = 'loadfactor-v2'
-const LIMIT = 48
+// About three builds of files. A tab left open across a release still finds the
+// parts of the game it had not opened yet.
+const LIMIT = 180
+// Every file name carries its own hash, so who asked for it changes nothing.
+const SAME = { ignoreVary: true }
 const INDEX = new URL('index.html', self.registration.scope).href
 let writes = Promise.resolve()
 
@@ -34,9 +38,9 @@ self.addEventListener('fetch', (event) => {
       try {
         const response = await fetch(request)
         if (response.ok) { await remember(INDEX, response); return response }
-        return (await caches.match(INDEX)) ?? response
+        return (await caches.match(INDEX, SAME)) ?? response
       } catch {
-        return (await caches.match(INDEX)) ?? new Response('Load Factor is offline. Connect once to install the game.', { status: 503, headers: { 'Content-Type': 'text/plain' } })
+        return (await caches.match(INDEX, SAME)) ?? new Response('Load Factor is offline. Connect once to install the game.', { status: 503, headers: { 'Content-Type': 'text/plain' } })
       }
     })())
     return
@@ -44,12 +48,27 @@ self.addEventListener('fetch', (event) => {
   const globeData = /\/assets\/globemap\.gen-[\w-]+\.json$/.test(url.pathname)
   if (!globeData && !['script', 'style', 'image', 'font'].includes(request.destination)) return
   event.respondWith((async () => {
-    const cached = await caches.match(request)
+    const cached = await caches.match(request, SAME)
     if (cached) return cached
     try {
       const response = await fetch(request)
       await remember(request, response)
       return response
     } catch { return new Response('Asset unavailable offline', { status: 503 }) }
+  })())
+})
+
+// The page sends the list of its own build's files once the game is up, and
+// they are fetched one at a time so that nothing on screen waits for them.
+self.addEventListener('message', (event) => {
+  const files = event.data?.keep
+  if (!Array.isArray(files)) return
+  event.waitUntil((async () => {
+    for (const file of files) {
+      if (typeof file !== 'string' || !/^assets\/[\w.-]+$/.test(file)) continue
+      const url = new URL(file, self.registration.scope).href
+      if (await caches.match(url, SAME)) continue
+      try { await remember(url, await fetch(url)) } catch { return /* offline: the next visit picks it up */ }
+    }
   })())
 })

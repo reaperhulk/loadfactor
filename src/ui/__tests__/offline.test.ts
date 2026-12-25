@@ -34,12 +34,17 @@ function worker() {
     handlers.get(name)!({ waitUntil: (promise: Promise<unknown>) => { completion = promise } })
     await completion
   }
+  const send = async (data: unknown) => {
+    let completion: Promise<unknown> = Promise.resolve()
+    handlers.get('message')!({ data, waitUntil: (promise: Promise<unknown>) => { completion = promise } })
+    await completion
+  }
   const fetch = async (url: string, mode = 'navigate', destination = 'document') => {
     let response: Promise<Response> | undefined
     handlers.get('fetch')!({ request: { url, mode, destination, method: 'GET' }, respondWith: (promise: Promise<Response>) => { response = promise } })
     return response
   }
-  return { stores, fire, fetch, network: (next: typeof network) => { network = next } }
+  return { stores, fire, send, fetch, network: (next: typeof network) => { network = next } }
 }
 
 describe('offline release behavior', () => {
@@ -59,8 +64,8 @@ describe('offline release behavior', () => {
     await w.fire('install'); await w.fire('activate')
     expect(w.stores.has('another-app')).toBe(true)
     expect(w.stores.has('loadfactor-v1')).toBe(false)
-    for (let i = 0; i < 60; i++) await w.fetch(`https://example.test/loadfactor/assets/${i}.js`, 'cors', 'script')
-    expect(w.stores.get('loadfactor-v2')!.size).toBe(48)
+    for (let i = 0; i < 200; i++) await w.fetch(`https://example.test/loadfactor/assets/${i}.js`, 'cors', 'script')
+    expect(w.stores.get('loadfactor-v2')!.size).toBe(180)
     expect(w.stores.get('loadfactor-v2')!.has('https://example.test/loadfactor/index.html')).toBe(true)
   })
   it('does not intercept other apps and returns a valid offline miss response', async () => {
@@ -81,4 +86,15 @@ it('caches optional globe data after success, recovers from misses, and leaves o
   w.network(async () => { throw new Error('offline') })
   expect(await (await w.fetch(url, 'cors', ''))!.text()).toBe('{"WORLD_RINGS":[]}')
   expect(await w.fetch('https://example.test/loadfactor/api/data.json', 'cors', '')).toBeUndefined()
+})
+
+it('keeps every file of the build once told their names, and nothing outside it', async () => {
+  const w = worker(), at = (file: string) => `https://example.test/loadfactor/${file}`
+  await w.fire('install')
+  await w.send({ keep: ['assets/Replay-abc.js', '../another-app/x.js', 'https://evil.test/assets/x.js', 'assets/../../x.js', 7, 'assets/Replay-abc.css'] })
+  expect([...w.stores.get('loadfactor-v2')!.keys()]).toEqual([at('index.html'), at('assets/Replay-abc.js'), at('assets/Replay-abc.css')])
+  // The release that follows takes the old file off the server. The open tab still has it.
+  w.network(async () => new Response('gone', { status: 404 }))
+  expect(await (await w.fetch(at('assets/Replay-abc.js'), 'cors', 'script'))!.text()).toBe('fresh')
+  await w.send({ keep: 'nonsense' }); await w.send(null)
 })
