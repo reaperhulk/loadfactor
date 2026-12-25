@@ -7,6 +7,7 @@ export function PlanReview({ plan, actual, events, onInspect }: { plan?: Approve
   const comparison = comparePlan(plan, actual, events)
   const top = comparison.movements.slice(0, 3)
   const other = comparison.movements.slice(3).reduce((n, r) => n + r.delta, 0)
+  if (!top.length && !comparison.profitDelta && !comparison.cashDelta) return <p className="plan-review-exact hint" data-testid="plan-review">Exactly as planned, to the last thousand.</p>
   return <section className="plan-review" data-testid="plan-review">
     <h3>Your plan → the result</h3>
     <dl className="decision-metrics">

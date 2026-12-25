@@ -18,7 +18,7 @@
 .game-shell .desk-paper { position: absolute; right: 20px; bottom: -10px; display: grid; gap: 3px; max-width: 290px; padding: 10px 16px 11px; border: 0; border-radius: 1px; background: #efe8d8; color: #1a1813; font-family: Georgia, 'Times New Roman', serif; text-align: left; box-shadow: 0 6px 18px #0009; transform: rotate(-1.6deg); transition: transform .2s; }
 .game-shell .desk-paper:hover { background: #f6f0e2; color: #1a1813; transform: rotate(0) translateY(-3px); }
 .desk-paper small { padding-bottom: 4px; border-bottom: 1px solid #26231d66; font-size: .68rem; color: #4c463a; } .desk-paper strong { font-size: 1.08rem; line-height: 1.2; } .desk-paper span { font-size: .72rem; font-style: italic; color: #4c463a; text-decoration: underline; }
-@media (max-width: 700px) { .game-shell .desk-paper { position: relative; right: auto; bottom: auto; max-width: none; width: calc(100% - 20px); margin: -14px 10px 0; transform: none; } .game-shell .desk-window .campus svg { height: 110px; } }
+@media (max-width: 700px) { .game-shell .desk-paper { position: relative; right: auto; bottom: auto; max-width: none; width: calc(100% - 20px); margin: -4px 10px 0; transform: none; } .game-shell .desk-window .campus svg { height: 110px; } }
 :root[data-motion=reduced] .desk-paper { transition: none; }
 /* A passenger's letter. */
 .post { margin-top: 26px; }
@@ -29,3 +29,21 @@
 .game-shell .letter button { min-height: 36px; margin-top: 8px; padding: 4px 0; border: 0; background: none; color: #1d5876; text-decoration: underline; font: inherit; font-size: .88rem; }
 .game-shell .letter { max-width: 560px; }
 .game-shell .post h2 { margin: 0; font-size: 1rem; }
+
+/* Outside the window: the flagship on the taxiway, and the weather. */
+.desk-pane { position: relative; overflow: hidden; border-radius: 12px; } .desk-pane .campus-jet { display: none; }
+.desk-flagship { position: absolute; left: 0; bottom: 1.5%; width: clamp(150px, 19%, 230px); animation: desk-taxi 38s linear infinite; }
+.game-shell .desk-flagship .aircraft-art { width: 100%; margin: 0; } .game-shell .desk-flagship .aircraft-art svg { width: 100%; height: auto; background: none; }
+.desk-flagship :is(figcaption, text, .aircraft-datum, .aircraft-apron) { display: none; }
+@keyframes desk-taxi { 0%, 12% { transform: translateX(-105%); } 78%, 100% { transform: translateX(100vw); } }
+.desk-weather { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.weather-cloud .desk-weather { background: linear-gradient(#5c6c78d0, #8a98a380 55%, transparent 80%); }
+.weather-rain .desk-weather { background: linear-gradient(#3b4a57d8, #5d6d7890 60%, #38485240); }
+.weather-snow .desk-weather { background: linear-gradient(#77889680, #c9d4dc60 60%, #eef4f750 82%, #f4f8faa0); }
+.weather-ash .desk-weather { background: linear-gradient(#5b4a3ee8, #a07f5ec0 60%, #7a624c70); }
+.weather-rain .desk-weather::after, .weather-snow .desk-weather::after { content: ''; position: absolute; inset: -160px -40px 0; }
+.weather-rain .desk-weather::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cpath d='M68 77l-3 13M109 122l-3 14M31 17l-3 12M110 140l-3 16M23 56l-3 17M78 44l-3 13M75 54l-3 12M74 69l-3 15M50 79l-3 16M103 22l-3 17M107 129l-3 15M53 63l-3 19M79 22l-3 16M9 74l-3 16M138 49l-3 18M116 73l-3 18M123 41l-3 15M86 66l-3 12M28 11l-3 19M79 132l-3 19M95 37l-3 15M25 105l-3 15M120 70l-3 14M99 111l-3 17M150 50l-3 17M33 15l-3 15' stroke='%23dbe9f2' stroke-opacity='.42' fill='none'/%3E%3C/svg%3E"); animation: desk-fall .5s linear infinite; }
+.weather-snow .desk-weather::after { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cg fill='%23fff' fill-opacity='.85'%3E%3Ccircle cx='74' cy='152' r='1.3'/%3E%3Ccircle cx='34' cy='87' r='1.3'/%3E%3Ccircle cx='77' cy='120' r='1'/%3E%3Ccircle cx='13' cy='94' r='1'/%3E%3Ccircle cx='76' cy='86' r='1'/%3E%3Ccircle cx='85' cy='76' r='1.8'/%3E%3Ccircle cx='42' cy='108' r='1'/%3E%3Ccircle cx='78' cy='52' r='2.3'/%3E%3Ccircle cx='77' cy='37' r='1.8'/%3E%3Ccircle cx='100' cy='156' r='1.3'/%3E%3Ccircle cx='87' cy='149' r='1'/%3E%3Ccircle cx='96' cy='14' r='2.3'/%3E%3Ccircle cx='46' cy='96' r='1.8'/%3E%3Ccircle cx='77' cy='149' r='1'/%3E%3Ccircle cx='115' cy='56' r='2.3'/%3E%3Ccircle cx='56' cy='32' r='1'/%3E%3Ccircle cx='18' cy='17' r='1.3'/%3E%3Ccircle cx='155' cy='41' r='1'/%3E%3Ccircle cx='142' cy='128' r='1.3'/%3E%3Ccircle cx='85' cy='12' r='1'/%3E%3Ccircle cx='138' cy='77' r='2.3'/%3E%3Ccircle cx='54' cy='125' r='1.3'/%3E%3Ccircle cx='64' cy='115' r='2.3'/%3E%3Ccircle cx='128' cy='12' r='1.3'/%3E%3Ccircle cx='110' cy='116' r='1.3'/%3E%3Ccircle cx='112' cy='58' r='2.3'/%3E%3C/g%3E%3C/svg%3E"); animation: desk-fall 9s linear infinite; }
+@keyframes desk-fall { to { transform: translateY(160px); } }
+:root[data-motion=reduced] :is(.desk-flagship, .desk-weather::after) { animation: none; } :root[data-motion=reduced] .desk-flagship { transform: translateX(20%); }
+.workspace-page[hidden] :is(.desk-flagship, .desk-weather::after) { animation: none; }

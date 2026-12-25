@@ -16,6 +16,7 @@ export function QuarterReview({ state, forecast, onClose, onConfirm }: {
   const drafts = usePlanningDraftCount()
   const airline = state.airlines[viewSeat()]!
   const idle = airline.fleet.filter((a) => a.routeId === null && !a.reserve && !isGrounded(a, state.turn)).length
+  const grounded = airline.routes.length === 0
   const losing = forecast.routes.filter((r) => r.lastRevenue < r.lastCost).length
   const range = useMemo(() => forecastRange(state, viewSeat(), forecast), [state, forecast])
   return <Dialog label="Review quarter" className="gameover-overlay" testId="quarter-review" onClose={onClose}>
@@ -33,16 +34,17 @@ export function QuarterReview({ state, forecast, onClose, onConfirm }: {
         <div><dt>Loan principal paid</dt><dd>{money(-forecast.debtPayment)}</dd></div>
         <div className="bridge-total"><dt>Planned ending cash</dt><dd className={forecast.cashAfter < 0 ? 'neg' : ''}>{money(forecast.cashAfter)}</dd></div>
       </dl>
-      {(idle > 0 || losing > 0 || forecast.cashAfter < 0) && <section className="review-attention"><h3>Before you fly</h3>
+      {grounded && <section className="review-attention" data-testid="review-grounded"><h3>Nothing is flying yet</h3><p>You have {airline.fleet.length ? 'aircraft on the ramp and no routes' : 'no aircraft and no routes'}, so this quarter only costs money. Open a route first.</p></section>}
+      {!grounded && (idle > 0 || losing > 0 || forecast.cashAfter < 0) && <section className="review-attention"><h3>Before you fly</h3>
         {forecast.cashAfter < 0 && <p className="neg">This plan ends with negative cash. Review borrowing and costs.</p>}
         {idle > 0 && <p><strong>{idle}</strong> unassigned aircraft still incur crew and ownership costs.</p>}
         {losing > 0 && <p><strong>{losing}</strong> route{losing === 1 ? '' : 's'} forecast a loss before fixed company costs.</p>}
       </section>}
-      {forecast.operations && <OperationsSummary summary={forecast.operations} routes={airline.routes} forecast />}
-      {adverse?.operations && <p className="review-attention" data-testid="operations-adverse">Stress case · one additional three-day repair: {adverse.operations.cancelledTrips} cancelled round trips; {money(adverse.profit)} company profit. This is an illustration, not a prediction of the next repair.</p>}
-      <p className="hint">The point forecast holds fuel, demand and rival schedules where they are today. The range adds one step of the fuel and demand walks, events that end before this quarter flies, and what rivals on your pairs or announced campaigns could take. Deliveries, new events and disruptions are outside it.</p>
+      {!grounded && forecast.operations && <OperationsSummary summary={forecast.operations} routes={airline.routes} forecast />}
+      {!grounded && adverse?.operations && <p className="review-attention" data-testid="operations-adverse">Stress case · one additional three-day repair: {adverse.operations.cancelledTrips} cancelled round trips; {money(adverse.profit)} company profit. This is an illustration, not a prediction of the next repair.</p>}
+      <details><summary>What this forecast leaves out</summary><p className="hint">The point forecast holds fuel, demand and rival schedules where they are today. The range adds one step of the fuel and demand walks, events that end before this quarter flies, and what rivals on your pairs or announced campaigns could take. Deliveries, new events and disruptions are outside it.</p></details>
       </div>
-      <div className="dialog-actions"><button onClick={onClose}>Back to planning</button><button className="end-quarter" data-testid="confirm-quarter" onClick={onConfirm}>Fly this quarter <span aria-hidden="true">→</span></button></div>
+      <div className="dialog-actions"><button className={grounded ? 'primary-action' : undefined} onClick={onClose}>{grounded ? 'Back to choose a route' : 'Back to planning'}</button><button className={grounded ? undefined : 'end-quarter'} data-testid="confirm-quarter" onClick={onConfirm}>Fly this quarter <span aria-hidden="true">→</span></button></div>
     </div>
   </Dialog>
 }

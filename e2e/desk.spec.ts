@@ -55,3 +55,17 @@ test('a passenger writes after the first quarter, and the letter opens its route
   await page.getByTestId('post-route').click()
   await expect(page.getByTestId('page-desk')).toBeHidden()
 })
+
+test('reviewing a quarter with nothing flying points back to the first route', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('start-jet_age').click()
+  await page.getByTestId('end-quarter').click()
+  const review = page.getByTestId('quarter-review')
+  await expect(review.getByTestId('review-grounded')).toContainText('Nothing is flying yet')
+  await review.getByRole('button', { name: 'Back to choose a route' }).click()
+  await expect(review).toHaveCount(0)
+  // It is advice, not a lock: the quarter can still be flown empty.
+  await page.getByTestId('end-quarter').click()
+  await page.getByTestId('confirm-quarter').click()
+  await expect(page.getByTestId('plan-review')).toContainText('Exactly as planned')
+})
