@@ -38,6 +38,9 @@ import {
   SLOTS_PER_GRANT,
   EXPANSION_EVERY_QUARTERS,
   TAKEOVER_PREMIUM_BP,
+  MERGER_EARNINGS_QUARTERS,
+  MERGER_GAP_QUARTERS,
+  MERGER_SHARE_MAX_BP,
   TRANSFER_HANDLING_PER_PAX,
   HEDGE_PREMIUM_BP_OF_FUEL_V6,
 } from '../data/constants'
@@ -294,7 +297,7 @@ export function SlotLegend() {
   )
 }
 
-export function TakeoverLegend() {
+export function TakeoverLegend({ mergers = false }: { mergers?: boolean }) {
   return (
     <details className="game-legend" data-testid="takeover-legend">
       <summary className="dim">How do takeovers work?</summary>
@@ -305,6 +308,12 @@ export function TakeoverLegend() {
         the same way (an airline {INSOLVENCY_QUARTERS_TO_FAIL} quarters insolvent liquidates instead),
         but nobody can buy you.
       </p>
+      {mergers && <p className="dim">
+        A healthy airline can be bought too, if its owner likes you well enough. Call them: the price
+        is its worth, {MERGER_EARNINGS_QUARTERS / 4} years of its profits and a premium. It has to be worth less than you,
+        together you may carry at most {MERGER_SHARE_MAX_BP / 100}% of all passengers, and one merger needs {MERGER_GAP_QUARTERS / 4} years to settle
+        before the next.
+      </p>}
       <p className="hint">
         Loans amortize at {LOAN_AMORT_BP / 100}% of principal a quarter, so an acquired debt pile
         keeps draining cash long after the deal closes — price that in.

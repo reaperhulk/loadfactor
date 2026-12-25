@@ -3,10 +3,11 @@
 import { useMemo, useState } from 'react'
 import { getCity } from '../data/cities'
 import { CARTEL_CHANCE_BP, CODESHARE_DEMAND_BP, FARES_YIELD_BP, PACTS, type PactKind } from '../data/pacts'
-import type { Airline, GameState } from '../engine'
+import { applyCommand, type Airline, type GameState } from '../engine'
+import { takeoverQuote } from '../engine/takeover'
 import { forecastPact } from '../engine/forecast'
 import { activePact, cartelFine, contestedPairs, pactQuote, sharedCities, slotSale, standingOf } from '../engine/pacts'
-import { quarterOf, slotCities, slotsHeld, slotsUsed, yearOf } from '../engine/queries'
+import { netWorth, quarterOf, slotCities, slotsHeld, slotsUsed, totalDebt, yearOf } from '../engine/queries'
 import { BossPortrait } from './BossPortrait'
 import { bossLine, bossOf, callLine, type Topic } from './bosses'
 import { ConfirmButton } from './ConfirmButton'
@@ -56,6 +57,34 @@ export function Agreements({ state, rival, seat }: { state: GameState; rival: Ai
   return <p className="agreements" data-testid={`agreements-${rival.id}`}>{running.map((p) => <span key={p.kind}>{NAMES[p.kind]} until {when(state, p.untilTurn)}</span>)}</p>
 }
 
+// The largest thing you can ask of a rival: to stop being one.
+function MergerOffer({ state, rival, seat }: { state: GameState; rival: Airline; seat: number }) {
+  const me = state.airlines[seat]!, quote = takeoverQuote(state, seat, rival.id)
+  const gain = useMemo(() => {
+    if (!quote.ok) return null
+    const after = applyCommand(state, { type: 'acquire_rival', target: rival.id }).state
+    return planningForecast(after, seat).profit - planningForecast(state, seat).profit
+  }, [state, seat, rival.id, quote.ok])
+  if (!quote.kind) return null
+  const shared = contestedPairs(me, rival).length, fresh = rival.routes.length - shared, debt = totalDebt(rival)
+  // What the price holds beyond the books: the player's worth drops by it today.
+  const goodwill = quote.priceK - netWorth(rival)
+  return (
+    <ul className="deal-list"><li className="merger" data-testid="deal-merger">
+      <div>
+        <h3>{quote.kind === 'rescue' ? 'Rescue the airline' : 'Buy the whole airline'}</h3>
+        <p>{plural(rival.fleet.length, 'aircraft', 'aircraft')}, {plural(fresh, 'new route')}{shared ? ` (and the ${plural(shared, 'route')} you both fly become yours alone)` : ''}, every airport slot, {rival.cash >= 0 ? `a treasury of ${money(rival.cash)}` : `an overdraft of ${money(-rival.cash)}`}{debt > 0 ? ` and debts of ${money(debt)}` : ''}.</p>
+        {quote.kind === 'merger' && <p className="dim">The price is what it is worth, three years of its profits and its owner’s premium. The other airlines will trust you less.</p>}
+        {quote.ok && goodwill > 0 && <p className="dim">{money(goodwill)} of it buys the name and the profits to come, and leaves your net worth today.</p>}
+        {gain !== null && <p className="deal-worth">About <strong className={tone(gain)}>{signedMoney(gain)}</strong> a quarter for you today.</p>}
+      </div>
+      {quote.ok
+        ? <ConfirmButton data-testid="buy-airline" data-cue="stamp" className="primary-action" label={`Buy for ${money(quote.priceK)}`} confirmLabel={`Buy ${rival.name}?`} onConfirm={() => dispatch({ type: 'acquire_rival', target: rival.id })} />
+        : <span className="deal-no dim">{quote.reason!.startsWith('standing') ? `Not yet: they must like you more (${signed(quote.needs)})` : quote.reason!.startsWith('insufficient cash') ? `They want ${money(quote.priceK)}` : `No: ${quote.reason}`}</span>}
+    </li></ul>
+  )
+}
+
 export function DiplomacyCall({ state, rivalId, onClose }: { state: GameState; rivalId: number; onClose: () => void }) {
   const seat = viewSeat(), me = state.airlines[seat]!, rival = state.airlines[rivalId]!, boss = bossOf(state, rival)
   const [reply, setReply] = useState<Topic | null>(null)
@@ -102,6 +131,7 @@ export function DiplomacyCall({ state, rivalId, onClose }: { state: GameState; r
               )
             })}
           </ul>
+          {(state.rulesVersion ?? 1) >= 11 && <MergerOffer state={state} rival={rival} seat={seat} />}
           <details className="slot-sales" data-testid="slot-sales">
             <summary>Spare airport slots <span className="dim">{sales.length ? plural(sales.length, 'airport') : 'none today'}</span></summary>
             {sales.length > 0 && <><p className="hint">Dearer than the airport authority, but there is no waiting list.</p><ul>{sales.map((s) => {

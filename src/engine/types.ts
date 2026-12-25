@@ -209,6 +209,8 @@ export interface CompanyProjects {
 }
 export interface Airline {
   projects?: CompanyProjects
+  mergedTurn?: number // rules 11: when it last bought a healthy rival
+  soldTo?: { airline: number; turn: number; priceK: number; merger: boolean } // rules 11: who owns it now
   bases?: { city: string; opensTurn: number }[] // rules 10: head offices beyond home
   standing?: number[] // rules 9, rivals only: regard for each airline by id, -100..100
   customerPreference?: { business: number; leisure: number; budget: number }
@@ -461,7 +463,7 @@ export type GameEvent =
   | { type: 'pact_ended'; airline: number; rival: number; pact: PactKind; how: 'expired' | 'broken' | 'caught' | 'gone' }
   | { type: 'cartel_fined'; airline: number; rival: number; fineK: number }
   | { type: 'slots_bought'; airline: number; rival: number; city: string; slots: number; priceK: number }
-  | { type: 'rival_acquired'; airline: number; target: number; price: number; aircraft: number; routes: number }
+  | { type: 'rival_acquired'; airline: number; target: number; price: number; aircraft: number; routes: number; merger?: true }
   | { type: 'slot_request_cancelled'; airline: number; city: string; refund: number }
   | { type: 'slots_released'; airline: number; city: string; slots: number }
   | { type: 'slots_granted'; airline: number; city: string; slots: number; waited: number }

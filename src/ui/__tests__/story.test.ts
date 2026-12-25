@@ -48,4 +48,13 @@ describe('the company history', () => {
     expect(got(8)).toEqual([])
     expect(careerStory(s, [{ turn: 9, events: [{ type: 'base_opened', airline: 0, city: 'LHR' }] }], 0)[0]!.title).toBe('A second home in London')
   })
+  it('remembers a rival bought in its prime', () => {
+    const sold = structuredClone(state)
+    sold.airlines[1]!.soldTo = { airline: 0, turn: 20, priceK: 90_000, merger: true }
+    expect(careerStory(sold, archive, 0)).toContainEqual(expect.objectContaining({ turn: 20, title: `${sold.airlines[1]!.name} joins the family` }))
+    expect(epitaph(sold, 0).title).toBe('The dealmaker')
+    // Bought by somebody else, it is nobody's family here.
+    sold.airlines[1]!.soldTo!.airline = 2
+    expect(careerStory(sold, archive, 0).some((c) => c.title.includes('joins the family'))).toBe(false)
+  })
 })

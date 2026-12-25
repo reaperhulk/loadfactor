@@ -114,7 +114,8 @@ npm run dev     # http://localhost:5173
   from what actually happened, above the result and what moved it.
 - **Talk to your rivals.** Every rival boss has an opinion of you. Call one to
   agree a truce, a codeshare or a risky understanding on fares, or to buy
-  airport slots it does not use. Break your word and they remember.
+  airport slots it does not use. Win one over and you can buy the whole airline.
+  Break your word and they remember.
 - **Build the company.** Six projects of three stages each (an engineering
   base, a crew academy, a home terminal, a cargo division, a reservations
   computer, a flyers' club) turn idle cash into lower bills, more travellers or
@@ -231,8 +232,9 @@ npx vite-node tools/profile-decisions.ts
 npx vite-node tools/balance-report.ts experiment 6 /tmp/balance.json
 ```
 
-The rules-10 release matrix is in
-[fixtures/balance-v10-report.json](fixtures/balance-v10-report.json) (earlier:
+The rules-11 release matrix is in
+[fixtures/balance-v11-report.json](fixtures/balance-v11-report.json) (earlier:
+[rules 10](fixtures/balance-v10-report.json),
 [rules 9](fixtures/balance-v9-report.json),
 [rules 8](fixtures/balance-v8-report.json),
 [rules 7](fixtures/balance-v7-report.json),

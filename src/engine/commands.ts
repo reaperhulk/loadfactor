@@ -1,7 +1,8 @@
 import { isProject } from '../data/projects'
 import { projectBlocked, startProject } from './projects'
-import { isPact, STANDING_ACCEPT, STANDING_DECLINE, STANDING_INVADE, STANDING_SLOTS, STANDING_WITHDRAW } from '../data/pacts'
+import { isPact, STANDING_ACCEPT, STANDING_DECLINE, STANDING_INVADE, STANDING_MERGER, STANDING_SLOTS, STANDING_WITHDRAW } from '../data/pacts'
 import { activePact, barredBy, breakPact, pactQuote, shiftStanding, signPact, slotSale } from './pacts'
+import { inheritsBase, takeoverQuote } from './takeover'
 import { aircraftOperations, enableOperations, maintenanceQuote, modernOperations, QUARTER_MINUTES, WEEK_MINUTES } from './operations'
 import { exclusiveHolder, strikeDeal } from './offers'
 // Planning-phase command validation and application, used identically by the
@@ -21,10 +22,7 @@ import {
   LEASE_BP_PER_QUARTER,
   MARKETING_MAX_LEVEL,
   MIN_ROUTE_KM,
-  TAKEOVER_BASE_K,
-  TAKEOVER_PREMIUM_BP,
   OFFER_FUEL_PREMIUM_BP,
-  ENTRANT_GRACE_QUARTERS,
   HEDGE_COVER_OPTIONS_BP,
   HEDGE_PREMIUM_BP_OF_FUEL_V6,
   ORDERS_PER_QUARTER_V6,
@@ -38,7 +36,6 @@ import {
   isGrounded,
   currentLoanRateBp,
   debtCeiling,
-  netWorth,
   findRoute,
   maxRouteFrequency,
   networkCities,
@@ -577,29 +574,9 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
     }
 
     case 'acquire_rival': {
-      const target = state.airlines[command.target]
-      if (!target || command.target === airlineIdx) return reject(airlineIdx, command, 'no such rival')
-      if (target.controller === 'player')
-        return reject(airlineIdx, command, 'the player cannot be acquired — beat them in the race')
-      if (target.bankrupt) return reject(airlineIdx, command, 'nothing left to buy — they liquidated')
-      // Only DISTRESSED rivals sell: insolvent last quarter, or worth a
-      // quarter of the acquirer or less. Healthy equals fight on.
-      const targetWorth = netWorth(target)
-      // Rules 7: small is not failing — the size clause also needs a losing
-      // quarter, or every entrant becomes a farm for the leader.
-      const lastProfit = target.history[target.history.length - 1]?.profit ?? 0
-      const sizeClause = targetWorth * 4 <= netWorth(airline) && ((state.rulesVersion ?? 1) < 7 || lastProfit <= 0)
-      const distressed = target.insolventQuarters >= 1 || sizeClause
-      if (!distressed) return reject(airlineIdx, command, 'they are not for sale — too healthy to fold')
-      // Rules 6: a newly capitalized entrant is not a distressed asset, for
-      // anyone — the grace period used to live only in the bots' policy.
-      if ((state.rulesVersion ?? 1) >= 6 && target.enteredTurn !== undefined && state.turn - target.enteredTurn < ENTRANT_GRACE_QUARTERS)
-        return reject(airlineIdx, command, `they launched ${state.turn - target.enteredTurn} quarter${state.turn - target.enteredTurn === 1 ? '' : 's'} ago — new carriers cannot be bought for ${ENTRANT_GRACE_QUARTERS} quarters`)
-      const price = Math.max(
-        TAKEOVER_BASE_K,
-        Math.floor((Math.max(0, targetWorth) * TAKEOVER_PREMIUM_BP) / 10000),
-      )
-      if (airline.cash < price) return reject(airlineIdx, command, `insufficient cash — the deal costs ${price}`)
+      const quote = takeoverQuote(state, airlineIdx, command.target)
+      if (!quote.ok) return reject(airlineIdx, command, quote.reason!)
+      const target = state.airlines[command.target]!, price = quote.priceK
       airline.cash -= price
 
       // Transfer the whole operation with fresh ids on the acquirer's
@@ -660,6 +637,23 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       if (rules >= 7) airline.cash += target.cash
       else if (rules >= 6) airline.cash += Math.max(0, target.cash)
       target.cash = 0
+      const more: GameEvent[] = []
+      if (rules >= 11) {
+        if (quote.kind === 'merger') {
+          airline.mergedTurn = state.turn
+          for (const other of state.airlines) if (other.controller === 'rival' && !other.bankrupt) shiftStanding(other, airlineIdx, -STANDING_MERGER)
+        }
+        target.soldTo = { airline: airlineIdx, turn: state.turn, priceK: price, merger: quote.kind === 'merger' }
+        // Agreements and offers die with the company that made them.
+        if (state.world.pacts) state.world.pacts = state.world.pacts.filter((p) => p.rival !== target.id && p.seat !== target.id)
+        state.world.offers = state.world.offers.filter((o) => o.rival !== target.id)
+        delete target.campaign
+        delete target.bases
+        if (inheritsBase(airline, target.hq)) {
+          airline.bases = [...(airline.bases ?? []), { city: target.hq, opensTurn: state.turn }]
+          more.push({ type: 'base_opened', airline: airlineIdx, city: target.hq })
+        }
+      }
       return {
         events: [
           {
@@ -669,7 +663,9 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
             price,
             aircraft: boughtAircraft,
             routes: routesMoved,
+            ...(quote.kind === 'merger' ? { merger: true as const } : {}),
           },
+          ...more,
         ],
       }
     }

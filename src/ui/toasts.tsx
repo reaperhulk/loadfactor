@@ -35,6 +35,11 @@ export const EVENT_ICONS: Record<string, string> = {
   alliance_boom: '🤝',
   airport_works: '🚧',
   currency_crisis: '💱',
+  ash_cloud: '🌋',
+  controllers_strike: '🪧',
+  hit_film: '🎬',
+  world_cup: '⚽',
+  oil_glut: '⛽',
 }
 
 // An offer is answered during planning turns up to and including the turn
@@ -57,6 +62,11 @@ export const EVENT_NAMES: Record<string, string> = {
   alliance_boom: 'Alliance boom',
   airport_works: 'Runway reconstruction',
   currency_crisis: 'Currency crisis',
+  ash_cloud: 'Volcanic ash cloud',
+  controllers_strike: 'Air traffic strike',
+  hit_film: 'Hit film',
+  world_cup: 'World Cup',
+  oil_glut: 'Oil glut',
 }
 
 // What an event does, in a phrase the player can act on: "fuel +75%,

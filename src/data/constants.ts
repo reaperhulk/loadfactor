@@ -101,6 +101,12 @@ export const SEASON_TOUR_BP_PER_POINT = 60
 // transfers: fleet, routes, slots, orders, and the debt.
 export const TAKEOVER_PREMIUM_BP = 13000
 export const TAKEOVER_BASE_K = 2000
+// Rules 11 mergers (engine/takeover.ts): what a healthy rival asks on top of
+// its worth, and the limits on who may merge with whom, and how often.
+export const MERGER_EARNINGS_QUARTERS = 12
+export const MERGER_SHARE_MAX_BP = 5000 // of everyone's passengers last quarter
+export const MERGER_GAP_QUARTERS = 12
+export const MERGER_CLOSING_QUARTERS = 4 // no deal may start later than this before the end
 // Minutes of weekly block time one airframe can fly.
 export const WEEKLY_BLOCK_MINUTES = 6000
 export const MIN_ROUTE_KM = 300

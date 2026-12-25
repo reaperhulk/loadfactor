@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { expect, test } from '@playwright/test'
 import { openPanel } from './workspace'
 
@@ -38,3 +39,27 @@ for (const width of [1280, 390]) {
     await expect(page.getByTestId(`standing-${id}`)).toContainText('Hostile')
   })
 }
+
+test('buys a healthy rival from the call, and the company remembers it', async ({ page }) => {
+  // A Jet Age career played to 1968, where Ray Brannigan likes the player well enough.
+  const save = readFileSync('e2e/fixtures/merger-career.json', 'utf8')
+  await page.goto('/')
+  await page.evaluate((career) => {
+    localStorage.setItem('loadfactor:display:v1', JSON.stringify({ celebrations: false }))
+    localStorage.setItem('loadfactor:save:v1', career)
+  }, save)
+  await page.reload()
+  await page.getByTestId('continue-save').click()
+  await openPanel(page, 'rivals')
+  await page.getByTestId('call-3').click()
+  const offer = page.getByTestId('deal-merger')
+  await expect(offer).toContainText('leaves your net worth today')
+  const before = await page.evaluate(() => { const s = window.__harness.getState()!; return { cash: s.airlines[0]!.cash, fleet: s.airlines[0]!.fleet.length, theirs: s.airlines[3]!.fleet.length } })
+  await offer.getByTestId('buy-airline').click()
+  await offer.getByTestId('buy-airline').click()
+  await expect(page.getByTestId('diplomacy')).toHaveCount(0)
+  await expect(page.getByTestId('rival-3')).toContainText('now part of Meridian Air')
+  const after = await page.evaluate(() => { const me = window.__harness.getState()!.airlines[0]!; return { cash: me.cash, fleet: me.fleet.length } })
+  expect(after.fleet).toBe(before.fleet + before.theirs)
+  expect(after.cash).toBeLessThan(before.cash)
+})

@@ -46,3 +46,12 @@ export const SWEETENER_REVENUE_DIVISOR = 300 // or this share of your quarterly 
 export const SLOT_SALE_PREMIUM_BP = 30000 // of the authority's fee, for not waiting in line
 export const PROPOSAL_EVERY_QUARTERS = 3
 export const PROPOSAL_REACH = 14 // a rival comes to you this far short of what it would normally ask
+
+// Rules 11: what it takes for a healthy rival to sell you the whole airline.
+export const MERGER_TERMS: Readonly<Record<RivalPersonality, { needs: number; premiumBp: number }>> = {
+  balanced: { needs: 40, premiumBp: 12500 },
+  premium: { needs: 45, premiumBp: 13500 },
+  fortress: { needs: 50, premiumBp: 14000 },
+  price_war: { needs: 45, premiumBp: 12000 },
+}
+export const STANDING_MERGER = 10 // every other rival wonders who is next

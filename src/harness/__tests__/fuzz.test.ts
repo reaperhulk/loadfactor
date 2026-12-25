@@ -79,15 +79,15 @@ describe('build fuzzer', () => {
     }
     expect(careers).toBe(step.value.evaluated * options.seeds.length)
     expect(step.value).toEqual(fuzzBuilds(options))
-    // Recorded from the synchronous search (re-recorded for rules 10).
+    // Recorded from the synchronous search (re-recorded for rules 11).
     expect(step.value).toEqual({
-      bestFitness: 311246,
+      bestFitness: 348178,
       evaluated: 6,
       bestGenome: {
-        buyLfBp: 8470, cabin: 3, cashBuffer: 5425, contestDiscountBp: 7257,
-        debtAppetite: 5412, expandThreshold: 837, fareBias: 2, fareFloor: -2,
-        hedges: 1, marketing: 2, pacts: 0, projects: 0, renewAge: 71, serviceLevel: 2,
-        slotBudgetBp: 13261, takeovers: 0,
+        buyLfBp: 8643, cabin: 2, cashBuffer: 5425, contestDiscountBp: 6357,
+        debtAppetite: 5412, expandThreshold: 719, fareBias: 2, fareFloor: -1,
+        hedges: 1, marketing: 3, pacts: 0, projects: 0, renewAge: 32, serviceLevel: 2,
+        slotBudgetBp: 13261, takeovers: 1,
       },
     })
   }, 60_000)

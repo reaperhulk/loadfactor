@@ -93,6 +93,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     test: (_s, events) => events.some((e) => e.type === 'rival_acquired' && e.airline === 0),
   },
   {
+    id: 'dealmaker',
+    icon: '🖋️',
+    name: 'Two names, one tail',
+    desc: 'Buy a healthy rival whose owner likes you',
+    test: (_s, events) => events.some((e) => e.type === 'rival_acquired' && e.airline === 0 && !!e.merger),
+  },
+  {
     id: 'ribbon',
     icon: '🎀',
     name: 'Cut the ribbon',

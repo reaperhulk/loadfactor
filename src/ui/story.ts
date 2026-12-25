@@ -70,6 +70,7 @@ export function careerStory(state: GameState, archive: readonly StoryQuarter[], 
       }
     }
   }
+  for (const a of state.airlines) if (a.soldTo?.airline === seat) add(a.soldTo.turn, 90, 'good', `${a.name} joins the family`, a.soldTo.merger ? `Bought in its prime for ${money(a.soldTo.priceK)}` : `Rescued for ${money(a.soldTo.priceK)}`)
   if (best && best.profit > 0) add(best.turn, 72, 'good', 'The best quarter of all', `${money(best.profit)} profit in three months`)
   if (worst && worst.profit < 0) add(worst.turn, 70, 'bad', 'The hardest quarter', `${money(-worst.profit)} lost${worst.news ? `, with the news full of the ${worst.news.toLowerCase()}` : ''}`)
   // The race: when the lead first came, and when it was last won or lost.
@@ -99,6 +100,8 @@ export function epitaph(state: GameState, seat: number): { title: string; becaus
   if (me.bankrupt || me.cash < 0) return pax > 1_000_000 ? { title: 'The one that flew too close', because: `${count(pax)} people flew with you before the money ran out` } : { title: 'A brief flight', because: 'The money ran out before the timetable filled' }
   if (pax === 0) return { title: 'The airline that never flew', because: 'Not one passenger was carried' }
   if (built >= 10) return { title: 'The builder', because: `${built} project stages opened at ${cityName(me.hq)}` }
+  const bought = state.airlines.filter((a) => a.soldTo?.airline === seat && a.soldTo.merger)
+  if (bought.length) return { title: 'The dealmaker', because: `${bought.map((a) => a.name).join(' and ')} fly in your colours` }
   if ((me.bases ?? []).some((b) => b.opensTurn <= state.turn)) return { title: me.bases!.length > 1 ? 'At home everywhere' : 'The airline with two homes', because: `Run from ${[me.hq, ...me.bases!.filter((b) => b.opensTurn <= state.turn).map((b) => b.city)].map(cityName).join(' and ')}` }
   if (transfer * 20 > pax * 7) return { title: 'The great connector', because: `${Math.round((transfer * 100) / pax)}% of your passengers changed planes with you` }
   if (tops((h) => h.pax)) return { title: 'The people’s airline', because: `${count(pax)} passengers, more than anyone else` }

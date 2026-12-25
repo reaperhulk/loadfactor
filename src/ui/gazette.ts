@@ -26,6 +26,11 @@ const WORLD: Record<string, readonly [string, string]> = {
   travel_slump: ['Travellers stay away from {region}', 'Hotels cut rates, airlines cut losses'],
   alliance_boom: ['Business travel surges', 'Briefcases outnumber beach bags at the gate'],
   airport_works: ['Runway dug up at {city}', 'Fewer movements while the concrete sets'],
+  ash_cloud: ['Ash closes the skies over {region}', 'A volcano nobody can pronounce grounds everyone'],
+  controllers_strike: ['Controllers walk out across {region}', 'Passengers learn a great deal about the departure lounge'],
+  hit_film: ['The film everyone saw was shot in {city}', 'Now everyone wants to stand where the kiss was'],
+  world_cup: ['{region} goes football mad', 'Fans follow their teams, and their teams keep losing'],
+  oil_glut: ['Oil nobody wants', 'Tankers wait offshore while fuel bills shrink'],
   currency_crisis: ['Currencies tumble', 'Holidays abroad suddenly cost a great deal more'],
 }
 const REGIONS: Record<string, string> = { na: 'North America', sa: 'South America', eu: 'Europe', af: 'Africa', me: 'the Middle East', as: 'Asia', oc: 'Oceania' }
@@ -38,10 +43,13 @@ export function frontPage(state: GameState, events: readonly GameEvent[], seat: 
   const pick = (key: string, lines: readonly string[]) => lines[roll(key, lines.length)]!
   const name = (id: number) => state.airlines[id]?.name ?? 'A rival'
   const stories: Story[] = []
-  const add = (key: string, weight: number, headline: string, deck: string, art: Pick<Story, 'city' | 'aircraft'> = {}) => stories.push({ key, weight, headline, deck, ...art })
+  const add = (key: string, weight: number, headline: string, deck: string, art: Pick<Story, 'city' | 'aircraft'> = {}) => stories.push({ key, weight, headline: headline[0]!.toUpperCase() + headline.slice(1), deck, ...art })
   // Only a launch customer has a type on the day it goes on sale.
   const introducedNow = (type: string) => quarterOf(state) === 1 && getAircraftType(type).availableFrom === yearOf(state)
   const pairs = new Set(me.routes.map((r) => pairKey(r.from, r.to)))
+  // Airlines are bought while the quarter is planned, so read who was sold
+  // from the books: the quarter's own events never mention it.
+  for (const a of state.airlines) if (a.soldTo?.turn === now.turn) add('merger', 92, `${name(a.soldTo.airline)} buys ${a.name}`, a.soldTo.merger ? `A ${money(a.soldTo.priceK)} handshake, and one tail fewer at the gate` : `${money(a.soldTo.priceK)}, and the lawyers got most of it`, { city: a.hq })
 
   for (const e of events) {
     if (e.type === 'airline_bankrupt') add('bankrupt', e.airline === seat ? 100 : 90, `${name(e.airline)} is no more`, 'Aircraft impounded, crews paid off, last orders at the staff bar')
@@ -49,7 +57,6 @@ export function frontPage(state: GameState, events: readonly GameEvent[], seat: 
       const words = WORLD[e.eventId]
       if (words) add(`world-${e.eventId}`, 80, words[0].replace('{city}', e.city ? getCity(e.city).name : 'the airport').replace('{region}', e.region ? REGIONS[e.region] ?? 'the region' : 'the region'), words[1], e.city ? { city: e.city } : {})
     } else if (e.type === 'cartel_fined' && e.airline === seat) add('cartel', 95, 'Airlines fixed fares, inquiry finds', `${me.name} and ${name(e.rival)} fined. Neither can recall the meeting`)
-    else if (e.type === 'rival_acquired') add('merger', 85, `${name(e.airline)} swallows ${name(e.target)}`, `${money(e.price)}, and the lawyers got most of it`)
     else if (e.type === 'base_opened') add(`base-${e.airline}`, e.airline === seat ? 81 : 60, `${name(e.airline)} makes a second home in ${getCity(e.city).name}`, 'Local hotels report a shortage of rooms and a surplus of accountants', { city: e.city })
     else if (e.type === 'project_opened') add(`project-${e.airline}`, e.airline === seat ? 58 : 34, `${name(e.airline)} opens its ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()}`, pick('project', ['Ribbon cut at the second attempt', 'The mayor spoke for forty minutes', 'Band plays on despite the drizzle']))
     else if (e.type === 'route_opened' && e.airline !== seat && pairs.has(pairKey(e.from, e.to))) add('incursion', 66, `${name(e.airline)} takes on ${me.name}`, `A second name on the board between ${getCity(e.from).name} and ${getCity(e.to).name}`, { city: e.to })

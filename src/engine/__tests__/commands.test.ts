@@ -232,7 +232,7 @@ describe('command validation', () => {
 
   it('acquire_rival: only distressed rivals sell, and everything transfers', () => {
     // A healthy equal is not for sale.
-    expectRejected(applyCommand(fresh(), { type: 'acquire_rival', target: 1 }).events, 'not for sale')
+    expectRejected(applyCommand(newGame('jet_age', 'cmd', undefined, undefined, 10), { type: 'acquire_rival', target: 1 }).events, 'not for sale')
     expectRejected(applyCommand(fresh(), { type: 'acquire_rival', target: 0 }).events, 'no such rival')
 
     // Distress the rival and give it an operation worth absorbing.

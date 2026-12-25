@@ -4,7 +4,10 @@ import { MEDALS, marksOf, medalFor, nextMark } from '../../data/medals'
 import { SCENARIOS, SHORT_SCENARIOS, objectiveOf } from '../../data/scenarios'
 import { RULES_VERSION } from '../../engine/version'
 
-const report = JSON.parse(readFileSync('fixtures/balance-v10-report.json', 'utf8')) as { scenario: string; phase: string; score: number }[]
+// Two rules versions of the same matrix: rules 11 changed the news, not the
+// size of a win, and four seeds alone would make the marks chase noise.
+type Row = { scenario: string; phase: string; score: number }
+const report = ['v10', 'v11'].flatMap((v) => JSON.parse(readFileSync(`fixtures/balance-${v}-report.json`, 'utf8')) as Row[])
 
 describe('medals', () => {
   for (const { id } of [...SCENARIOS, ...SHORT_SCENARIOS]) {

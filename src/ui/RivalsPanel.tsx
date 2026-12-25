@@ -7,7 +7,8 @@ import { getAircraftType } from '../data/aircraft'
 import { getCity, pairKey } from '../data/cities'
 import type { Airline, GameState } from '../engine'
 import { netWorth, objectiveScore, objectiveScoreAt, routeWeeklyCapacity, slotCities } from '../engine/queries'
-import { ENTRANT_GRACE_QUARTERS, TAKEOVER_BASE_K, TAKEOVER_PREMIUM_BP } from '../data/constants'
+import { ENTRANT_GRACE_QUARTERS } from '../data/constants'
+import { takeoverQuote } from '../engine/takeover'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { ConfirmButton } from './ConfirmButton'
 import { AwardsHistory } from './Awards'
@@ -22,7 +23,7 @@ import { PactsLegend, TakeoverLegend } from './legends'
 import { viewSeat, dispatch, getChallengeTarget } from './session'
 import { nextMark } from '../data/medals'
 import { getProject, PROJECTS } from '../data/projects'
-import { copyTsv, joinParts, leaderTone, money, objectiveValue, pct, signedMoney, tone } from './format'
+import { copyTsv, joinParts, leaderTone, money, objectiveValue, pct, plural, signedMoney, tone } from './format'
 
 const PERSONALITY_BLURBS: Record<string, string> = {
   player: '',
@@ -376,7 +377,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
                     <div className="rival-head">
                       {boss && <BossPortrait look={boss.look} ring={rivalColor(rival.id)} mood={word?.mood ?? 'calm'} size={64} />}
                       <div>
-                        <h4>{rival.name} {rival.bankrupt && <span className="neg">— bankrupt</span>}</h4>
+                        <h4>{rival.name} {rival.soldTo ? <span className="dim">— now part of {state.airlines[rival.soldTo.airline]!.name}</span> : rival.bankrupt && <span className="neg">— bankrupt</span>}</h4>
                         {boss && <p className="boss-name" data-testid={`boss-${rival.id}`}>{boss.name}<span className="dim"> · {boss.style}</span></p>}
                       </div>
                     </div>
@@ -415,16 +416,13 @@ export function RivalsPanel({ state }: { state: GameState }) {
                     // The endgame lever: distressed rivals can be bought
                     // outright — fleet, routes, slots, and their debt.
                     const me = state.airlines[viewSeat()]!
-                    const worth = netWorth(rival)
-                    const distressed = rival.insolventQuarters >= 1 || worth * 4 <= netWorth(me)
-                    if (!distressed) return null
-                    // Rules 6: a newly launched carrier is protected for everyone.
-                    const graceLeft = (state.rulesVersion ?? 1) >= 6 && rival.enteredTurn !== undefined ? ENTRANT_GRACE_QUARTERS - (state.turn - rival.enteredTurn) : 0
-                    if (graceLeft > 0) return <p className="dim" data-testid={`acquire-${rival.id}-grace`}>New carrier: cannot be bought for {graceLeft} more quarter{graceLeft === 1 ? '' : 's'}.</p>
-                    const price = Math.max(
-                      TAKEOVER_BASE_K,
-                      Math.floor((Math.max(0, worth) * TAKEOVER_PREMIUM_BP) / 10000),
-                    )
+                    const quote = takeoverQuote(state, viewSeat(), rival.id)
+                    if (quote.reason?.startsWith('they launched')) {
+                      // Rules 6: a newly launched carrier is protected for everyone.
+                      return <p className="dim" data-testid={`acquire-${rival.id}-grace`}>New carrier: cannot be bought for {plural(ENTRANT_GRACE_QUARTERS - (state.turn - rival.enteredTurn!), 'more quarter')}.</p>
+                    }
+                    if (quote.kind !== 'rescue') return null
+                    const price = quote.priceK
                     return (
                       <p>
                         <ConfirmButton
@@ -471,7 +469,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
       <StandingsTable state={state} />
       <HeadToHead state={state} />
       {modern && <PactsLegend />}
-      <TakeoverLegend />
+      <TakeoverLegend mergers={(state.rulesVersion ?? 1) >= 11} />
       {calling !== null && state.airlines[calling] && !state.airlines[calling]!.bankrupt && <DiplomacyCall state={state} rivalId={calling} onClose={() => setCalling(null)} />}
     </div>
   )

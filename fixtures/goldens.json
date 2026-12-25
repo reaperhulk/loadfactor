@@ -1,121 +1,121 @@
 {
   "greedy-alpha": {
     "checkpointHashes": {
-      "10": "0c036781",
-      "20": "778ff3e7",
-      "30": "3ec64e70",
-      "40": "a8d4c3c3"
+      "10": "ba4259a7",
+      "20": "210dde89",
+      "30": "19db45c3",
+      "40": "73e4029f"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 1150063,
-      "netWorth": 1309020,
-      "routes": 18,
-      "fleet": 23,
-      "quarterlyProfit": 110508
+      "cash": 1413957,
+      "netWorth": 1587790,
+      "routes": 19,
+      "fleet": 29,
+      "quarterlyProfit": 144889
     }
   },
   "greedy-beta": {
     "checkpointHashes": {
-      "10": "b91a8e9e",
-      "20": "f1867b28",
-      "30": "5bea3506",
-      "40": "4f6cf08e"
+      "10": "92aadacd",
+      "20": "f61bb46d",
+      "30": "7c8821e1",
+      "40": "69360ada"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 1077836,
-      "netWorth": 1281579,
-      "routes": 25,
-      "fleet": 37,
-      "quarterlyProfit": 150532
+      "cash": 1057357,
+      "netWorth": 1243909,
+      "routes": 19,
+      "fleet": 33,
+      "quarterlyProfit": 128602
     }
   },
   "naive-alpha": {
     "checkpointHashes": {
-      "10": "c6b981fb",
-      "20": "e1c244e2",
-      "30": "7e5f7dec",
-      "40": "30f2b72f"
+      "10": "6fa45487",
+      "20": "d2f24315",
+      "30": "834c5d74",
+      "40": "1c91c6a4"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 63523,
-      "netWorth": 67603,
+      "cash": 77422,
+      "netWorth": 81502,
       "routes": 2,
       "fleet": 2,
-      "quarterlyProfit": 665
+      "quarterlyProfit": 2029
     }
   },
   "oil-crisis-greedy": {
     "checkpointHashes": {
-      "10": "92fe144e",
-      "20": "29ec4bf0",
-      "30": "6644282c",
-      "40": "970ec419"
+      "10": "4acb05f9",
+      "20": "6b8b00e9",
+      "30": "1b89da06",
+      "40": "0482d096"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 1512274,
-      "netWorth": 1804759,
-      "routes": 12,
-      "fleet": 12,
-      "quarterlyProfit": 108481
+      "cash": 1175202,
+      "netWorth": 1477037,
+      "routes": 13,
+      "fleet": 13,
+      "quarterlyProfit": 94059
     }
   },
   "deregulation-greedy": {
     "checkpointHashes": {
-      "10": "f918699f",
-      "20": "f099bd5b",
-      "30": "6680a8f6",
-      "40": "1506db39"
+      "10": "5f7493cf",
+      "20": "5df160e4",
+      "30": "e5b4489d",
+      "40": "6144aaa1"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 752098,
-      "netWorth": 1022186,
-      "routes": 11,
+      "cash": 847706,
+      "netWorth": 1149861,
+      "routes": 12,
       "fleet": 12,
-      "quarterlyProfit": 99824
+      "quarterlyProfit": 103241
     }
   },
   "open-skies-greedy": {
     "checkpointHashes": {
-      "10": "a4bf05ed",
-      "20": "b273df6e",
-      "30": "59545c13",
-      "40": "931410f9"
+      "10": "b902eda4",
+      "20": "17f2fecb",
+      "30": "29e56942",
+      "40": "ca7c57de"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 1304962,
-      "netWorth": 1605051,
-      "routes": 13,
-      "fleet": 13,
-      "quarterlyProfit": 62802
+      "cash": 993290,
+      "netWorth": 1232047,
+      "routes": 11,
+      "fleet": 11,
+      "quarterlyProfit": 110681
     }
   },
   "lcc-wars-greedy": {
     "checkpointHashes": {
-      "10": "d68ccc77",
-      "20": "5dbba538",
-      "30": "ec207836",
-      "40": "a6ad71ca"
+      "10": "130268d5",
+      "20": "e24ea58c",
+      "30": "28095aa0",
+      "40": "b66eaf35"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 573906,
-      "netWorth": 964692,
-      "routes": 13,
-      "fleet": 13,
-      "quarterlyProfit": 77190
+      "cash": 823026,
+      "netWorth": 1279802,
+      "routes": 14,
+      "fleet": 14,
+      "quarterlyProfit": 34189
     }
   }
 }

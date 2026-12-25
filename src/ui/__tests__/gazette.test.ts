@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { applyCommand, newGame, type GameEvent } from '../../engine'
+import { applyCommand, endQuarter, newGame, type GameEvent } from '../../engine'
 import { botCommands } from '../../harness/bots'
 import { frontPage } from '../gazette'
 
@@ -31,5 +31,12 @@ describe('the front page', () => {
     s = applyCommand(s, { type: 'end_quarter' }).state
     const events: GameEvent[] = [{ type: 'project_opened', airline: 1, project: 'academy', stage: 1 }, { type: 'airline_bankrupt', airline: 2 }]
     expect(frontPage(s, events, 0)!.lead.headline).toContain('is no more')
+  })
+  it('leads with an airline sold while the quarter was planned', () => {
+    const state = endQuarter(newGame('jet_age', 'sale')).state
+    state.airlines[1]!.soldTo = { airline: 0, turn: state.airlines[0]!.history.at(-1)!.turn, priceK: 90_000, merger: true }
+    expect(frontPage(state, [], 0)!.lead.headline).toBe(`${state.airlines[0]!.name} buys ${state.airlines[1]!.name}`)
+    state.airlines[1]!.soldTo!.turn--
+    expect(frontPage(state, [], 0)?.lead.headline ?? '').not.toContain(' buys ')
   })
 })

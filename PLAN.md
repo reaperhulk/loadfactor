@@ -1217,3 +1217,30 @@ Content and presentation on top of rules 10; no earlier career changes.
   8 to 12 of 24. Rows are appended to `fixtures/balance-v10-report.json`.
 
 Tests: `scenarios.test.ts`, `daily.test.ts`, `balanceV2.test.ts` (every scenario).
+
+### Rules 11: buying a friend, and five more kinds of news
+
+- **Mergers** (`src/engine/takeover.ts`). `acquire_rival` used to accept only
+  rivals in distress. A healthy, smaller rival now sells too, if its owner likes
+  the buyer enough (`MERGER_TERMS`: 30 to 60 by temperament). The price is net
+  worth plus twelve quarters of average profit, times a premium. The pair may
+  carry at most half of all passengers, a buyer needs twelve quarters between
+  mergers, nobody sells in the last four quarters, and every other rival's
+  regard drops by 10. `takeoverQuote` answers for the engine and every button;
+  before, the button offered profitable rivals the engine then refused.
+- The buyer keeps the rival's home as a base when it could have founded one
+  there. The rival's agreements, offers and campaign end with it. `soldTo` on
+  the bought airline says who owns it, for the newspaper and the history.
+- Goodwill leaves net worth on the day, so a merger is an investment that has to
+  earn its price back. The call dialog says how much.
+- **World news** (`fromRules: 11`): ash cloud, controllers' strike, hit film,
+  world cup and oil glut. The Oil Crisis never draws a glut.
+- Not changed: reference bots never merge, and rivals do not buy each other.
+
+**Balance.** 159 wins in 336 careers against 157 under rules 10, no scenario
+moving by more than four. The matrix is `fixtures/balance-v11-report.json`;
+medal marks are checked against both versions together. In 24 careers of a bot
+that signs deals and buys whoever will sell, only 3 healthy rivals were ever
+bought, and its net worth stayed close to the same bot without purchases.
+
+Tests: `rulesV11.test.ts`; `e2e/pacts.spec.ts` buys a rival from the call.

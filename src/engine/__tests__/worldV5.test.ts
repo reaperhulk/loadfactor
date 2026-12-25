@@ -137,7 +137,7 @@ describe('offers that ask a real question (rules 5)', () => {
 
 describe('a louder world (rules 5)', () => {
   it('the rules-5 deck adds events legacy rules never draw', () => {
-    const added = WORLD_EVENTS_V5.filter((e) => (e.fromRules ?? 1) >= 5).map((e) => e.id)
+    const added = WORLD_EVENTS_V5.filter((e) => (e.fromRules ?? 1) === 5).map((e) => e.id)
     expect(added).toEqual(['airport_works', 'currency_crisis'])
     expect(WORLD_EVENTS.some((e) => e.fromRules !== undefined)).toBe(false)
   })

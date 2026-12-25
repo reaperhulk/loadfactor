@@ -194,7 +194,7 @@ export const SCENARIOS: readonly Scenario[] = [
       hedgePremiumBp: 6000,
       playerFuelBp: 9700,
     },
-    eventWeightMult: { oil_shock: 4, recession: 2, boom: 0.5 },
+    eventWeightMult: { oil_shock: 4, recession: 2, boom: 0.5, oil_glut: 0 },
   },
   {
     id: 'deregulation',
