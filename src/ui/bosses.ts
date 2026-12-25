@@ -119,7 +119,14 @@ export function bossOf(state: Pick<GameState, 'seed'>, airline: Pick<Airline, 'n
 export function execPerson(state: Pick<GameState, 'seed'>, id: string): Pick<Boss, 'name' | 'look'> {
   const h = hasher(`${state.seed}|staff|${id}`)
   const [first, last] = NAMES[pick(Object.keys(NAMES) as Region[], h('from'))]
-  return { name: `${pick(first, h('first'))} ${pick(last, h('last'))}`, look: lookOf(faceFrom(h), h) }
+  // Two people on one year's market never share a name: the later one, by
+  // place, goes by the next surname along.
+  const [, year, place] = /^(\d+)-(\d)$/.exec(id) ?? []
+  const taken = Array.from({ length: Number(place ?? 0) }, (_, i) => execPerson(state, `${year}-${i}`).name)
+  let surname = h('last')
+  const name = () => `${pick(first, h('first'))} ${pick(last, surname)}`
+  while (taken.includes(name())) surname++
+  return { name: name(), look: lookOf(faceFrom(h), h) }
 }
 
 export interface BossWord { airline: number; text: string; mood: Mood }

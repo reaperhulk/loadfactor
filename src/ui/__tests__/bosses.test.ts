@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyCommand, newGame, type GameEvent } from '../../engine'
 import { botCommands } from '../../harness/bots'
 import { getCity } from '../../data/cities'
-import { bossLine, bossOf, callLine, standingWord, wordOfTheQuarter } from '../bosses'
+import { bossLine, execPerson, bossOf, callLine, standingWord, wordOfTheQuarter } from '../bosses'
 
 describe('rival bosses', () => {
   const state = newGame('jet_age', 'bosses')
@@ -71,5 +71,14 @@ describe('rival bosses', () => {
     }
     expect(words).toBeGreaterThan(5)
     expect(words).toBeLessThan(60)
+  })
+})
+
+describe('people on the yearly market', () => {
+  it('never puts one name to two faces in a year', () => {
+    for (let s = 0; s < 40; s++) for (let year = 0; year < 20; year++) {
+      const names = [0, 1, 2, 3].map((place) => execPerson({ seed: `market${s}` }, `${year}-${place}`).name)
+      expect(new Set(names).size).toBe(4)
+    }
   })
 })
