@@ -40,4 +40,12 @@ describe('the company history', () => {
     expect(epitaph(idle.state, 0).title).toBe('A brief flight')
     expect(epitaph(state, 0).because.length).toBeGreaterThan(10)
   })
+  it('remembers being first with a new type, and a second home', () => {
+    const s = newGame('jet_age', 's')
+    // The 707 goes on sale in 1962; only a launch customer has one as 1961 ends.
+    const got = (turn: number) => careerStory(s, [{ turn, events: [{ type: 'aircraft_delivered', airline: 0, aircraftId: 9, aircraftType: 'b707' }, { type: 'base_opened', airline: 1, city: 'LHR' }] }], 0).map((c) => c.title)
+    expect(got(7)).toEqual(['First in the world with the Boeing 707-320B'])
+    expect(got(8)).toEqual([])
+    expect(careerStory(s, [{ turn: 9, events: [{ type: 'base_opened', airline: 0, city: 'LHR' }] }], 0)[0]!.title).toBe('A second home in London')
+  })
 })

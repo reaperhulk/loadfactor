@@ -5,7 +5,7 @@ import { distanceKm, getCity } from '../data/cities'
 import { getProject } from '../data/projects'
 import { getScenario } from '../data/scenarios'
 import type { GameEvent, GameState } from '../engine'
-import { objectiveScoreAt } from '../engine/queries'
+import { objectiveScoreAt, quarterOf, yearOf } from '../engine/queries'
 import { count, money } from './format'
 import { EVENT_NAMES } from './toasts'
 
@@ -49,10 +49,14 @@ export function careerStory(state: GameState, archive: readonly StoryQuarter[], 
       }
       if (e.type === 'aircraft_delivered' && mine(e)) {
         const name = getAircraftType(e.aircraftType).name
-        if (e.aircraftType === 'concorde' && once('concorde')) add(turn, 88, 'good', 'Faster than sound', 'A Concorde joins the fleet')
+        // Delivered as the year closes, before anyone else could order it.
+        const next = { ...state, turn: turn + 1 }
+        if (quarterOf(next) === 1 && getAircraftType(e.aircraftType).availableFrom === yearOf(next) && once('launch')) add(turn, 84, 'good', `First in the world with the ${name}`, 'The launch customer takes delivery')
+        else if (e.aircraftType === 'concorde' && once('concorde')) add(turn, 88, 'good', 'Faster than sound', 'A Concorde joins the fleet')
         else if (isWidebodyAircraft(e.aircraftType) && once('widebody')) add(turn, 62, 'plain', 'The first widebody', `A ${name} joins the fleet`)
       }
       if (e.type === 'project_opened' && mine(e) && e.stage === 3 && once(e.project)) add(turn, 58, 'good', `The ${getProject(e.project).stages[2]!.name.toLowerCase()} opens`, `The ${getProject(e.project).name.toLowerCase()} is complete`)
+      if (e.type === 'base_opened' && mine(e)) add(turn, 76, 'good', `A second home in ${cityName(e.city)}`, 'Another head office, and another crowd at the gate')
       if (e.type === 'airline_bankrupt' && !mine(e)) add(turn, 54, 'plain', `${state.airlines[e.airline]!.name} goes under`, 'One rival fewer in the timetable')
       if (e.type === 'aircraft_grounded' && mine(e) && once('grounded')) add(turn, 20, 'bad', 'A jet is grounded', `${money(e.repairK)} to put it right`)
       if (e.type === 'quarter_report' && mine(e)) {
@@ -95,6 +99,7 @@ export function epitaph(state: GameState, seat: number): { title: string; becaus
   if (me.bankrupt || me.cash < 0) return pax > 1_000_000 ? { title: 'The one that flew too close', because: `${count(pax)} people flew with you before the money ran out` } : { title: 'A brief flight', because: 'The money ran out before the timetable filled' }
   if (pax === 0) return { title: 'The airline that never flew', because: 'Not one passenger was carried' }
   if (built >= 10) return { title: 'The builder', because: `${built} project stages opened at ${cityName(me.hq)}` }
+  if ((me.bases ?? []).some((b) => b.opensTurn <= state.turn)) return { title: me.bases!.length > 1 ? 'At home everywhere' : 'The airline with two homes', because: `Run from ${[me.hq, ...me.bases!.filter((b) => b.opensTurn <= state.turn).map((b) => b.city)].map(cityName).join(' and ')}` }
   if (transfer * 20 > pax * 7) return { title: 'The great connector', because: `${Math.round((transfer * 100) / pax)}% of your passengers changed planes with you` }
   if (tops((h) => h.pax)) return { title: 'The people’s airline', because: `${count(pax)} passengers, more than anyone else` }
   if (km > 5000) return { title: 'The long-haul house', because: `An average route of ${count(km)} km` }
