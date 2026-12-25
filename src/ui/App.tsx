@@ -54,7 +54,7 @@ import {
   CabinLegend,
   HedgeLegend,
   HubLegend,
-  ProjectsLegend,
+  PactsLegend, ProjectsLegend,
   MarketingLegend,
   SeasonLegend,
   ReliabilityLegend,
@@ -632,13 +632,13 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
           <div className="gameover-card report-card handbook" onClick={(e) => e.stopPropagation()}>
             <h2>Handbook</h2>
             <p className="dim" data-testid="handbook-intro">
-              Each scenario has its own goal, shown below. Each quarter you plan (open routes, assign jets, set fares, queue for
-              slots), then end the quarter — everyone flies, demand splits by appeal (schedule × cabin
-              × fare × service × brand), and the world moves. Every system below is explained where
-              you use it too.
+              Each quarter you plan: open routes, assign aircraft, set fares, ask for airport slots. Then everyone
+              flies. Travellers choose between airlines on schedule, cabin, fare, service and name, and the world
+              moves on. Take your time. Nothing happens until you say so.
             </p>
             <p className="dim" data-testid="handbook-objective">
-              <strong>This era: {objectiveOf(scenario.id, state.rulesVersion).blurb}</strong>
+              <strong>This era: {objectiveOf(scenario.id, state.rulesVersion).blurb}</strong> Win it for a bronze medal; silver and
+              gold ask for more, and the goal bar shows the next mark.
             </p>
             <div data-testid="handbook-systems">
               <HubLegend />
@@ -647,6 +647,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               <SlotLegend />
               <MarketingLegend />
               {(state.rulesVersion ?? 1) >= 8 && <ProjectsLegend />}
+              {(state.rulesVersion ?? 1) >= 9 && <PactsLegend />}
               <HedgeLegend modern={(state.rulesVersion ?? 1) >= 6} />
               <ReliabilityLegend />
               <RivalryLegend />
@@ -659,35 +660,23 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               <tbody>
                 <tr>
                   <td>Space / E</td>
-                  <td>review the next quarter before flying</td>
+                  <td>review the quarter, then fly it</td>
                 </tr>
                 <tr>
                   <td>1–6</td>
-                  <td>switch panels</td>
+                  <td>Routes, Fleet, Airports, Rivals, Finances, Reports</td>
                 </tr>
                 <tr>
                   <td>← / →</td>
-                  <td>cycle the dossier through your network's cities</td>
+                  <td>step through your cities</td>
                 </tr>
                 <tr>
                   <td>Esc</td>
-                  <td>back out of route mode, panels, overlays</td>
+                  <td>close whatever is open</td>
                 </tr>
                 <tr>
                   <td>Drag / wheel</td>
-                  <td>pan and zoom the map (spin the globe)</td>
-                </tr>
-                <tr>
-                  <td>⚔ / ◐ / 🌐</td>
-                  <td>rival overlay · data lens (load → P&L → season) · globe projection</td>
-                </tr>
-                <tr>
-                  <td>Fleet tab</td>
-                  <td>🛠 puts every idle plane on its best route in one click</td>
-                </tr>
-                <tr>
-                  <td>Finance tab</td>
-                  <td>marketing (brand appeal), fuel hedges, loans at today's rate</td>
+                  <td>move and zoom the map, or spin the globe</td>
                 </tr>
                 <tr>
                   <td>?</td>

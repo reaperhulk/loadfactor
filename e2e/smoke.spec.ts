@@ -1495,9 +1495,9 @@ test('keyboard reaches the network and every control has an accessible name', as
 
 test('the handbook teaches every system, and legends live where they are used', async ({ page }) => {
   await startGame(page)
-  // '?' opens the handbook: intro + all nine system legends + shortcuts.
+  // '?' opens the handbook: intro + every system legend + shortcuts.
   await page.keyboard.press('?')
-  await expect(page.getByTestId('handbook-intro')).toContainText('Each scenario has its own goal')
+  await expect(page.getByTestId('handbook-intro')).toContainText('Each quarter you plan')
   for (const legend of [
     'hub-legend',
     'spool-legend',
@@ -1508,6 +1508,7 @@ test('the handbook teaches every system, and legends live where they are used', 
     'takeover-legend',
     'cabin-legend',
     'service-legend',
+    'pacts-legend',
   ]) {
     await expect(page.getByTestId('handbook-systems').getByTestId(legend)).toBeAttached()
   }
