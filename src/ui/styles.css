@@ -553,16 +553,7 @@ html.map-gesture {
   fill: var(--accent);
 }
 
-/* The race chart pinned under the replay scrubber. */
-.replay-chart {
-  padding: 2px 10px;
-  max-width: 560px;
-}
-
-/* The replay narrates its quarters; its cities are scenery, not buttons. */
-.replay-headlines {
-  margin: 4px 0;
-}
+/* The replay's cities are scenery, not buttons. */
 .replay .city {
   cursor: default;
 }
@@ -1329,43 +1320,8 @@ td {
   line-height: 1.7;
 }
 
-.replay-badge {
-  background: #ffd166;
-  color: #06101f;
-  font-weight: 700;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  border-radius: 4px;
-  padding: 2px 8px;
-}
-
-.replay-controls {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 0;
-}
-
-.replay-controls input[type='range'] {
-  flex: 1;
-  accent-color: var(--accent);
-}
-
 .continue-card {
   border: 1px solid var(--accent);
-}
-
-.standings {
-  display: flex;
-  gap: 18px;
-  padding: 10px 2px;
-  color: var(--dim);
-  font-size: 0.85rem;
-  flex-wrap: wrap;
-}
-
-.standings .me {
-  color: var(--ink);
 }
 
 input,
@@ -1878,10 +1834,6 @@ input[type='number'] {
     font-size: 0.82rem;
   }
 
-  .standings {
-    gap: 6px 14px;
-    font-size: 0.78rem;
-  }
 }
 
 /* Touch-layout overrides. This block lives at the END of the sheet on

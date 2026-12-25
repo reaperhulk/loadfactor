@@ -1,5 +1,5 @@
 export type IconName =
-  | 'desk' | 'network' | 'aircraft' | 'company' | 'settings' | 'inbox' | 'chevron'
+  | 'pause' | 'desk' | 'network' | 'aircraft' | 'company' | 'settings' | 'inbox' | 'chevron'
   | 'balance'
   | 'duel'
   | 'globe'
@@ -116,6 +116,7 @@ export function Icon({ name, size = 18 }: { name: IconName; size?: number }) {
           <circle cx="8" cy="17" r="2" />
         </svg>
       )
+    case 'pause': return <svg {...common}><path d="M8 5v14M16 5v14" /></svg>
     case 'play':
       return (
         <svg {...common}>

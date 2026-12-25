@@ -1,0 +1,25 @@
+/* The replay viewer: the map, a transport bar, and the race as it stood. */
+.replay-badge { background: #ffd166; color: #06101f; font-weight: 700; font-size: .72rem; letter-spacing: .12em; border-radius: 4px; padding: 2px 8px; }
+.replay-controls { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
+.replay-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
+.replay-controls input[type='range'] { flex: 1; min-width: 0; accent-color: var(--accent); }
+.replay-back svg { transform: scaleX(-1); }
+.replay-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.replay-below { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 4fr) minmax(0, 3fr); gap: 12px 32px; align-items: start; }
+.replay-below h2 { margin: 6px 0 8px; font-size: 1rem; }
+.replay-below ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.replay-news time { display: block; color: var(--dim); font-size: .8rem; font-variant-numeric: tabular-nums; }
+.replay-field { grid-column: -2 / -1; }
+.replay-field li { display: flex; align-items: baseline; gap: 10px; }
+.replay-field li > span { flex: 1; min-width: 0; }
+.replay-field li.me > span { font-weight: 600; }
+.replay-field small, .replay-field em { color: var(--dim); }
+.replay-field strong { font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) {
+  .replay-seed { display: none; }
+  .replay-controls { flex-wrap: wrap; }
+  .replay-controls input[type='range'] { flex: 1 0 100%; order: 1; min-height: 32px; }
+  .replay-count { margin-left: auto; }
+  .replay-below { grid-template-columns: minmax(0, 1fr); }
+  .replay-field { grid-column: auto; order: -1; }
+}

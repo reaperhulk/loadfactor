@@ -121,6 +121,12 @@ test('the replay viewer scrubs a saved career quarter by quarter', async ({ page
   await expect(page.getByTestId('replay-date')).toHaveText('1960 Q2')
   await page.getByTestId('replay-step').click()
   await expect(page.getByTestId('replay-date')).toHaveText('1960 Q3')
+  // The bar fits a phone, counter included, and the race carries its own unit.
+  await page.setViewportSize({ width: 390, height: 844 })
+  await expect(page.locator('.replay-count')).toBeInViewport({ ratio: 1 })
+  await expect(page.locator('.replay-count')).toHaveText('2 of 6')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  await expect(page.getByTestId('replay-chart')).toContainText('$')
 
   await page.getByTestId('replay-exit').click()
   await expect(page.getByTestId('continue-save')).toBeVisible()
