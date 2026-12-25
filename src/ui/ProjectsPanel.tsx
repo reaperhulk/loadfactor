@@ -43,7 +43,7 @@ export function ProjectsPanel({ state, active }: { state: GameState; active: boo
   return (
     <section className="projects-page" data-testid="projects">
       <div className="page-heading"><div><span className="eyebrow">{airline.name}, {home}</span><h2>Projects</h2></div><span className="dim">{done ? `${plural(done, 'stage')} open of ${PROJECTS.length * 3}` : 'Nothing built yet'}</span></div>
-      <CampusScene projects={airline.projects} livery={getPlayerColor() ?? '#d87457'} quarter={quarterOf(state)} year={yearOf(state)} />
+      <CampusScene projects={airline.projects} livery={getPlayerColor() ?? 'var(--accent, #d87457)'} quarter={quarterOf(state)} year={yearOf(state)} />
       <p className="projects-status" role="status" data-testid="project-status">{building
         ? <><strong>{PROJECTS.find((p) => p.id === building.id)!.stages[building.stage - 1]!.name}</strong> is under construction and opens {inQuarters(building.opensTurn - state.turn)}, in {dateAt(state, building.opensTurn)}.</>
         : 'Your builders are free. They take one project at a time, and what they finish works for the rest of the career.'}</p>

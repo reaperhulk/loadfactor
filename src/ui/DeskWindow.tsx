@@ -20,7 +20,7 @@ export function DeskWindow({ state, onRead }: { state: GameState; onRead: () => 
   return (
     <div className={`desk-window weather-${weather}`} data-testid="desk-window">
      <div className="desk-pane">
-      <CampusScene projects={state.airlines[seat]!.projects} livery={getPlayerColor() ?? '#d87457'} quarter={quarterOf(state)} year={yearOf(state)} />
+      <CampusScene wide fleet={me.fleet.length} projects={state.airlines[seat]!.projects} livery={getPlayerColor() ?? 'var(--accent, #d87457)'} quarter={quarterOf(state)} year={yearOf(state)} />
       {flagship && <div className="desk-flagship" aria-hidden="true"><AircraftArt type={flagship} /></div>}
       {weather !== 'clear' && <i className="desk-weather" aria-hidden="true" />}
      </div>

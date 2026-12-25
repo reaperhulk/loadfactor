@@ -66,19 +66,26 @@ function Crane({ x, w }: { x: number; w: number }) {
     <g className="campus-load"><path d={`M${mast - 24} ${G - 78}v26`} stroke="#f0b44d" /><path d={`M${mast - 31} ${G - 52}h14v6h-14z`} fill="#c8694a" /></g></g>
 }
 
-export function CampusScene({ projects, livery, quarter, year }: { projects: CompanyProjects | undefined; livery: string; quarter: number; year: number }) {
+function Jet({ livery }: { livery: string }) {
+  return <><path d="M0 0l-5-15h8l11 13h46q10 1 13 5-4 3-14 3H6z" fill="#fff6df" /><path d="M34 3L14 21H6l12-18z" fill="#e2dcc9" /><path d="M0 0l-5-15h8l7 9z" fill={livery} /></>
+}
+// Where the rest of the fleet stands, out past the buildings.
+const STANDS = [832, -148, 900, -78, 868, -112] as const
+
+// `wide` shows more field either side, so a low window still fits the tower.
+export function CampusScene({ projects, livery, quarter, year, wide = false, fleet = 0 }: { wide?: boolean; fleet?: number; projects: CompanyProjects | undefined; livery: string; quarter: number; year: number }) {
   const id = useId(), sky = SKIES[quarter - 1]!, lit = quarter === 4 ? '#ffd98f' : '#4d7f8f'
   const era = Math.min(3, Math.max(0, Math.floor((year - 1960) / 12)))
   const top = G - 74 - era * 14
   return (
     <div className="campus" aria-hidden="true">
-      <svg viewBox="0 48 800 192" preserveAspectRatio="xMidYMax slice" focusable="false">
+      <svg viewBox={wide ? '-160 58 1120 182' : '0 48 800 192'} preserveAspectRatio="xMidYMax slice" focusable="false">
         <defs><linearGradient id={`${id}-sky`} x2="0" y2="1"><stop stopColor={sky[0]} /><stop offset=".62" stopColor={sky[1]} /><stop offset=".9" stopColor={sky[2]} /></linearGradient></defs>
-        <path d="M0 0H800V240H0z" fill={`url(#${id}-sky)`} />
+        <path d="M-300 0H1100V240H-300z" fill={`url(#${id}-sky)`} />
         <path d="M30 84l150-4 60 4zM470 70l170-4 50 4zM360 104l110-3 40 3z" fill="#fff" opacity=".18" />
-        <path d={`M0 ${G}v-22l90-14 110 10 120-18 100 16 130-14 110 12 140-10v40z`} fill={sky[0]} opacity=".45" />
-        <path d={`M0 ${G}H800V240H0z`} fill="#31454a" /><path d={`M0 ${G}H800v4H0z`} fill="#6f8a72" />
-        <path d="M0 226h800" stroke="#e8e0c8" strokeWidth="2.5" strokeDasharray="26 22" opacity=".6" />
+        <path d={`M-300 ${G}v-18l110-20 90 14 100-12 90-0 110 10 120-18 100 16 130-14 110 12 140-10 90 12 100-16 110 12v32z`} fill={sky[0]} opacity=".45" />
+        <path d={`M-300 ${G}H1100V240H-300z`} fill="#31454a" /><path d={`M-300 ${G}H1100v4H-300z`} fill="#6f8a72" />
+        <path d="M-300 226h1400" stroke="#e8e0c8" strokeWidth="2.5" strokeDasharray="26 22" opacity=".6" />
         {/* Headquarters: always there, taller with the decades. */}
         <path d={`M276 ${G}V${top}h52V${G}z`} fill={WALL} /><path d={`M316 ${G}V${top}h12V${G}z`} fill={SHADE} />
         <Windows x={281} y={top + 18} cols={4} rows={5 + Math.floor((era * 14) / 10)} lit={lit} dy={10} dx={9} w={5} h={5} />
@@ -91,7 +98,8 @@ export function CampusScene({ projects, livery, quarter, year }: { projects: Com
             {busy && <Crane x={plot.x} w={plot.w} />}
           </g>
         })}
-        <g className="campus-jet"><path d="M0 0l-5-15h8l11 13h46q10 1 13 5-4 3-14 3H6z" fill="#fff6df" /><path d="M34 3L14 21H6l12-18z" fill="#e2dcc9" /><path d="M0 0l-5-15h8l7 9z" fill={livery} /></g>
+        {wide && STANDS.slice(0, Math.min(STANDS.length, Math.floor(fleet / 6))).map((x, i) => <g key={x} transform={`translate(${x} ${G - 3 - (i > 3 ? 7 : 0)}) scale(${i > 3 ? 0.55 : 0.72})`}><Jet livery={livery} /></g>).reverse()}
+        <g className="campus-jet"><Jet livery={livery} /></g>
       </svg>
     </div>
   )

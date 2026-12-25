@@ -28,7 +28,7 @@ function Worth({ role, gain, joining }: { role: ExecRole; gain: number | undefin
 }
 
 export function TeamPanel({ state, active }: { state: GameState; active: boolean }) {
-  const seat = viewSeat(), airline = state.airlines[seat]!, team = airline.team ?? [], ring = getPlayerColor() ?? '#d87457'
+  const seat = viewSeat(), airline = state.airlines[seat]!, team = airline.team ?? [], ring = getPlayerColor() ?? 'var(--accent, #d87457)'
   const market = candidatesFor(state).filter((c) => !state.airlines.some((a) => a.team?.some((e) => e.id === c.id)))
   const modern = (state.rulesVersion ?? 1) >= 12, flown = airline.history.length > 0 && airline.routes.length > 0
   const gains = useMemo(() => {
