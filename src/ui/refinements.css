@@ -170,3 +170,9 @@
 .launch-seats span { flex-basis: 100%; margin-top: 3px; font-size: .84rem; color: var(--dim); }
 .game-shell [data-testid=route-setup-estimate] .hint { margin: 0; font-size: .82rem; }
 .desk-window-wait { height: clamp(130px, 15vw, 190px); }
+/* Where an idle aircraft could go. */
+.game-shell .next-markets { padding: 12px 0 16px; border-top: 1px solid var(--rule); } .game-shell .next-markets h3 { margin: 0 0 10px; font-size: 1rem; }
+.next-markets > div { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 12px; }
+.next-markets article { display: grid; grid-template-columns: 96px minmax(0, 1fr); overflow: hidden; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
+.game-shell .next-markets .poster-band { height: 100%; min-height: 104px; margin: 0; border-radius: 0; }
+.next-markets article > div:last-child { padding: 10px 12px; } .game-shell .next-markets p { margin: 3px 0 8px; font-size: .84rem; }

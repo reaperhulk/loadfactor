@@ -20,3 +20,20 @@ test('the desk looks out on the airfield, and last quarter’s paper reopens its
   await page.getByTestId('desk-paper').click()
   await expect(page.getByTestId('report-card')).toBeVisible()
 })
+
+test('an idle aircraft comes with two places to send it', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('seed-input').fill('idle')
+  await page.getByTestId('start-jet_age').click()
+  await page.evaluate(() => {
+    const a = window.__harness.getState()!.airlines[0]!
+    window.__harness.dispatch({ type: 'open_route', from: a.hq, to: 'MIA', aircraftId: a.fleet[0]!.id, frequency: 8 })
+  })
+  const skip = page.getByTestId('skip-celebration')
+  if (await skip.isVisible()) await skip.click()
+  await openPanel(page, 'desk')
+  await page.getByTestId('next-markets').getByRole('button').first().click()
+  await page.getByTestId('route-setup-confirm').click()
+  await expect(page.getByTestId('next-markets')).toHaveCount(0)
+  expect(await page.evaluate(() => window.__harness.getState()!.airlines[0]!.routes.length)).toBe(2)
+})

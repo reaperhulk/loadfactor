@@ -1,4 +1,4 @@
-import type { ExpansionOption } from '../engine/expansion'
+import { expansionOptions, type ExpansionOption } from '../engine/expansion'
 import { checkDueIn } from '../engine/operations'
 import { useMemo } from 'react'
 import { getAircraftType } from '../data/aircraft'
@@ -68,6 +68,14 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
     return { forecast, firstFlights }
   }, [state, seat, draft])
   const airline = state.airlines[seat]!
+  // An idle aircraft is a question; answer it with the two best places to
+  // send one. With changes already in the plan, the planner on Routes knows
+  // more than this does.
+  const nextMarkets = useMemo(() => {
+    const a = state.airlines[seat]!
+    if (draft.length || !a.routes.length || a.fleet.length > 60 || !a.fleet.some((f) => f.routeId === null && !f.reserve && !isGrounded(f, state.turn))) return []
+    return expansionOptions(state, seat).options.filter((o) => o.profitDelta > 0 && o.cashAfter >= 0).slice(0, 2)
+  }, [state, seat, draft])
   const worst = [...airline.routes].filter((r) => r.lastCapacity > 0).sort((a,b) => (a.lastRevenue-a.lastCost) - (b.lastRevenue-b.lastCost))[0]
   const due = airline.fleet.filter(a => airline.operationsPolicy && checkDueIn(airline, a, state.turn) === 0 && a.operations?.checkStart === undefined)
   const grounded = airline.fleet.filter((a) => isGrounded(a, state.turn)).length
@@ -79,7 +87,7 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
   if (due.length) items.push({ priority: 89, title: `${plural(due.length, 'aircraft check')} due`, detail: 'Checks will be staggered automatically. Choose the start week yourself to manage cover and cost.', action: 'Schedule checks', run: () => onAircraft(due[0]!.id) })
   if (grounded) items.push({ priority: 90, title: `${grounded} aircraft unavailable`, detail: 'Review maintenance and standby cover before flying the schedule.', action: 'Open operations', run: () => onAircraft(airline.fleet.find((a) => isGrounded(a,state.turn))!.id) })
   if (worst && worst.lastRevenue < worst.lastCost) items.push({ priority: 80, title: `${worst.from}–${worst.to} needs attention`, detail: `Lost ${money(worst.lastCost-worst.lastRevenue)} before fixed company costs. Compare its schedule, fare and connecting revenue.`, action: 'Inspect route', run: () => onInspect(worst.id) })
-  if (idle) items.push({ priority: 60, title: `${idle} idle aircraft`, detail: 'Crew and ownership costs continue. Assign useful work, keep a deliberate reserve, or sell surplus capacity.', action: 'Review fleet', run: () => onAircraft(airline.fleet.find((a) => a.routeId === null && !a.reserve && !isGrounded(a,state.turn))!.id) })
+  if (idle && !nextMarkets.length) items.push({ priority: 60, title: `${idle} idle aircraft`, detail: 'Crew and ownership costs continue. Assign useful work, keep a deliberate reserve, or sell surplus capacity.', action: 'Review fleet', run: () => onAircraft(airline.fleet.find((a) => a.routeId === null && !a.reserve && !isGrounded(a,state.turn))!.id) })
   if (idleSlotRent(airline) > 0) items.push({ priority:50, title:'Unused airport capacity', detail:`${money(idleSlotRent(airline))}/quarter in rent on unused slots. Keep strategic capacity or release surplus.`, action:'Review airports', run:() => onTab('airports') })
   if (airline.fuelHedge?.quartersLeft === 1) items.push({ priority:70,title:'Fuel hedge expires this quarter',detail:'Next quarter’s fuel bill will return to market prices.',action:'Review fuel protection',run:() => onTab('finance') })
   const raid = state.airlines.find((a) => a.id !== seat && !a.bankrupt && a.campaign?.kind === 'raid' && a.campaign.target === seat && state.turn < a.campaign.untilTurn)
@@ -87,6 +95,8 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
   if (campaign && campaign !== raid) items.push({ priority: 40, title: `${campaign.name} has a plan`, detail: `${campaignTitle(campaign.campaign!)} · ${campaignLeft(campaign.campaign!.untilTurn - state.turn)}.`, action: 'Read rival plans', run: () => onTab('rivals') })
   const partner = state.airlines.find((a) => { const q = a.controller === 'rival' && !a.bankrupt ? pactQuote(state, seat, a.id, 'codeshare') : null; return q?.ok && q.priceK === 0 })
   if (partner && !state.world.offers.some((o) => o.kind === 'pact' && o.rival === partner.id)) items.push({ priority: 55, title: `${partner.name} would codeshare`, detail: 'They like you well enough to sell each other’s flights, at no charge. Both networks gain travellers, and neither of you enters the other’s routes.', action: 'Call them', run: () => onTab('rivals') })
+  // The picture is of wherever is new, and never the same twice.
+  const nextPlace = (o: ExpansionOption) => (networkCities.includes(o.to) && !networkCities.includes(o.from) ? o.from : o.to)
   // Rules 6: announced events are the quarter's decision window.
   // Global news always matters; a city or region only if the network touches it.
   const touches = (city: string) => (news: { city: string | null; region: string | null }) => news.city === city || (news.region !== null && getCity(city).region === news.region)
@@ -109,7 +119,7 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
   return <section className="management-brief" data-testid="management-brief">
     <div className="brief-heading"><h2>Needs attention</h2><span>{draft.length ? 'With shared plan:' : 'Planned quarter:'} <strong className={tone(forecast.profit)}>{money(forecast.profit)} net profit</strong></span></div>
     {firstFlights.length > 0 ? <div className="brief-grid">{firstFlights.map((choice) => <article key={choice.to} className="first-market"><PosterBand cityId={choice.to} /><span className="eyebrow">Your first market</span><h3>{getCity(choice.to).name}</h3><p>{choice.from}–{choice.to} · {getCity(choice.to).tour >= getCity(choice.to).biz ? 'Leisure appeal' : 'Business demand'}</p><dl className="decision-metrics"><div><dt>Company profit / q</dt><dd>{money(choice.quote.profit)}</dd></div><div><dt>Ending cash</dt><dd>{money(choice.quote.cashAfter)}</dd></div><div><dt>Frequency</dt><dd>{choice.preset.frequency} return trips / week</dd></div><div><dt>Boardings / q</dt><dd>{choice.quote.routes.reduce((n,r)=>n+r.lastPax,0).toLocaleString('en-US')}</dd></div></dl><p className="hint">{getCity(choice.to).tour >= getCity(choice.to).biz ? 'More leisure exposure: watch seasonal demand and price sensitivity.' : 'More business exposure: schedule frequency and service help compete.'}</p><button data-testid={`plan-first-${choice.to}`} onClick={() => onPlan(choice.from, choice.to, choice.preset)}>Plan this launch</button></article>)}</div>
-      : <div className="brief-list">{items.sort((a,b)=>b.priority-a.priority).slice(0,5).map((item) => <article key={item.title}><div><h3>{item.title}</h3><p>{item.detail}</p></div><button onClick={item.run}>{item.action} <span aria-hidden="true">→</span></button></article>)}</div>}
+      : <>{nextMarkets.length > 0 && <div className="next-markets" data-testid="next-markets"><h3>{idle === 1 ? 'An aircraft is waiting for work' : `${idle} aircraft are waiting for work`}</h3><div>{nextMarkets.map((o, i) => { const place = nextPlace(o) !== (i ? nextPlace(nextMarkets[0]!) : '') ? nextPlace(o) : nextPlace(o) === o.to ? o.from : o.to; return <article key={`${o.from}-${o.to}`}><PosterBand cityId={place} /><div><strong>{getCity(o.from).name} – {getCity(o.to).name}</strong><p>About <b className="pos">+{money(o.profitDelta)}</b> a quarter, {Math.round(o.loadFactorBp / 100)}% full</p><button data-testid={`next-${o.from}-${o.to}`} onClick={() => onPlan(o.from, o.to, o)}>Plan it <span aria-hidden="true">→</span></button></div></article> })}</div></div>}<div className="brief-list">{items.sort((a,b)=>b.priority-a.priority).slice(0,5).map((item) => <article key={item.title}><div><h3>{item.title}</h3><p>{item.detail}</p></div><button onClick={item.run}>{item.action} <span aria-hidden="true">→</span></button></article>)}</div></>}
     <p className="brief-assumptions">Forecasts assume today’s fuel price, demand and rival schedules.</p>
   </section>
 }
