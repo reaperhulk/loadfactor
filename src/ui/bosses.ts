@@ -7,6 +7,7 @@
 import { getTitle } from '../data/titles'
 import { AIRPORT_LOTS } from '../data/airports'
 import { getCity, pairKey, type Region } from '../data/cities'
+import { landmarkInText } from '../data/landmarks'
 import { getProject } from '../data/projects'
 import { getScenario } from '../data/scenarios'
 import type { Airline, GameEvent, GameState } from '../engine'
@@ -131,7 +132,7 @@ export function execPerson(state: Pick<GameState, 'seed'>, id: string): Pick<Bos
 
 export interface BossWord { airline: number; text: string; mood: Mood }
 
-export type Topic = 'agreed' | 'betrayed' | 'sold' | 'caught' | 'asking' | 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built' | 'took_title' | 'lost_title' | 'poach' | 'auction_won' | 'auction_lost'
+export type Topic = 'agreed' | 'betrayed' | 'sold' | 'caught' | 'asking' | 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built' | 'took_title' | 'lost_title' | 'poach' | 'auction_won' | 'auction_lost' | 'landmark'
 
 const LINES: Record<Topic, Record<string, readonly string[]>> = {
   raid: {
@@ -255,6 +256,13 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     premium: ['I let you have it. That is what I am telling people.', 'Enjoy it. We would have done it with better curtains.'],
     fortress: ['I will remember this one.', 'You have it. For now.'],
   },
+  // Here {pair} is what the player has given a city: "an opera house".
+  landmark: {
+    balanced: ['I went to see it. I took my hat off, and I do not know why.', 'You spent all that on {pair}, and it earns you nothing on paper. I have started to doubt the paper.'],
+    price_war: ['You gave away {pair}. For free. I need you to explain it to me slowly.', 'I hear it is lovely. I hear it cost more than my fleet.'],
+    premium: ['We flew over for the opening. I wept a little. Tell nobody.', 'So you have taste after all. One had wondered.'],
+    fortress: ['A person who builds {pair} means to stay. I understand that.', 'My grandchildren will ask who built it. I will have to tell them.'],
+  },
   recover: {
     balanced: ['We are tightening belts. It will not last.'],
     price_war: ['Fine. Perhaps some of those fares were a little low.'],
@@ -262,7 +270,7 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     fortress: ['Drawbridge up. We will wait this out.'],
   },
 }
-const MOODS: Record<Topic, Mood> = { agreed: 'warm', betrayed: 'cross', sold: 'calm', caught: 'cross', asking: 'calm', raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug', took_title: 'smug', lost_title: 'cross', poach: 'smug', auction_won: 'smug', auction_lost: 'cross' }
+const MOODS: Record<Topic, Mood> = { agreed: 'warm', betrayed: 'cross', sold: 'calm', caught: 'cross', asking: 'calm', raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug', took_title: 'smug', lost_title: 'cross', poach: 'smug', auction_won: 'smug', auction_lost: 'cross', landmark: 'warm' }
 
 export function bossLine(state: Pick<GameState, 'seed' | 'turn'>, airline: Pick<Airline, 'id' | 'name' | 'personality'>, topic: Topic, pair = ''): BossWord {
   const lines = LINES[topic][airline.personality] ?? LINES[topic]['balanced']!
@@ -291,6 +299,13 @@ export function wordOfTheQuarter(state: GameState, events: readonly GameEvent[],
   }
   for (const e of events) if (e.type === 'route_opened' && mine.has(pairKey(e.from, e.to))) {
     const word = say(e.airline, 'moved_in', `${e.from}-${e.to}`)
+    if (word) return word
+  }
+  // A landmark opens a handful of times in a career. Whoever flies there says so.
+  for (const e of events) if (e.type === 'landmark_opened' && e.airline === seat) {
+    const others = state.airlines.filter((a) => rival(a.id) && !a.bankrupt)
+    const local = others.find((a) => a.routes.some((r) => r.from === e.city || r.to === e.city))
+    const word = local ? say(local.id, 'landmark', landmarkInText(e.landmark)) : null
     if (word) return word
   }
   const running = events.some((e) => e.type === 'quarter_report')

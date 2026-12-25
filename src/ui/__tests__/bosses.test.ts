@@ -46,6 +46,17 @@ describe('rival bosses', () => {
     expect(wordOfTheQuarter(s, [{ type: 'cartel_fined', airline: 0, rival: 2, fineK: 5 }], 0)).toMatchObject({ airline: 2, mood: 'cross' })
   })
 
+  it('has a rival who flies there say something when your landmark opens', () => {
+    const s = structuredClone(state), city = s.airlines[1]!.hq
+    s.airlines[1]!.routes = [{ id: 1, from: city, to: 'ORD' } as never]
+    const opened = (airline: number, where: string): GameEvent[] => [{ type: 'landmark_opened', airline, landmark: 'opera', city: where }]
+    const word = wordOfTheQuarter(s, opened(0, city), 0)
+    expect(word).toMatchObject({ airline: 1, mood: 'warm' })
+    expect(word!.text).not.toMatch(/[{}]/)
+    expect(wordOfTheQuarter(s, opened(0, 'SYD'), 0)).toBeNull()
+    expect(wordOfTheQuarter(s, opened(1, city), 0)).toBeNull()
+  })
+
   it('mentions the part of their home airport that you own', () => {
     const s = structuredClone(state)
     for (const rival of s.airlines.slice(1)) {
