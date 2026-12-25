@@ -126,6 +126,9 @@ test('the replay viewer scrubs a saved career quarter by quarter', async ({ page
   await expect(page.locator('.replay-count')).toBeInViewport({ ratio: 1 })
   await expect(page.locator('.replay-count')).toHaveText('2 of 6')
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
+  // Nor does a tablet, where the three columns used to run off the side.
+  await page.setViewportSize({ width: 768, height: 1024 })
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true)
   await expect(page.getByTestId('replay-chart')).toContainText('$')
 
   await page.getByTestId('replay-exit').click()

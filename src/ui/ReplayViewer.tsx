@@ -155,7 +155,7 @@ export function ReplayViewer({ replay, onExit }: { replay: Replay; onExit: () =>
   const news: { turn: number; text: string }[] = []
   for (let i = index; i > 0 && news.length < NEWS_SHOWN; i--) for (const text of frames[i]!.headlines) if (news.length < NEWS_SHOWN) news.push({ turn: i - 1, text })
   return (
-    <main className="game replay" data-testid="replay-viewer">
+    <main className={`game replay era-${Math.min(2000, Math.max(1960, Math.floor(yearOf(state) / 10) * 10))}`} data-testid="replay-viewer">
       <header>
         <h1>Load Factor</h1>
         <span className="replay-badge">REPLAY</span>

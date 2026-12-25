@@ -1,4 +1,5 @@
 /* The replay viewer: the map, a transport bar, and the race as it stood. */
+.game.replay { min-height: 100dvh; }
 .replay-badge { background: #ffd166; color: #06101f; font-weight: 700; font-size: .72rem; letter-spacing: .12em; border-radius: 4px; padding: 2px 8px; }
 .replay-controls { display: flex; align-items: center; gap: 8px; padding: 10px 0; }
 .replay-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; }
@@ -22,4 +23,10 @@
   .replay-count { margin-left: auto; }
   .replay-below { grid-template-columns: minmax(0, 1fr); }
   .replay-field { grid-column: auto; order: -1; }
+}
+/* A tablet has room for two columns, not three. */
+@media (min-width: 761px) and (max-width: 1000px) {
+  .replay-below { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .replay-below > :first-child { grid-row: span 2; }
+  .replay-field { grid-column: 2; }
 }
