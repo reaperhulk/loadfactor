@@ -504,7 +504,7 @@ export function FinancePanel({ state }: { state: GameState }) {
       </span>
       {player.loans.length > 0 && <div className="table-scroll"><table className="loan-table">
         <thead>
-          <tr><th>Outstanding</th><th>Rate</th><th /></tr>
+          <tr><th>Outstanding</th><th>Rate</th><th aria-label="Action" /></tr>
         </thead>
         <tbody>
           {player.loans.map((l) => (

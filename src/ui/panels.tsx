@@ -742,7 +742,7 @@ export function AirportsPanel({ state }: { state: GameState }) {
             <th title="last quarter's passengers on your routes touching this city">Pax/q</th>
             <th title="last quarter's route P&L attributed here (half to each endpoint)">P&L/q</th>
             <th title="the authority's next building programme">Next build</th>
-            <th />
+            <th aria-label="Action" />
           </tr>
         </thead>
         <tbody>

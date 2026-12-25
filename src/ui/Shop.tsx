@@ -69,7 +69,7 @@ export function Shop({ state }: { state: GameState }) {
               {km !== null && <th>Seats/wk here</th>}
               {km !== null && <th title="quarterly cost divided by quarterly seats — lower is better">$/seat here</th>}
               {km !== null && <th title="load factor where this airframe breaks even at your route's fare">B/E load</th>}
-              <th />
+              <th aria-label="Action" />
             </tr>
           </thead>
           <tbody>

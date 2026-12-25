@@ -362,6 +362,7 @@ main.game-shell { --bg:#10232c; --panel:#19333e; --ink:#ede9de; --dim:#a4b4b9; -
 .decision-metrics { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:12px 0; }
 .decision-metrics dt { font-size:.75rem; color:var(--dim); }
 .decision-metrics dd { margin:4px 0 0; font-weight:750; font-size:1.05rem; }
+.decision-metrics dd small { display:block; font-weight:400; font-size:.75rem; color:var(--dim); }
 .decision-movements { list-style:none; margin:10px 0; padding:0; }
 .decision-movements li { display:flex; justify-content:space-between; gap:12px; padding:7px 0; border-bottom:1px solid var(--rule); }
 .decision-movements small { display:block; color:var(--dim); }

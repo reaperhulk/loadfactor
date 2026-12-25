@@ -109,6 +109,7 @@ button.primary-action:not(:disabled):hover,
 .skip-link:focus-visible { transform: none; outline: 2px solid var(--ink); outline-offset: 2px; }
 .workspace-pages:focus,
 #desk-heading:focus { outline: none; }
+.workspace-page:focus-visible,
 .workspace-pages:focus-visible { outline: none; box-shadow: inset 0 0 0 2px var(--accent); }
 #desk-heading:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
