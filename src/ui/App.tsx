@@ -62,7 +62,7 @@ import {
   ReliabilityLegend,
   RivalryLegend,
   ServiceLegend,
-  SlotLegend,
+  SharesLegend, SlotLegend,
   SpoolLegend,
   TakeoverLegend,
 } from './legends'
@@ -95,6 +95,7 @@ const loadPaintShop = () => import('./PaintShop').then(m=>({default:m.PaintShop}
 const PaintShop = lazy(loadPaintShop)
 const loadProjectsPanel = () => import('./ProjectsPanel').then(m=>({default:m.ProjectsPanel}))
 const ProjectsPanel = lazy(loadProjectsPanel)
+import { AirportShares } from './AirportShares'
 const loadTeamPanel = () => import('./TeamPanel').then(m=>({default:m.TeamPanel}))
 const TeamPanel = lazy(loadTeamPanel)
 // Navigation keeps the desk and route editor mounted. Their subscriptions
@@ -594,7 +595,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         {visited.has('fleet') && <section className={`workspace-page fleet-page split-view${inspectedAircraft ? ' has-inspector' : ''}`} hidden={tab !== 'fleet'} data-testid="page-fleet"><div className="split-list"><FleetPanel state={state} selectedAircraftId={selectedAircraft} onInspect={setSelectedAircraft} /></div>{tab === 'fleet' && inspectedAircraft && <AircraftDossier state={state} aircraftId={inspectedAircraft.id} onClose={() => { setSelectedAircraft(null); requestAnimationFrame(() => document.querySelector<HTMLButtonElement>(`[data-testid="inspect-aircraft-${inspectedAircraft.id}"]`)?.focus({ preventScroll:true })) }} />}</section>}
         {visited.has('orders') && <section className="workspace-page" hidden={tab !== 'orders'} data-testid="page-orders"><FleetPanel state={state} view="orders" onMarket={() => setTab('catalog')} /></section>}
         {visited.has('catalog') && <section className="workspace-page" hidden={tab !== 'catalog'} data-testid="page-catalog"><FleetPanel state={state} view="catalog" /></section>}
-        {visited.has('airports') && <section className="workspace-page" hidden={tab !== 'airports'} data-testid="page-airports"><div className="page-heading"><h2>Airports</h2></div><AirportsPanel state={state} /></section>}
+        {visited.has('airports') && <section className="workspace-page" hidden={tab !== 'airports'} data-testid="page-airports"><div className="page-heading"><h2>Airports</h2></div><AirportsPanel state={state} /><AirportShares state={state} /></section>}
         {visited.has('rivals') && <section className="workspace-page" hidden={tab !== 'rivals'} data-testid="page-rivals"><Suspense fallback={<p role="status">Loading rival intelligence…</p>}><RivalsPanel state={state} /></Suspense></section>}
         {visited.has('operations') && <section className="workspace-page" hidden={tab !== 'operations'} data-testid="page-operations"><Suspense fallback={<p role="status">Preparing operations calendar…</p>}><OperationsBoard state={state} active={tab==='operations'} /></Suspense></section>}
         {visited.has('outlook') && <section className="workspace-page" hidden={tab !== 'outlook'} data-testid="page-outlook"><Suspense fallback={<p role="status">Preparing capital outlook…</p>}><CapitalOutlook state={state} active={tab==='outlook'} /></Suspense></section>}
@@ -656,6 +657,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               <SpoolLegend />
               <SeasonLegend />
               <SlotLegend />
+              {(state.rulesVersion ?? 1) >= 13 && <SharesLegend />}
               <MarketingLegend />
               {(state.rulesVersion ?? 1) >= 8 && <ProjectsLegend />}
               {(state.rulesVersion ?? 1) >= 9 && <PactsLegend />}

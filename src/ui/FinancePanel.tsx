@@ -22,7 +22,9 @@ import { inflationBp } from '../engine/market'
 import { hedgePremium as engineHedgePremium } from '../engine/commands'
 import { hedgeLockBpFor } from '../engine/worldEvents'
 import { getEventDef } from '../data/events'
-import { currentLoanRateBp, debtCeiling, routeWeeklyCapacity, totalDebt } from '../engine/queries'
+import { getCity } from '../data/cities'
+import { airportIncome } from '../engine/airports'
+import { currentLoanRateBp, debtCeiling, routeWeeklyCapacity, stakeValue, totalDebt } from '../engine/queries'
 import { HedgeLegend, MarketingLegend, RivalryLegend } from './legends'
 import { planningForecast } from './forecast'
 import { Sparkline } from './Sparkline'
@@ -351,6 +353,7 @@ export function FinancePanel({ state }: { state: GameState }) {
       )}
       <CostStructure state={state} />
       <CostMixHistory state={state} />
+      {(player.stakes?.length ?? 0) > 0 && <p data-testid="finance-shares">Airport shares worth {money(stakeValue(player))}, in {player.stakes!.map((s) => `${getCity(s.city).name} (${s.lots * 10}%)`).join(', ')}. They pay {money(airportIncome(state, player))} this quarter.</p>}
       <p>
         Debt {debt > 0 ? money(debt) : 'none'} · borrowing ceiling {money(ceiling)}
       </p>

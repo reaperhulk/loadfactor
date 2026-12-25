@@ -4,6 +4,7 @@
 
 import { distanceKm, getCity, pairKey } from '../data/cities'
 import { getAircraftType, isSupersonic, isWidebodyAircraft } from '../data/aircraft'
+import { AIRPORT_LOTS } from '../data/airports'
 import { EXEC_SEATS } from '../data/executives'
 import type { GameEvent, GameState } from '../engine'
 import { yearAwards } from './awards'
@@ -135,6 +136,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     name: 'Second home',
     desc: 'Open a base beyond your home city',
     test: (_s, events) => events.some((e) => e.type === 'base_opened' && e.airline === 0),
+  },
+  {
+    id: 'landlord',
+    icon: '🛂',
+    name: 'Landlord',
+    desc: 'Own half of an airport',
+    test: (s) => s.airlines[0]!.stakes?.some((k) => k.lots >= AIRPORT_LOTS) ?? false,
   },
   {
     id: 'full_table',

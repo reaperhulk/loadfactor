@@ -342,3 +342,4 @@
 .city[data-hq] .city-network-ring { stroke:#ffdc91; stroke-width:2px; }
 .city .hq-marker { fill:#ffe099; font-weight:700; }
 .map .city:hover .city-network-ring { stroke:#fff; }
+.airport-share-ring { fill: none; stroke: #e9bd5c; pointer-events: none; }

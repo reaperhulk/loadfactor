@@ -47,6 +47,7 @@ import { isGrounded, netWorth, objectiveQualified, objectiveBeats, objectiveMet,
 import { eventOffers, expireOffersAndDeals, launchOffers, launchSlips, maybeOfferDeal } from './offers'
 import { deriveFootholds } from './newGame'
 import { openBases } from './bases'
+import { airportIncome, closeAirportBooks } from './airports'
 import { reviewTeams } from './executives'
 import { openProjects } from './projects'
 import { resolvePacts, rivalProposals } from './pacts'
@@ -354,6 +355,10 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       own:flows.own.sort((a,b)=>b.journeys-a.journeys || a.pair.localeCompare(b.pair)).slice(0,64) }
   }
 
+  // Rules 13: shares pay out on last quarter's books, then this quarter's close.
+  const dividends = state.airlines.map((a) => airportIncome(state, a))
+  closeAirportBooks(state)
+
   // 6. Financials. Every cost lands in a named breakdown bucket; the total
   // is the sum of the buckets, never a separate number.
   const ZERO_BREAKDOWN = {
@@ -385,7 +390,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       continue
     }
     const t = totals[airline.id]!
-    const { revenue, costs, profit, debtPayment, breakdown, projectIncome } = recurringFinancials(state, airline, t)
+    const { revenue, costs, profit, debtPayment, breakdown, projectIncome, airportIncome: dividend } = recurringFinancials(state, airline, { ...t, airports: dividends[airline.id]! })
     for (const loan of airline.loans) {
       loan.principal -= Math.min(loan.principal, Math.max(100, Math.floor((loan.principal * LOAN_AMORT_BP) / 10000)))
     }
@@ -457,6 +462,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       breakdown,
       ...(getScenario(state.scenario).objective.kind === 'distance' ? { pkmM: passengerKmM(airline.routes) } : {}),
       ...(projectIncome > 0 ? { projectIncome } : {}),
+      ...(dividend > 0 ? { airportIncome: dividend } : {}),
       ...(t.operations ? { operations: t.operations } : {}),
     })
 

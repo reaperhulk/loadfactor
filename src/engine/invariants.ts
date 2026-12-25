@@ -4,9 +4,11 @@
 
 import { isAircraftType } from '../data/aircraft'
 import { BASE_COST_K } from '../data/constants'
+import { AIRPORT_LOTS, AIRPORT_MAX_CITIES } from '../data/airports'
 import { EXEC_SEATS, isExecRole } from '../data/executives'
 import { getProject, isProject } from '../data/projects'
 import { isCity } from '../data/cities'
+import { lotsSold } from './airports'
 import { slotsHeld, slotsUsed } from './queries'
 import type { GameState } from './types'
 
@@ -25,6 +27,7 @@ export function checkInvariants(state: GameState): void {
       assertInv([0,500,1000,1500].includes(airline.operationsPolicy.reserveBp) && typeof airline.operationsPolicy.recovery === 'boolean', 'valid operations policy')
     }
     if (airline.standing) assertInv(airline.controller === 'rival' && airline.standing.every((n) => Number.isInteger(n) && n >= -100 && n <= 100), 'standing in range')
+    if (airline.stakes) assertInv(airline.stakes.length <= AIRPORT_MAX_CITIES && new Set(airline.stakes.map((s) => s.city)).size === airline.stakes.length && airline.stakes.every((s) => isCity(s.city) && Number.isInteger(s.lots) && s.lots >= 1 && lotsSold(state, s.city) <= AIRPORT_LOTS && Number.isInteger(s.valueK) && s.valueK >= 0), 'airport shares within what is on sale')
     if (airline.team) assertInv(airline.team.length <= EXEC_SEATS && new Set(airline.team.map((e) => e.role)).size === airline.team.length && airline.team.every((e) => isExecRole(e.role) && e.skill >= 1 && e.skill <= 3 && Number.isInteger(e.payK) && e.payK >= 0 && e.sinceTurn <= state.turn), 'team fills its seats once each')
     if (airline.bases) assertInv(airline.bases.length <= BASE_COST_K.length && new Set([airline.hq, ...airline.bases.map((b) => b.city)]).size === airline.bases.length + 1 && airline.bases.every((b) => isCity(b.city) && Number.isInteger(b.opensTurn)), 'bases are distinct cities within the limit')
     if (airline.projects) {

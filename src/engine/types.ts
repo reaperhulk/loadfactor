@@ -186,6 +186,7 @@ export interface QuarterStats {
   capacity?: number // seats flown (cost-per-seat objectives)
   netWorth: number
   projectIncome?: number // rules 8: freight and booking income inside revenue
+  airportIncome?: number // rules 13: airport shares' part of the takings, inside revenue
   pkmM?: number // millions of passenger-kilometres, in the era scored on them
   breakdown: CostBreakdown
 }
@@ -211,7 +212,12 @@ export interface CompanyProjects {
 // Rules 12: somebody on the management team. `id` names the market they came
 // from ('<year>-<place>'), which is also what their name and face hash from.
 export interface Executive { id: string; role: ExecRole; skill: ExecSkill; payK: number; sinceTurn: number }
+// Rules 13: tenths of an airport company. `valueK` is what they would sell for,
+// marked at the end of every quarter.
+export interface AirportStake { city: string; lots: number; paidK: number; valueK: number }
+export interface AirportBooks { last: number; average: number } // $k a quarter
 export interface Airline {
+  stakes?: AirportStake[]
   team?: Executive[]
   projects?: CompanyProjects
   mergedTurn?: number // rules 11: when it last bought a healthy rival
@@ -358,6 +364,8 @@ export interface WorldState {
   announced?: ActiveEvent[]
   // Rules 6: building programmes an airline paid to bring forward.
   terminals?: FundedTerminal[]
+  // Rules 13: what airports take, for those anyone has used.
+  airports?: Record<string, AirportBooks>
 }
 
 export interface FundedTerminal {
@@ -426,6 +434,8 @@ export type Command =
   | { type: 'fund_terminal'; city: string }
   | { type: 'start_project'; project: ProjectId }
   | { type: 'found_base'; city: string }
+  | { type: 'buy_airport'; city: string }
+  | { type: 'sell_airport'; city: string }
   | { type: 'hire_exec'; candidate: string }
   | { type: 'dismiss_exec'; exec: string }
   | { type: 'propose_pact'; rival: number; pact: PactKind }
@@ -464,6 +474,8 @@ export type GameEvent =
   | { type: 'terminal_funded'; airline: number; city: string; cost: number; slots: number; opensTurn: number }
   | { type: 'base_founded'; airline: number; city: string; cost: number; opensTurn: number }
   | { type: 'base_opened'; airline: number; city: string }
+  | { type: 'airport_bought'; airline: number; city: string; lots: number; price: number }
+  | { type: 'airport_sold'; airline: number; city: string; lots: number; price: number }
   | { type: 'exec_hired'; airline: number; exec: Executive }
   | { type: 'exec_review'; airline: number; exec: Executive; before: number; improved: boolean }
   | { type: 'exec_left'; airline: number; exec: Executive; cost: number; reason: 'dismissed' | 'retired' }

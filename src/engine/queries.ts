@@ -60,8 +60,11 @@ export function totalDebt(airline: Airline): number {
   return total
 }
 
+// Rules 13: airport shares, at what they would sell for.
+export const stakeValue = (airline: Airline): number => (airline.stakes ?? []).reduce((n, s) => n + s.valueK, 0)
+
 export function netWorth(airline: Airline): number {
-  return airline.cash + fleetValue(airline) - totalDebt(airline)
+  return airline.cash + fleetValue(airline) + stakeValue(airline) - totalDebt(airline)
 }
 
 export function debtCeiling(airline: Airline): number {

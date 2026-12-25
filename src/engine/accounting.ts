@@ -22,6 +22,7 @@ import { inflationBp } from './market'
 import { routeWeeklyCapacity } from './queries'
 import { slotRentTotal } from './slots'
 import { dealIncome, dealUpkeep } from './offers'
+import { airportIncome } from './airports'
 import { execSaving, teamPay } from './executives'
 import { projectIncome, projectSaving } from './projects'
 import type { Airline, GameState, OperationsSummary } from './types'
@@ -37,7 +38,7 @@ export function fleetCommonalityBp(state: GameState, airline: Airline): number {
 }
 
 export function recurringFinancials(state: GameState, airline: Airline, t: {
-  operations?: OperationsSummary; revenue: number; cost: number; fuel: number; fees: number; flightPay: number; service: number; capacity?: number
+  operations?: OperationsSummary; revenue: number; cost: number; fuel: number; fees: number; flightPay: number; service: number; capacity?: number; airports?: number
 }) {
   // Overhead, maintenance, admin, and salaries inflate with the era
   // (market.ts inflates the per-route operating costs); ownership and
@@ -149,10 +150,11 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
   }
   // Rules 6: airlift contracts pay a fixed charter fee on top of ticket sales.
   const projects = projectIncome(state, airline, t.revenue, t.capacity ?? 0)
+  const airports = t.airports ?? airportIncome(state, airline)
   // Sold seats at better prices: the head of fares works on tickets alone.
-  const revenue = t.revenue + execSaving(airline, 'fares', t.revenue) + ((state.rulesVersion ?? 1) >= 6 ? dealIncome(state, airline) : 0) + projects
+  const revenue = t.revenue + execSaving(airline, 'fares', t.revenue) + ((state.rulesVersion ?? 1) >= 6 ? dealIncome(state, airline) : 0) + projects + airports
   const costs =
     t.cost - fuelSaved - feesSaved + recovery + salaries + ownership + maintenance + admin + slotRent + overhead + marketing + interest
   const profit = revenue - costs
-  return { revenue, costs, profit, debtPayment, breakdown, projectIncome: projects }
+  return { revenue, costs, profit, debtPayment, breakdown, projectIncome: projects, airportIncome: airports }
 }

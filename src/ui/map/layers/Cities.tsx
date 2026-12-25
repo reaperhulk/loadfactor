@@ -68,6 +68,7 @@ export function CityMarkers({
         const load = pressure(c.id)
         const served = player.routes.some((rt) => rt.from === c.id || rt.to === c.id)
         const base = player.bases?.some((b) => b.city === c.id && b.opensTurn <= state.turn)
+        const owned = player.stakes?.find((s) => s.city === c.id)?.lots ?? 0
         const status =
           c.id === player.hq
             ? 'your headquarters'
@@ -92,7 +93,7 @@ export function CityMarkers({
             tabIndex={c.id === tabStop ? 0 : -1}
             data-city={c.id}
             data-hq={c.id === player.hq || undefined}
-            aria-label={`${c.name} (${c.id}), ${status}${isTarget ? ', a route can open here' : ''}${load >= 1 ? ', airport full' : ''}`}
+            aria-label={`${c.name} (${c.id}), ${status}${isTarget ? ', a route can open here' : ''}${load >= 1 ? ', airport full' : ''}${owned ? `, you own ${owned * 10}% of the airport` : ''}`}
             aria-pressed={selected === c.id}
           >
             {selected === c.id && (
@@ -123,6 +124,8 @@ export function CityMarkers({
               />
             )}
             {inNetwork && <circle cx={p.X} cy={p.Y} r={r + 2.5 / uiScale} className="city-network-ring" />}
+            {/* Your tenths of the airport, as a gold arc. */}
+            {owned > 0 && <circle cx={p.X} cy={p.Y} r={r + 4.5 / uiScale} className="airport-share-ring" pathLength={10} strokeDasharray={`${owned} 10`} strokeWidth={2.4 / uiScale} data-testid={`share-ring-${c.id}`} />}
             {(c.id === player.hq || base) && (
               <text
                 x={p.X}

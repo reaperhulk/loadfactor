@@ -1,0 +1,10 @@
+.airport-shares { margin-top: 30px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.game-shell .airport-shares h4 { margin: 20px 0 10px; }
+.game-shell .airport-shares .poster-band { height: 96px; margin: 0; }
+.airport-company { display: flex; flex-direction: column; gap: 10px; flex: 1; }
+.game-shell .airport-company p { margin: 0; font-size: .92rem; line-height: 1.45; }
+.share-pie { display: grid; grid-template-columns: repeat(10, 1fr); gap: 3px; }
+.share-pie i { height: 9px; border-radius: 2px; background: #ffffff14; }
+.share-pie i.mine { background: #e9bd5c; } .share-pie i.theirs { background: #8aa0ab; } .share-pie i.open { background: #ffffff14; box-shadow: inset 0 0 0 1px #e9bd5c99; }
+.shares-more { margin-top: 14px; min-height: 44px; }
+.city-panel .airport-company { margin: 8px 0 18px; }

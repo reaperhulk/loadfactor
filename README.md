@@ -127,6 +127,10 @@ npm run dev     # http://localhost:5173
   computer, a flyers' club) turn idle cash into lower bills, more travellers or
   new income. One is under construction at a time, each opens for good, and the
   home airfield on the Projects page grows with them. Rivals build as well.
+- **Own the airport.** Once you fly somewhere, its city will sell you up to half
+  of the airport, a tenth at a time. Shares pay from what every airline and
+  passenger spends there, rise and fall with the traffic, and put your slot
+  requests first when you own half. Buy into a rival's home and they mind.
 - **Hire the people who run it.** Three seats at your table and nine jobs that
   want one: a fuel buyer, a chief engineer, a network planner, a head of
   partnerships and more. Four new people look for work each year, the page says

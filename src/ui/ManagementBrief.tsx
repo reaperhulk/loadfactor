@@ -5,6 +5,8 @@ import { getAircraftType } from '../data/aircraft'
 import { distanceKm, getCity } from '../data/cities'
 import { applyCommandBatchFor, type GameState } from '../engine'
 import { EXEC_SEATS, getExecRole, SKILL_NAMES } from '../data/executives'
+import { AIRPORT_LOTS, AIRPORT_MAX_CITIES } from '../data/airports'
+import { airportBooks, buyLotBlocked, lotPrice, lotsHeld, stakeIncome } from '../engine/airports'
 import { candidatesFor, execPay, hireBlocked } from '../engine/executives'
 import { forecastExec } from '../engine/forecast'
 import { execEffect } from './execText'
@@ -129,6 +131,11 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
     items.push({ priority: 45, title: 'Your builders are free', detail: `The treasury can spare ${money(projectCost(state, build.project, projectStage(airline, build.project) + 1))} for the ${next.name.toLowerCase()}, open in ${next.quarters} quarters. It would earn its price back well before the career ends.`, action: 'Compare projects', run: () => onTab('projects') })
   }
   if (build?.type === 'found_base') items.push({ priority: 45, title: `Open a base in ${getCity(build.city).name}?`, detail: `One office is running ${airline.routes.length} routes. Another would cost ${money(baseCost(state, airline))}, take the routes around ${getCity(build.city).name}, and earn its price back well before the career ends.`, action: 'Compare sites', run: () => onTab('projects') })
+  // Rules 13: a treasury with nothing to do, and a busy airport for sale.
+  const spareCash = airline.cash - (airline.history.at(-1)?.costs ?? 0) * 2
+  const share = (state.rulesVersion ?? 1) >= 13 && (airline.stakes?.length ?? 0) < AIRPORT_MAX_CITIES
+    ? [...new Set(networkCities)].filter((c) => !lotsHeld(airline, c) && !buyLotBlocked(state, airline, c) && lotPrice(state, c) * AIRPORT_LOTS < spareCash).sort((a, b) => airportBooks(state, b).last - airportBooks(state, a).last)[0] : undefined
+  if (share) items.push({ priority: 42, title: `Own part of ${getCity(share).name} airport?`, detail: `The treasury has more than it needs. A tenth costs ${money(lotPrice(state, share))} and pays about ${money(stakeIncome(state, share, 1))} a quarter, more as the airport grows.`, action: 'Compare airports', run: () => onTab('airports') })
   if (hire) items.push({ priority: 47, title: `${execPerson(state, hire.id).name} is looking for work`, detail: `${SKILL_NAMES[hire.skill - 1]} ${getExecRole(hire.role).title.toLowerCase()}, asking ${money(hire.pay)} a quarter. ${execEffect(hire.role, hire.skill)}, worth about ${money(hire.gain)} more than the pay.`, action: 'Meet the candidates', run: () => onTab('team') })
   if (!items.length) items.push({ priority: 0, title: 'Choose your next move', detail: 'Compare an expansion with improving the network you already have. Retain enough cash for a difficult quarter.', action: 'Plan route changes', run: () => onTab('routes') })
   return <section className="management-brief" data-testid="management-brief">

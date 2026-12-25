@@ -1275,3 +1275,34 @@ over four eras: total net worth up 4.5%, median career up about 5%, better in
 year leads to a different network.
 
 Tests: `rulesV12.test.ts`, `e2e/team.spec.ts`.
+
+### Rules 13: airport shares
+
+A good late career sat on a treasury with nothing to buy: orders, slots and
+projects are all rationed. Shares give the money somewhere to go that is still
+a decision.
+
+- **Takings** (`src/engine/airports.ts`). Once a quarter has flown, every airport
+  anyone uses books $5 per boarding or arriving passenger (inflated), its slot
+  rents, and a flat sum for everybody else's flights. `world.airports` keeps the
+  last quarter and a rolling average.
+- **Shares** (`buy_airport`, `sell_airport`). Five tenths of each airport are for
+  sale, across everyone, to airlines with a route there; an airline may hold
+  shares in three. A tenth costs 28 quarters of its part of the average, 6% more
+  for each tenth already sold, and sells back at 90% of the plain price.
+- A share pays its part of the *previous* quarter's takings, so the income is
+  known when the plan is made and every forecast includes it. Because the price
+  follows the average, the shares to own are where traffic is about to grow.
+- Shares count in net worth at resale value, marked before the quarter's result
+  is written, so the ledger and the screen agree.
+- Owning half an airport puts your slot requests at the front of its line. Each
+  tenth bought at a rival's home costs 4 points of standing.
+- Rivals and reference bots buy none, so bot careers, medal marks and balance
+  reports carry over from rules 12 (a test compares them).
+
+**Balance.** The greedy bot buying at its three busiest airports whenever it had
+cash to spare, against itself without, in 32 careers over four eras: total net
+worth up 5%. Shares were 2 to 3% of its net worth and 3 to 5% of its profit at
+the end. Single careers swing much further, both ways, for the usual reason.
+
+Tests: `rulesV13.test.ts`, `e2e/airports.spec.ts`.

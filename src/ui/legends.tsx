@@ -46,6 +46,7 @@ import {
 } from '../data/constants'
 
 import { STANDING_BREAK, SWEETENER_MAX } from '../data/pacts'
+import { AIRPORT_PRICE_QUARTERS, AIRPORT_RESALE_BP } from '../data/airports'
 import { EXEC_CANDIDATES, EXEC_REVIEW_QUARTERS, EXEC_ROLES, EXEC_SEATS, EXEC_SEVERANCE_QUARTERS, EXEC_TERM_QUARTERS } from '../data/executives'
 import { PROJECTS } from '../data/projects'
 import { LENS_COLORS, LENS_DASH, LENS_LABELS, type LensBucket, type MapLens } from './mapStyle'
@@ -287,6 +288,20 @@ export function HedgeLegend({ modern = false }: { modern?: boolean }) {
   )
 }
 
+export function SharesLegend() {
+  return (
+    <details className="game-legend" data-testid="shares-legend">
+      <summary className="dim">Is an airport share a good buy?</summary>
+      <p className="dim">
+        If the airport is about to get busier. Each tenth costs about {AIRPORT_PRICE_QUARTERS} quarters of its part of the takings,
+        measured on the last year, so a field you are about to fill is cheap and one at its peak is not. Each tenth
+        already sold makes the next one dearer, selling returns {AIRPORT_RESALE_BP / 100}% of the going price, and a crisis in the city hurts
+        your share as well as your routes. Shares count toward net worth. A rival whose home you buy into will not thank you.
+      </p>
+    </details>
+  )
+}
+
 export function SlotLegend() {
   return (
     <details className="game-legend" data-testid="slot-legend">
@@ -295,7 +310,7 @@ export function SlotLegend() {
         Routes need a slot at both endpoints, and airports are full. Capacity is not auctioned — you
         join the authority's waiting list for a fee, and lists are served in the order they were
         joined, {SLOTS_PER_GRANT} slots at a time, starting the quarter after you commit. Being early
-        is the whole game: there is no bid that jumps a queue.
+        is the whole game: no bid jumps a queue, though whoever owns half an airport is served first there.
       </p>
       <p className="dim">
         Slots are rented, not owned. Every slot bills every quarter whether an aircraft uses it or

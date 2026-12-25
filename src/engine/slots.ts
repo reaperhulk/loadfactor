@@ -32,6 +32,7 @@ import {
   TERMINAL_FUNDER_SLOTS_V6,
   TERMINAL_FUNDER_PREMIUM_BP_V7,
 } from '../data/constants'
+import { runsAirport } from './airports'
 import { fnv1a } from './rng'
 import { slotsAllocated, slotsFree } from './queries'
 import type { Airline, GameEvent, GameState } from './types'
@@ -289,7 +290,9 @@ export function slotQueue(state: GameState, cityId?: string): QueueEntry[] {
       entries.push({ airline: airline.id, city: req.city, fee: req.fee, queuedTurn: req.queuedTurn })
     }
   }
-  entries.sort((a, b) => a.queuedTurn - b.queuedTurn || a.airline - b.airline || (a.city < b.city ? -1 : 1))
+  // Rules 13: whoever owns half the airport is served before anyone else.
+  const runs = (q: QueueEntry) => (runsAirport(state.airlines[q.airline]!, q.city) ? 0 : 1)
+  entries.sort((a, b) => runs(a) - runs(b) || a.queuedTurn - b.queuedTurn || a.airline - b.airline || (a.city < b.city ? -1 : 1))
   return entries
 }
 

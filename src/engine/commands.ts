@@ -29,6 +29,7 @@ import {
   OFFICIAL_CARRIER_DEMAND_BP_V6,
   HEDGE_HALF_COVER_PRICE_BP_V7,
 } from '../data/constants'
+import { buyLot, buyLotBlocked, lotsHeld, sellLot } from './airports'
 import { dismissalCost, dismissExec, hireBlocked, hireExec } from './executives'
 import { fundTerminal, slotFee, slotQueue } from './slots'
 import { canWithdrawOrder, ordersPlacedThisQuarter, orderRefund } from './orders'
@@ -725,6 +726,20 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       const blocked = baseBlocked(state, airline, command.city)
       if (blocked) return reject(airlineIdx, command, blocked)
       return { events: [foundBase(state, airline, command.city)] }
+    }
+
+    // Rules 13: a tenth of an airport company.
+    case 'buy_airport': {
+      if ((state.rulesVersion ?? 1) < 13) return reject(airlineIdx, command, 'airport shares require rules 13')
+      if (!isCity(command.city)) return reject(airlineIdx, command, 'unknown city')
+      const blocked = buyLotBlocked(state, airline, command.city)
+      if (blocked) return reject(airlineIdx, command, blocked)
+      return { events: [buyLot(state, airline, command.city)] }
+    }
+
+    case 'sell_airport': {
+      if (!lotsHeld(airline, command.city)) return reject(airlineIdx, command, 'no shares there to sell')
+      return { events: [sellLot(state, airline, command.city)] }
     }
 
     // Rules 12: the people who run it.

@@ -15,6 +15,7 @@ import { baseFare, pairWeeklyDemand, seasonalBp } from '../engine/market'
 import { cityPool, expansionSize, nextExpansion, slotFee, slotQueue, slotRent, slotsRemaining, terminalBlocker, terminalCost, terminalFunderSlots } from '../engine/slots'
 import { airlinesOnPair, networkCities, slotsAllocated, slotsFree, slotsHeld, slotsUsed } from '../engine/queries'
 import { cityMass, cityTier } from './mapStyle'
+import { AirportCompany } from './AirportShares'
 import { PosterBand } from './PosterBand'
 import { ConfirmButton } from './ConfirmButton'
 import { viewSeat, dispatch } from './session'
@@ -286,6 +287,9 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
           </div>
         )
       })()}
+
+      {(state.rulesVersion ?? 1) >= 13 && <h3>Airport shares</h3>}
+      <AirportCompany state={state} city={cityId} />
 
       <h3>Top markets from here</h3>
       <table className="city-pairs">
