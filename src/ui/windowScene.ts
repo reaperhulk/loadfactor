@@ -49,7 +49,7 @@ void main() {
   vec3 light = mix(vec3(.05, .07, .13), vec3(1.02, 1., .95), day) + dusk * vec3(.07, .02, .02);
   float sina = -ray.y, flatEnough = sina * sina - 2. * h / R;
   if (sina > 0. && flatEnough > 0.) {
-    float d = R * (sina - sqrt(flatEnough)); // height over the globe, to first order
+    float d = 2. * h / (sina + sqrt(flatEnough)); // to the curved ground
     vec2 q = vec2(pose.z + ray.x * d, ray.z * d), at = q + 400.; // along the course, out to the left
     float ch = cos(pose.x), sh = sin(pose.x);
     vec2 en = vec2(sh * q.x - ch * q.y, ch * q.x + sh * q.y);
@@ -106,6 +106,18 @@ void main() {
     cloud = cloud * mix(vec3(.07, .09, .15), vec3(1.), day) + dusk * vec3(.34, .1, -.02);
     float far = exp(-d / (sky.w * 42.));
     col = mix(col, mix(rim * mix(.6, 1., day), cloud, far), dense * smoothstep(.004, .03, slope) * .95);
+  }
+  // The city's own skyline, in two rows, thinning out along the runway.
+  if (look.y > 0. && h < 2.6) for (float i = 0.; i < 2.; i++) {
+    float away = 5.6 - i * .9, along = pose.z + ray.x / ray.z * away, up_ = h + ray.y / ray.z * away;
+    float lot = floor(along / .11 + i * .5), middle = exp(-pow((along + (pose.z < 0. ? .9 : -.9)) / 3.2, 2.));
+    float tall = (.03 + .34 * pow(hash(vec2(lot, 3. + i)), 3.)) * middle;
+    float wall = step(up_, tall) * step(0., up_) * (1. - smoothstep(1.4, 2.6, h));
+    vec3 face = mix(rim * mix(.7, .82, day), vec3(.5, .53, .56) * light * (.8 + .4 * hash(vec2(lot, 9.))), .45 + i * .15);
+    vec2 pane = vec2(along / .016, up_ / .017);
+    float lamp = step(.62, hash(floor(pane) + i * 40.)) * step(.3, fract(pane.x)) * step(.35, fract(pane.y));
+    face += vec3(1., .74, .4) * lamp * (1. - day) * .75 - lamp * day * .05;
+    col = mix(col, face, wall * .94);
   }
   vec3 mist = mix(vec3(.07, .09, .14), vec3(.86, .89, .92), day) + dusk * vec3(.12, .03, 0.);
   float inside = exp(-pow(gap / (sky.w * .16), 2.)) * smoothstep(.2, .7, look.x + .25);
