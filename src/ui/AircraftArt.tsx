@@ -12,20 +12,23 @@ export function aircraftGlyph(type: string): string {
 // the airframe. Shared paths keep a full catalog light; no filters or bitmaps.
 const LENGTHS: Record<string, number> = { cv240: 154, caravelle: 185, b727: 215,
   b737_200: 180, dc8_62: 232, b747_100: 246, b747_200: 246, dc10_30: 229,
-  b767: 216, concorde: 251, b757: 225, a320: 192, md11: 239, a340: 245, b777: 246 }
+  b767: 216, concorde: 251, b757: 225, a320: 192, md11: 239, a340: 245, b777: 246,
+  b707: 226, b747_400: 248, a330: 238, b737_800: 194, b777_300: 256, e190: 172, a380: 244, b787: 236, a350: 247, a320neo: 193 }
 
 export const AircraftArt = memo(function AircraftArt({ type, build = 0 }: { type: string; build?: 0 | 1 | 2 | 3 | 4 }) {
   const t = getAircraftType(type), id = useId()
   const paint = use(LiveryContext), primer = build === 2 || build === 3, shell = build === 2
   const { emblem, trim } = paint, scheme = primer ? 'full' : paint.scheme, mark = EMBLEMS.find((e) => e.id === emblem)!.path
   const wide = isWidebodyAircraft(type), supersonic = type === 'concorde', prop = type === 'cv240'
-  const jumbo = type.startsWith('b747'), trijet = ['dc10_30', 'md11'].includes(type)
+  const jumbo = type.startsWith('b747'), superjumbo = type === 'a380', trijet = ['dc10_30', 'md11'].includes(type)
   const rear = type === 'caravelle' || type === 'b727', tTail = type === 'b727'
-  const four = jumbo || type === 'dc8_62' || type === 'a340'
-  const winglet = ['a320', 'a340', 'md11'].includes(type)
+  const four = jumbo || superjumbo || ['b707', 'dc8_62', 'a340'].includes(type)
+  const winglet = ['a320', 'a340', 'md11', 'b747_400', 'a330', 'b737_800', 'e190', 'a380', 'a350', 'a320neo'].includes(type)
   const x = 262 - LENGTHS[type]!, h = supersonic ? 7 : wide ? 18 : 12
   const top = 54-h/2, bottom = 54+h/2, wing = x+(262-x)*.55
-  const body = jumbo
+  const body = superjumbo
+    ? `M${x} 55Q${x+14} 40 ${x+34} 34H222Q240 35 249 47L260 52Q268 57 254 61L234 65H${x+30}Q${x+12} 62 ${x} 55Z`
+    : jumbo
     ? `M${x} 55L${x+28} 44H185L199 35H230Q242 36 250 47L260 51Q269 56 254 60L233 64H${x+29}Z`
     : supersonic
     ? `M${x} 55L${x+37} ${top}H225L269 59L245 ${bottom+1}H${x+35}Z`
@@ -60,7 +63,7 @@ export const AircraftArt = memo(function AircraftArt({ type, build = 0 }: { type
       {!shell && !rear && !supersonic && <g opacity=".7">{pod(wing-9, 42, wide ? 1 : .7)}{four && pod(wing-29, 37, .7)}</g>}
       <path d={tail} className="aircraft-tail" />
       {!primer && <g clipPath={`url(#${id}-tail)`}>{mark
-        ? <path d={mark} transform={`translate(${x+14.5} ${prop ? 40 : jumbo ? 30 : 32}) scale(${prop ? .8 : 1})`} fill={trim} fillRule="evenodd" />
+        ? <path d={mark} transform={`translate(${x+14.5} ${prop ? 40 : jumbo || superjumbo ? 28 : 32}) scale(${prop ? .8 : 1})`} fill={trim} fillRule="evenodd" />
         : <path d={`M${x} 40L${x+40} 24L${x+45} 30L${x+3} 48Z`} fill={trim} opacity=".8" />}</g>}
       {tTail && <path d={`M${x+5} 20L${x-7} 24H${x+30}L${x+21} 19Z`} fill="#c9d9dc" stroke="#7898a4" strokeWidth=".6" />}
       {!shell && trijet && pod(x+29, 32, .95)}
@@ -73,6 +76,7 @@ export const AircraftArt = memo(function AircraftArt({ type, build = 0 }: { type
         {(scheme === 'classic' || scheme === 'double') && <path d={`M${x} ${top+8}H263`} className="aircraft-stripe" strokeWidth={supersonic ? 1.5 : 2.5} />}
         {!primer && (scheme === 'double' || scheme === 'belly' || scheme === 'full') && <path d={`M${x} ${top+(scheme === 'double' ? 10.6 : 8)}H263`} stroke={trim === '#ffffff' && scheme === 'double' ? '#24405c' : trim} strokeWidth={supersonic ? 1 : 1.6} />}
         <path d={windows} className="aircraft-window" />
+        {superjumbo && <path d={windows} transform="translate(0 -9)" className="aircraft-window" />}
         {jumbo && <path d="M204 39h3v3h-3Z M211 39h3v3h-3Z M218 39h3v3h-3Z" className="aircraft-window" />}
         <path d={`M${x+36} ${top+2}v${h-3}m${(226-x-36)/2} ${3-h}v${h-3}M228 ${top+2}v${h-3}`} className="aircraft-seam" />
       </g>
@@ -85,8 +89,8 @@ export const AircraftArt = memo(function AircraftArt({ type, build = 0 }: { type
         ? <path d="M130 70h28v6h-28Z M167 66h25v6h-25Z" fill="#537380" stroke="#b9cccf" strokeWidth=".6" />
         : <>{pod(wing+3, 68, prop ? .65 : wide ? 1.15 : .85)}{four && pod(wing-23, 75, .85)}</>}
       {!shell && prop && <g className="aircraft-prop"><path d={`M${wing+5} 56v23`} /><ellipse cx={wing+5} cy="67.5" rx="1.4" ry="11.5" /><circle cx={wing+5} cy="67.5" r="1.6" /></g>}
-      <text x="13" y="17">{supersonic ? 'SUPERSONIC' : prop ? 'PROPLINER' : wide ? 'WIDEBODY' : 'JETLINER'}</text>
-      <path className="aircraft-datum" d="M13 23H55M13 21v4M55 21v4" />
+      <text x="104" y="17">{supersonic ? 'SUPERSONIC' : prop ? 'PROPLINER' : wide ? 'WIDEBODY' : 'JETLINER'}</text>
+      <path className="aircraft-datum" d="M104 23H146M104 21v4M146 21v4" />
     </svg>
     <figcaption>{aircraftFamily(type)} · {t.seats} seats</figcaption>
   </figure>

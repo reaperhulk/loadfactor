@@ -7,7 +7,7 @@ import { Dialog } from './Dialog'
 // player's stats history (this quarter vs last).
 
 import { getScenario } from '../data/scenarios'
-import { AIRCRAFT, getAircraftType } from '../data/aircraft'
+import { catalogFor, getAircraftType } from '../data/aircraft'
 import { pairKey } from '../data/cities'
 import { getEventDef } from '../data/events'
 import type { GameEvent, GameState } from '../engine'
@@ -246,10 +246,10 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
         })()}
 
         {quarterOf(state) === 1 &&
-          AIRCRAFT.some((t) => t.availableFrom === yearOf(state)) && (
+          catalogFor(state.rulesVersion).some((t) => t.availableFrom === yearOf(state)) && (
             <p className="pos" data-testid="new-aircraft-news">
               🛒{' '}
-              {AIRCRAFT.filter((t) => t.availableFrom === yearOf(state))
+              {catalogFor(state.rulesVersion).filter((t) => t.availableFrom === yearOf(state))
                 .map((t) => `${t.name} enters the market`)
                 .join(' · ')}
             </p>

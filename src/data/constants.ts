@@ -302,6 +302,16 @@ export const OFFER_EVERY_QUARTERS_V5 = 4
 export const STRIKE_CAPACITY_BP = 7000
 // A production slot that jumps the queue costs this premium on list price.
 export const EARLY_DELIVERY_PREMIUM_BP = 1500
+// Rules 10, launch customers: the year before a type enters service its maker
+// looks for a first airline. The discount stays inside a new airframe's resale
+// loss (RESALE_INITIAL_BP), or signing and selling would print money. New
+// programmes slip: a third arrive late, and the maker pays for it.
+export const LAUNCH_DISCOUNT_BP = 1000
+export const LAUNCH_MAX_FRAMES = 3
+export const LAUNCH_CASH_SHARE_BP = 7000
+export const LAUNCH_SLIP_CHANCE_BP = 3333
+export const LAUNCH_SLIP_QUARTERS = 2
+export const LAUNCH_SLIP_REFUND_BP = 1000
 // A liquidation sale prices used metal at this share of resale value.
 export const FLEET_SALE_PRICE_BP = 5500
 // Bilateral route rights: exclusivity on one pair for this many quarters.

@@ -5,6 +5,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { getAircraftType, typesOnSale } from '../../data/aircraft'
+import { RULES_VERSION } from '../version'
 import {
   AIRLIFT_CAPACITY_BP_V6,
   ENTRANT_GRACE_QUARTERS,
@@ -161,7 +162,7 @@ describe('hedges cost what they cover (rules 6)', () => {
 
 describe('capital discipline (rules 6)', () => {
   it('the delivery lines take a few new-build orders a quarter, leases included', () => {
-    const type = typesOnSale(1960)[0]!
+    const type = typesOnSale(1960, RULES_VERSION)[0]!
     let state = network(6)
     state.airlines[0]!.cash = 10_000_000
     for (let i = 0; i < ORDERS_PER_QUARTER_V6 - 1; i++) state = applyCommand(state, { type: 'order_aircraft', aircraftType: type.id }).state

@@ -19,7 +19,7 @@ import { AudioSettings } from './AudioSettings'
 import { ManagementBrief } from './ManagementBrief'
 import { identityOf } from '../engine/version'
 import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
-import { AIRCRAFT, getAircraftType } from '../data/aircraft'
+import { catalogFor, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
 import { nextMark } from '../data/medals'
 import { getScenario, objectiveOf } from '../data/scenarios'
@@ -509,7 +509,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         <p>Board opportunities arrive every eight quarters with four quarters to decide. Accepted commitments can run for several years.</p>
         <p>{objectiveOf(scenario.id, state.rulesVersion).blurb} {scenario.objective.kind === 'loadFactor' ? 'Qualification also requires 1.5M total passengers and three active routes.' : ''}</p>
         <p>Scheduled deliveries: {player.orders.length === 0 ? 'none' : player.orders.map((o) => `${getAircraftType(o.type).name} ${inQuarters(o.quartersLeft)}${o.replacesAircraftId ? ' (replacement)' : ''}`).join(' · ')}</p>
-        <p>Aircraft entering the market within two years: {AIRCRAFT.filter((t) => t.availableFrom > yearOf(state) && t.availableFrom <= yearOf(state) + 2).map((t) => `${t.name} (${t.availableFrom})`).join(' · ') || 'none announced'}.</p>
+        <p>Aircraft entering the market within two years: {catalogFor(state.rulesVersion).filter((t) => t.availableFrom > yearOf(state) && t.availableFrom <= yearOf(state) + 2).map((t) => `${t.name} (${t.availableFrom})`).join(' · ') || 'none announced'}.</p>
         <p>Airport programmes on your network: {[...new Set([...Object.keys(player.slots), ...player.slotRequests.map((r) => r.city)])].map((city) => ({ city, ...nextExpansion(state, city) })).filter((e) => e.quartersAway <= 8).sort((a,b) => a.quartersAway-b.quartersAway).map((e) => `${e.city}: +${e.slots} slots ${inQuarters(e.quartersAway)}`).join(' · ') || 'none opening in the next eight quarters'}.</p>
         {state.airlines.filter((a) => a.campaign).map((a) => <p key={a.id}>{a.name}: {campaignTitle(a.campaign!)}, until {yearOf({ ...state, turn: a.campaign!.untilTurn })} Q{quarterOf({ ...state, turn: a.campaign!.untilTurn })}.</p>)}
       </details>}

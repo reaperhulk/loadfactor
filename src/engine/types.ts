@@ -74,6 +74,9 @@ export interface OperationsSummary {
 }
 
 export interface AircraftOrder {
+  launch?: true // rules 10: bought before the type entered service; may slip once
+  slipped?: true // rules 10: a launch aircraft that already ran late
+  paidK?: number // launch orders: what was actually paid, for refunds
   early?: true // rules 7: a production slot bought from an offer (counts against the order line)
   replacesAircraftId?: number
   id: number
@@ -276,6 +279,8 @@ export type OfferKind =
   | 'airlift_contract'
   // Rules 9 (engine/pacts.ts): a rival proposes an agreement.
   | 'pact'
+  // Rules 10 (engine/offers.ts launchOffers): fly a new type before anyone.
+  | 'launch_customer'
 
 export interface WorldOffer {
   airline?: number
@@ -438,6 +443,7 @@ export type GameEvent =
   | { type: 'used_bought'; airline: number; aircraftId: number; aircraftType: string; price: number; ageQuarters: number }
   | { type: 'fuel_hedged'; airline: number; bp: number; quarters: number; premium: number; coverBp?: number }
   | { type: 'cabin_refit'; airline: number; aircraftId: number; cabin: number; cost: number }
+  | { type: 'launch_slipped'; airline: number; orderId: number; aircraftType: string; quarters: number; refundK: number }
   | { type: 'aircraft_delivered'; airline: number; aircraftId: number; aircraftType: string }
   | { type: 'aircraft_sold'; airline: number; aircraftId: number; proceeds: number }
   | { type: 'marketing_set'; airline: number; level: number }

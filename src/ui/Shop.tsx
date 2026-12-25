@@ -3,7 +3,7 @@ import { AircraftArt } from './AircraftArt'
 // per-route economics estimates for each type on sale.
 
 import { useState } from 'react'
-import { AIRCRAFT, getAircraftType, typesOnSale } from '../data/aircraft'
+import { catalogFor, getAircraftType, typesOnSale } from '../data/aircraft'
 import { distanceKm } from '../data/cities'
 import { LEASE_BP_PER_QUARTER, ORDERS_PER_QUARTER_V6 } from '../data/constants'
 import { ordersPlacedThisQuarter } from '../engine/orders'
@@ -71,7 +71,7 @@ export function Shop({ state }: { state: GameState }) {
             {(() => {
               // Compute the comparison rows once so the best value per
               // column can be highlighted — comparison at a glance.
-              const rows = typesOnSale(year).map((t) => {
+              const rows = typesOnSale(year, state.rulesVersion).map((t) => {
                 const cost = km !== null ? estimateAircraftQuarterCost(state, t.id, km) : null
                 const seats = km !== null ? estimateWeeklySeats(t.id, km) : null
                 const outOfRange = km !== null && cost === -1
@@ -93,7 +93,7 @@ export function Shop({ state }: { state: GameState }) {
               const bestBreakeven = Math.min(...rows.map((r) => r.breakevenBp ?? Infinity))
               return rows.map(({ t, cost, seats, outOfRange, perSeat, breakevenBp }) => (
                 <tr key={t.id} className={outOfRange ? 'dim' : ''}>
-                  <td><strong>{t.name}</strong><AircraftArt type={t.id} /></td>
+                  <td><strong>{t.name}</strong>{year - t.availableFrom < 2 && t.availableFrom > 1957 && <small className="sale-note pos">New: passengers pay attention</small>}{t.availableTo === year && <small className="sale-note">Last year on sale</small>}<AircraftArt type={t.id} /></td>
                   <td data-label="Seats">{t.seats}</td>
                   <td data-label="Range">{t.rangeKm}km</td>
                   <td data-label="Speed">{t.speedKmh}km/h</td>
@@ -151,7 +151,7 @@ export function Shop({ state }: { state: GameState }) {
       {(() => {
         // The horizon: airframes entering the market in the next few years —
         // fleet planning is an era decision, not an impulse buy.
-        const coming = AIRCRAFT.filter((t) => t.availableFrom > year && t.availableFrom <= year + 4).sort(
+        const coming = catalogFor(state.rulesVersion).filter((t) => t.availableFrom > year && t.availableFrom <= year + 4).sort(
           (a, b) => a.availableFrom - b.availableFrom,
         )
         if (coming.length === 0) return null

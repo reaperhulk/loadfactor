@@ -19,6 +19,6 @@ export function needsFullReport(state: GameState, events: GameEvent[], seat: num
       const campaign=state.airlines[event.airline]?.campaign
       return !!campaign && campaign.fromTurn===state.turn && cities.has(campaign.city)
     }
-    return 'airline' in event && event.airline===seat && ['aircraft_delivered','aircraft_grounded','slots_granted','milestone_reached','route_closed','command_rejected'].includes(event.type)
+    return 'airline' in event && event.airline===seat && ['aircraft_delivered','launch_slipped','aircraft_grounded','slots_granted','milestone_reached','route_closed','command_rejected'].includes(event.type)
   })
 }

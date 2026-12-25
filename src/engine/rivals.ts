@@ -271,7 +271,7 @@ function raidCommands(state: GameState, idx: number, personality: Personality, c
   }
   if (airline.orders.length > 0 || airline.cash < 0) return []
   const buffer = cashBufferFor(airline)
-  const candidates = typesOnSale(yearOf(state)).filter((t) => t.rangeKm >= km && t.price + buffer <= airline.cash)
+  const candidates = typesOnSale(yearOf(state), state.rulesVersion).filter((t) => t.rangeKm >= km && t.price + buffer <= airline.cash)
   if (candidates.length === 0) return []
   let pick = candidates[0]!
   for (const t of candidates) if (t.price < pick.price) pick = t

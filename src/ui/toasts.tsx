@@ -4,7 +4,7 @@
 
 import { getProject } from '../data/projects'
 import { useEffect, useRef, useState } from 'react'
-import { AIRCRAFT, getAircraftType } from '../data/aircraft'
+import { catalogFor, getAircraftType } from '../data/aircraft'
 import { pairKey } from '../data/cities'
 import { ROUTE_SPOOL_BP } from '../data/constants'
 import { WORLD_EVENTS_V5 } from '../data/events'
@@ -95,7 +95,7 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
   // A new year begins as a quarter resolves into Q1 — announce airframes
   // hitting the market. Fleet transitions are the era's drumbeat.
   if (state && quarterOf(state) === 1 && events.some((e) => e.type === 'quarter_report')) {
-    for (const t of AIRCRAFT) {
+    for (const t of catalogFor(state.rulesVersion)) {
       if (t.availableFrom === yearOf(state)) {
         out.push({ kind: 'delivery', icon: '🛒', text: `${t.name} is now on sale — ${t.seats} seats, ${t.rangeKm}km` })
       }
@@ -138,6 +138,9 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
             routeId: mine?.id,
           })
         }
+        break
+      case 'launch_slipped':
+        if (e.airline === viewSeat()) out.push({ kind: 'error', icon: '🛠️', text: `The ${getAircraftType(e.aircraftType).name} is ${e.quarters} quarters late. ${money(e.refundK)} back for the wait` })
         break
       case 'aircraft_delivered':
         if (e.airline === viewSeat())

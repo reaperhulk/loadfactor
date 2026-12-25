@@ -43,7 +43,7 @@ export function OperationsPanel({
   const { ac, choices, selected, quote } = useMemo(() => {
     const carrier = state.airlines[seat]!
     const ac = carrier.fleet.find((a) => a.id === (selectedAircraftId ?? aircraftId)) ?? carrier.fleet[0]
-    const choices = typesOnSale(yearOf(state)).filter((t) =>
+    const choices = typesOnSale(yearOf(state), state.rulesVersion).filter((t) =>
       carrier.routes
         .filter((r) => r.id === ac?.routeId || r.id === ac?.secondaryRouteId)
         .every((r) => distanceKm(r.from, r.to) <= t.rangeKm),

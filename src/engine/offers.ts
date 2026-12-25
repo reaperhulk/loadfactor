@@ -9,12 +9,18 @@
 // have no way to weigh a gamble, and a coin-flip AI answer would be noise.
 
 import { CITIES, REGION_NAMES, distanceKm, getCity, pairKey } from '../data/cities'
-import { AIRCRAFT, getAircraftType, typesOnSale } from '../data/aircraft'
+import { catalogFor, getAircraftType, typesOnSale } from '../data/aircraft'
 import { AIRLIFT_CAPACITY_BP_V7, AIRLIFT_FEE_BP_V7, AIRLIFT_OFFER_MAX_LF_BP_V7, OFFICIAL_CARRIER_MAX_LF_BP_V7, AIRLIFT_CAPACITY_BP_V6, OFFICIAL_CARRIER_DEMAND_BP_V6, AI_MIN_ROUTE_KM, EARLY_DELIVERY_PREMIUM_BP, FLEET_SALE_PRICE_BP, OFFER_EVERY_QUARTERS_V5, ROUTE_RIGHTS_QUARTERS, STRIKE_CAPACITY_BP } from '../data/constants'
 import { pairWeeklyDemand } from './market'
 import { aircraftOperations, modernOperations } from './operations'
 import { slotsRemaining } from './slots'
 import {
+  LAUNCH_CASH_SHARE_BP,
+  LAUNCH_DISCOUNT_BP,
+  LAUNCH_MAX_FRAMES,
+  LAUNCH_SLIP_CHANCE_BP,
+  LAUNCH_SLIP_QUARTERS,
+  LAUNCH_SLIP_REFUND_BP,
   OFFER_CHANCE_BP,
   OFFER_DECISION_QUARTERS,
   OFFER_FUEL_PREMIUM_BP,
@@ -22,10 +28,11 @@ import {
   OFFER_GAMES_LEAD_QUARTERS,
   OFFER_SLOTS_GRANTED,
 } from '../data/constants'
+import { getScenario } from '../data/scenarios'
 import { STANDING_DECLINE } from '../data/pacts'
 import { shiftStanding } from './pacts'
 import { chanceBp, fnv1a, nextInt } from './rng'
-import { netWorth, resaleValue, slotCities, yearOf } from './queries'
+import { netWorth, quarterOf, resaleValue, slotCities, yearOf } from './queries'
 import { effFuelBp } from './worldEvents'
 import { getEventDef } from '../data/events'
 import type { Airline, GameEvent, GameState, OfferKind, WorldOffer } from './types'
@@ -56,7 +63,7 @@ const V5_KINDS: readonly OfferKind[] = ['capacity_commitment', 'regulator_slots'
 function feasibleKind(state: GameState, player: Airline, kind: OfferKind): boolean {
   switch (kind) {
     case 'hub_strike': return player.routes.filter((r) => r.from === player.hq || r.to === player.hq).length >= 2
-    case 'early_delivery': return typesOnSale(yearOf(state)).some((t) => t.deliveryQuarters >= 2)
+    case 'early_delivery': return typesOnSale(yearOf(state), state.rulesVersion).some((t) => t.deliveryQuarters >= 2)
     case 'fleet_sale': return player.routes.length >= 1
     case 'route_rights': return routeRightsCity(state, player) !== null
     default: return true
@@ -68,7 +75,7 @@ function feasibleKind(state: GameState, player: Airline, kind: OfferKind): boole
 function routeRightsCity(state: GameState, player: Airline): string | null {
   let reach = 0
   for (const ac of player.fleet) reach = Math.max(reach, getAircraftType(ac.type).rangeKm)
-  for (const t of typesOnSale(yearOf(state))) reach = Math.max(reach, t.rangeKm)
+  for (const t of typesOnSale(yearOf(state), state.rulesVersion)) reach = Math.max(reach, t.rangeKm)
   const flown = new Set(state.airlines.filter((a) => !a.bankrupt).flatMap((a) => a.routes.map((r) => pairKey(r.from, r.to))))
   let best: string | null = null, bestDemand = 0
   for (const c of CITIES) {
@@ -91,7 +98,7 @@ function offerV5(state: GameState, player: Airline, kind: OfferKind, id: number,
         detail: `The ${hub} ground unions have voted to walk out next quarter. Settle now and nothing changes. Refuse, or let the deadline pass, and ${100 - STRIKE_CAPACITY_BP / 100}% of your flights touching ${hub} are cancelled for one quarter — crews and aircraft paid, seats unsold.` }
     }
     case 'early_delivery': {
-      const types = typesOnSale(yearOf(state)).filter((t) => t.deliveryQuarters >= 2)
+      const types = typesOnSale(yearOf(state), state.rulesVersion).filter((t) => t.deliveryQuarters >= 2)
       const t = types[fnv1a(`${state.seed}|early|${state.turn}`) % types.length]!
       const cost = Math.floor((t.price * (10000 + EARLY_DELIVERY_PREMIUM_BP)) / 10000)
       return { ...base, kind, city: null, aircraftType: t.id, costK: cost, untilTurn: state.turn + 1,
@@ -100,7 +107,7 @@ function offerV5(state: GameState, player: Airline, kind: OfferKind, id: number,
     }
     case 'fleet_sale': {
       const year = yearOf(state)
-      const pool = AIRCRAFT.filter((a) => year >= a.availableFrom && year <= a.availableTo + 10)
+      const pool = catalogFor(state.rulesVersion).filter((a) => year >= a.availableFrom && year <= a.availableTo + 10)
       const h = fnv1a(`${state.seed}|sale|${state.turn}`)
       const t = pool[h % pool.length]!
       const count = 2 + ((h >>> 8) % 2)
@@ -177,6 +184,41 @@ export function eventOffers(state: GameState, events: GameEvent[]): void {
       events.push({ type: 'offer_made', offerId: offer.id, kind: offer.kind, headline: offer.headline, expiresTurn: offer.expiresTurn, airline: offer.airline ?? 0 })
     }
   }
+}
+
+// Rules 10: a year before a type enters service, its maker looks for a launch
+// customer. Pay now at a discount and be the first airline in the world to fly
+// it, with the whole of its debut appeal ahead of you; or wait, pay list, and
+// let someone else find the faults. No RNG stream: the catalog is the draw.
+export function launchOffers(state: GameState, events: GameEvent[]): void {
+  // Asked as a year closes, so the player reads it on the first morning of
+  // the year before the type arrives.
+  if ((state.rulesVersion ?? 1) < 10 || quarterOf(state) !== 4) return
+  const next = yearOf(state) + 2
+  const type = catalogFor(state.rulesVersion).find((t) => t.availableFrom === next)
+  // The first delivery has to leave time to fly it.
+  const due = state.turn + 5
+  if (!type || due + LAUNCH_SLIP_QUARTERS + 4 > getScenario(state.scenario).quarters) return
+  const each = Math.floor((type.price * (10000 - LAUNCH_DISCOUNT_BP)) / 10000)
+  for (const airline of state.airlines) {
+    if (airline.controller !== 'player' || airline.bankrupt) continue
+    const count = Math.min(LAUNCH_MAX_FRAMES, Math.floor((airline.cash * LAUNCH_CASH_SHARE_BP) / 10000 / each))
+    if (count < 1) continue
+    const them = count === 1 ? `a ${type.name}` : `${count} ${type.name}s`
+    const offer: WorldOffer = { id: state.world.nextOfferId++, airline: airline.id, kind: 'launch_customer', city: null,
+      aircraftType: type.id, count, costK: each * count, upkeepK: 0, slots: 0, demandBonusBp: 0,
+      expiresTurn: state.turn + 2, benefitFromTurn: due, untilTurn: due,
+      headline: `Launch customer: be first to fly the ${type.name}`,
+      detail: `The ${type.name} enters service in ${next}: ${type.seats} seats, ${type.rangeKm.toLocaleString('en-US')} km. Sign now for ${them} at ${LAUNCH_DISCOUNT_BP / 100}% under list and you fly it before anyone, while passengers still queue to try it. You pay today, and new programmes slip: one in three arrives ${LAUNCH_SLIP_QUARTERS} quarters late, with ${LAUNCH_SLIP_REFUND_BP / 100}% of your money back for the wait.` }
+    state.world.offers.push(offer)
+    events.push({ type: 'offer_made', offerId: offer.id, kind: offer.kind, headline: offer.headline, expiresTurn: offer.expiresTurn, airline: airline.id })
+  }
+}
+
+// Whether a type's launch programme runs late. Hashed from the career's seed,
+// so every frame of the type slips together and no planning action moves it.
+export function launchSlips(state: Pick<GameState, 'seed'>, airlineIdx: number, type: string): boolean {
+  return fnv1a(`${state.seed}|launch|${airlineIdx}|${type}`) % 10000 < LAUNCH_SLIP_CHANCE_BP
 }
 
 function touches(e: { city: string | null; region: string | null }, cityId: string): boolean {

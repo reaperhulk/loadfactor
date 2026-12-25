@@ -4,6 +4,7 @@
 
 import type { GameState, WorldOffer } from '../engine'
 import { viewSeat, dispatch } from './session'
+import { AircraftArt } from './AircraftArt'
 import { money } from './format'
 import { BossPortrait } from './BossPortrait'
 import { bossLine, bossOf } from './bosses'
@@ -39,6 +40,7 @@ function OfferItem({ state, offer }: { state: GameState; offer: WorldOffer }) {
         const boss = bossOf(state, rival), word = bossLine(state, rival, 'asking')
         return <div className="offer-from"><BossPortrait look={boss.look} ring={rivalColor(rival.id)} mood={word.mood} size={64} /><div><h2>{offer.headline}</h2><blockquote>“{word.text}” <small className="dim">{boss.name}</small></blockquote></div></div>
       })()}
+      {offer.kind === 'launch_customer' && offer.aircraftType && <div className="offer-aircraft"><AircraftArt type={offer.aircraftType} /></div>}
       <p className="dim" data-testid="offer-detail">
         {offer.detail}
       </p>
@@ -65,10 +67,10 @@ function OfferItem({ state, offer }: { state: GameState; offer: WorldOffer }) {
         title={affordable ? undefined : 'not enough cash for the up-front payment'}
         onClick={() => dispatch({ type: 'accept_offer', offerId: offer.id })}
       >
-        ✔ {offer.kind === 'pact' ? 'Agree' : 'Take the deal'}
+        ✔ {offer.kind === 'pact' ? 'Agree' : offer.kind === 'launch_customer' ? 'Sign for the first ones' : 'Take the deal'}
       </button>{' '}
       <button data-testid={`offer-decline-${offer.id}`} onClick={() => dispatch({ type: 'decline_offer', offerId: offer.id })}>
-        ✕ {offer.kind === 'pact' ? 'Not today' : 'Pass'}
+        ✕ {offer.kind === 'pact' ? 'Not today' : offer.kind === 'launch_customer' ? 'Let others go first' : 'Pass'}
       </button>
     </div>
   )

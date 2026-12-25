@@ -1150,3 +1150,33 @@ two wins per policy. Agreements change who you fight, not how much the game
 pays. The full matrix is `fixtures/balance-v9-report.json`.
 
 Tests: `rulesV9.test.ts`; `e2e/pacts.spec.ts` covers the call.
+
+### Rules 10: the catalog keeps up
+
+The last three eras used to run on aircraft designed before they began: nothing
+entered service after 1995, and a new 747-200B was still on the price list in
+2020. Fleet renewal is meant to be the drumbeat of a career (§2.3), so:
+
+- Ten types join (`since: 10` in `src/data/aircraft.ts`): 707-320B, 747-400,
+  A330-300, 737-800, 777-300ER, Embraer 190, A380, 787-9, A350-900 and A320neo.
+  No two types share an introduction year.
+- Types with a successor leave the price list on `lastSoldV10`. They stay on the
+  used market for ten years, as before.
+- `catalogFor(rules)` is the only way engine code reads the list. Careers from
+  rules 9 and earlier keep the original fifteen in their original order, because
+  used-market and offer draws index into it.
+- **Launch customers** (`launchOffers`). On the first morning of the year before
+  a type enters service, each human airline that can afford it is offered one to
+  three at 10% under list, paid at once, delivered as the type goes on sale. The
+  discount is smaller than a new airframe's resale loss, so signing and selling
+  never pays. One programme in three (`launchSlips`, hashed from the seed) runs
+  two quarters late and refunds 10%. The outlook preview never reveals a slip.
+- Not changed: rivals and the reference bots never sign as launch customers, and
+  launch orders do not count against the quarterly order line.
+
+**Balance.** 119 wins in 216 careers against 113 under rules 9, spread over the
+same policies. Net worth runs higher in long eras, so three medal marks moved.
+A bot that signs every launch offer finished ahead in 13 of 16 careers and
+behind in 3. The full matrix is `fixtures/balance-v10-report.json`.
+
+Tests: `rulesV10.test.ts`; `e2e/launch.spec.ts` covers signing.

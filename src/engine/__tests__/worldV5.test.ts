@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { getAircraftType, typesOnSale } from '../../data/aircraft'
+import { RULES_VERSION } from '../version'
 import { WORLD_EVENTS, WORLD_EVENTS_V5 } from '../../data/events'
 import { DEBUT_APPEAL_BP, DEBUT_APPEAL_QUARTERS, STRIKE_CAPACITY_BP } from '../../data/constants'
 import { applyCommand, endQuarter, newGame, type GameState, type WorldOffer } from '../index'
@@ -66,7 +67,7 @@ describe('offers that ask a real question (rules 5)', () => {
 
   it('a production slot delivers next quarter at a premium', () => {
     const state = hubNetwork()
-    const type = typesOnSale(1960).find((t) => t.deliveryQuarters >= 2)!
+    const type = typesOnSale(1960, RULES_VERSION).find((t) => t.deliveryQuarters >= 2)!
     const made = offer(state, { kind: 'early_delivery', aircraftType: type.id, costK: 9999 })
     const taken = applyCommand(state, { type: 'accept_offer', offerId: made.id })
     const order = taken.state.airlines[0]!.orders.find((o) => o.type === type.id)!

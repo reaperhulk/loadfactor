@@ -288,7 +288,7 @@ export function renewalCommands(state: GameState, idx: number, renewAge = 48): C
       const routes = airline.routes.filter(r => r.id === ac.routeId || r.id === ac.secondaryRouteId)
       const km = Math.max(...routes.map(r => distanceKm(r.from, r.to)))
       const current = estimateAircraftQuarterCost(state, ac.type, km)
-      const candidate = typesOnSale(yearOf(state)).filter(t => t.id !== ac.type && t.rangeKm >= km && t.seats >= getAircraftType(ac.type).seats * 3 / 4)
+      const candidate = typesOnSale(yearOf(state), state.rulesVersion).filter(t => t.id !== ac.type && t.rangeKm >= km && t.seats >= getAircraftType(ac.type).seats * 3 / 4)
         .map(t => ({ t, cost: estimateAircraftQuarterCost(state, t.id, km) }))
         .filter(x => x.cost < current).sort((a,b) => a.cost-b.cost || a.t.price-b.t.price)[0]
       if (!candidate) continue
@@ -579,7 +579,7 @@ export function orderCommands(
     }
   }
   const buffer = Math.max(opts.cashFloor ?? 5000, cashBufferFor(airline))
-  const affordable = typesOnSale(yearOf(state)).filter((t) => t.price + buffer <= expectedCash)
+  const affordable = typesOnSale(yearOf(state), state.rulesVersion).filter((t) => t.price + buffer <= expectedCash)
   if (affordable.length > 0) {
     let pick = affordable[0]!
     for (const t of affordable) if (t.seats > pick.seats) pick = t
@@ -611,7 +611,7 @@ export function slotTarget(
   if (airline.cash < 4000) return null
   let reach = 0
   for (const ac of airline.fleet) reach = Math.max(reach, getAircraftType(ac.type).rangeKm)
-  for (const t of typesOnSale(yearOf(state))) reach = Math.max(reach, t.rangeKm)
+  for (const t of typesOnSale(yearOf(state), state.rulesVersion)) reach = Math.max(reach, t.rangeKm)
   const anchors = [...networkCities(airline)].sort()
   const homeRegion = getCity(airline.hq).region
   const stayHome = slotCities(airline).length < dials.homeRegionUntil
@@ -763,7 +763,7 @@ export function slotReleaseCommands(state: GameState, idx: number): Command[] {
   let reach = 0
   if (modernRace) {
     for (const ac of airline.fleet) reach = Math.max(reach, getAircraftType(ac.type).rangeKm)
-    for (const t of typesOnSale(yearOf(state))) reach = Math.max(reach, t.rangeKm)
+    for (const t of typesOnSale(yearOf(state), state.rulesVersion)) reach = Math.max(reach, t.rangeKm)
   }
   const anchors = modernRace ? [...networkCities(airline)].sort() : []
   for (const city of slotCities(airline)) {

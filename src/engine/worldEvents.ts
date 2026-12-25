@@ -19,7 +19,7 @@ import {
   FUEL_STEP_BP,
 } from '../data/constants'
 import { getEventDef, WORLD_EVENTS, WORLD_EVENTS_V5 } from '../data/events'
-import { AIRCRAFT } from '../data/aircraft'
+import { catalogFor } from '../data/aircraft'
 import { getScenario } from '../data/scenarios'
 import { quarterOf, yearOf } from './queries'
 import { chanceBp, nextInt } from './rng'
@@ -183,7 +183,7 @@ export function updateWorld(state: GameState): GameEvent[] {
   // catalog is data — and the fanfare is real: its seats carry extra appeal
   // for DEBUT_APPEAL_QUARTERS (market.ts).
   if (rules >= 5 && quarterOf(state) === 1) {
-    for (const type of AIRCRAFT) if (type.availableFrom === year) events.push({ type: 'aircraft_introduced', aircraftType: type.id, name: type.name })
+    for (const type of catalogFor(state.rulesVersion)) if (type.availableFrom === year) events.push({ type: 'aircraft_introduced', aircraftType: type.id, name: type.name })
   }
 
   // Record the macro story: the settled indices for this quarter, capped to
@@ -197,7 +197,7 @@ export function updateWorld(state: GameState): GameEvent[] {
 // Appeal bonus (bp) for seats on a type still in its debut window, 0 after.
 export function debutAppealBp(state: GameState, typeId: string, bonusBp: number): number {
   if ((state.rulesVersion ?? 1) < 5) return 0
-  const type = AIRCRAFT.find((a) => a.id === typeId)
+  const type = catalogFor(state.rulesVersion).find((a) => a.id === typeId)
   if (!type) return 0
   const onSaleForQuarters = (yearOf(state) - type.availableFrom) * 4 + (quarterOf(state) - 1)
   return onSaleForQuarters >= 0 && onSaleForQuarters < DEBUT_APPEAL_QUARTERS ? bonusBp : 0

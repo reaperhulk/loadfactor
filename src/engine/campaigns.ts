@@ -24,7 +24,7 @@ export function raidTarget(state: GameState, seat: number): { pair: string; from
   if (!leader || netWorth(leader) <= netWorth(airline)) return null
   let reach = 0
   for (const ac of airline.fleet) reach = Math.max(reach, getAircraftType(ac.type).rangeKm)
-  for (const t of typesOnSale(yearOf(state))) reach = Math.max(reach, t.rangeKm)
+  for (const t of typesOnSale(yearOf(state), state.rulesVersion)) reach = Math.max(reach, t.rangeKm)
   const served = new Set(airline.routes.map((r) => pairKey(r.from, r.to)))
   const network = networkCities(airline)
   // Markets the rival can enter today rank ahead of ones a quarter of

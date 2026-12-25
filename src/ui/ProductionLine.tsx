@@ -22,9 +22,9 @@ export function ProductionLine({ airline }: { airline: Airline }) {
           <li key={o.id} data-testid={`order-${o.id}`}>
             <AircraftArt type={o.type} build={station} />
             <div>
-              <h3>{getAircraftType(o.type).name}{o.leased && <small className="dim"> leased</small>}</h3>
+              <h3>{getAircraftType(o.type).name}{o.leased && <small className="dim"> leased</small>}{o.launch && <small className="dim"> launch customer</small>}</h3>
               <ol className="stations" aria-label={`At ${STATIONS[station - 1]}`}>{STATIONS.map((s, i) => <li key={s} className={i + 1 < station ? 'done' : i + 1 === station ? 'here' : ''}><span>{s}</span></li>)}</ol>
-              <p>On order, delivers <strong>{inQuarters(o.quartersLeft)}</strong>{withdraw && <small className="hint"> · Full refund until you advance the quarter</small>}</p>
+              <p>On order, delivers <strong>{inQuarters(o.quartersLeft)}</strong>{o.slipped ? <small className="neg"> · Running late</small> : o.launch && <small className="hint"> · One new type in three runs late</small>}{withdraw && <small className="hint"> · Full refund until you advance the quarter</small>}</p>
               <ConfirmButton
                 data-testid={`cancel-order-${o.id}`}
                 label={o.leased ? 'cancel lease' : withdraw ? `cancel (${money(refund)} back · full refund)` : `cancel (${money(refund)} back)`}

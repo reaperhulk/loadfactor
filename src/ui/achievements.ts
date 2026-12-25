@@ -3,10 +3,10 @@
 // unlock flags in localStorage. Presentation-only; the engine knows nothing.
 
 import { distanceKm, getCity, pairKey } from '../data/cities'
-import { isWidebodyAircraft } from '../data/aircraft'
+import { getAircraftType, isWidebodyAircraft } from '../data/aircraft'
 import type { GameEvent, GameState } from '../engine'
 import { yearAwards } from './awards'
-import { netWorth, objectiveScore, slotCities } from '../engine/queries'
+import { netWorth, objectiveScore, quarterOf, slotCities, yearOf } from '../engine/queries'
 import { medalFor } from '../data/medals'
 import { getScenario, objectiveOf } from '../data/scenarios'
 
@@ -112,6 +112,14 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     name: 'Shake on it',
     desc: 'Codeshare with a rival',
     test: (s) => (s.world.pacts ?? []).some((p) => p.seat === 0 && p.kind === 'codeshare'),
+  },
+  {
+    id: 'launch_customer',
+    icon: '🍾',
+    name: 'Before anyone',
+    desc: 'Take delivery of an aircraft you signed for before it entered service',
+    // Nobody else can have one on the first day of its first year.
+    test: (s, events) => quarterOf(s) === 1 && events.some((e) => e.type === 'aircraft_delivered' && e.airline === 0 && getAircraftType(e.aircraftType).availableFrom === yearOf(s)),
   },
   {
     id: 'smoke_filled',

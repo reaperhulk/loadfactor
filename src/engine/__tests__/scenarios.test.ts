@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { typesOnSale } from '../../data/aircraft'
+import { RULES_VERSION } from '../version'
 import { HEDGE_PREMIUM_PER_AIRCRAFT } from '../../data/constants'
 import { SCENARIOS } from '../../data/scenarios'
 import { runCareer } from '../../harness/simulate'
@@ -13,7 +14,7 @@ import { netWorth, objectiveScore } from '../queries'
 describe('scenario smoke', () => {
   for (const scenario of SCENARIOS) {
     it(`${scenario.id}: starter fleets are on sale and rivals have personalities`, () => {
-      const onSale = typesOnSale(scenario.startYear).map((t) => t.id)
+      const onSale = typesOnSale(scenario.startYear, RULES_VERSION).map((t) => t.id)
       for (const setup of [scenario.player, ...scenario.rivals]) {
         for (const type of setup.starterFleet) {
           expect(onSale, `${setup.name} starter ${type} on sale in ${scenario.startYear}`).toContain(type)

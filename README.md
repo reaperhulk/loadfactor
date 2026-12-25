@@ -49,6 +49,11 @@ npm run dev     # http://localhost:5173
 - **Build a useful hub.** Every route must touch your existing network. Airport
   slots are rented, with a queue and published expansion programmes. Coordinated
   arrival banks improve connections but add costs and depend on reliability.
+- **Fly the new types first.** The catalog runs from the Convair 240 to the
+  A320neo, with something new every few years in every era. A year before each
+  type enters service its maker looks for a launch customer: pay now, 10% under
+  list, to be first in the world with it, and accept that one programme in
+  three runs late.
 - **Manage the metal.** Order, lease or buy used aircraft; choose cabins, share
   an airframe between two routes, keep standby cover and book preventive
   maintenance. Repairs now remove hours or days, with reserve hours and compatible standby aircraft covering disrupted flights. Book 7–10-day checks, choose reserve hours and optional paid recovery in Fleet policy and aircraft details. Fleet commonality changes upkeep. Replacement plans preview costs
@@ -212,8 +217,9 @@ npx vite-node tools/profile-decisions.ts
 npx vite-node tools/balance-report.ts experiment 6 /tmp/balance.json
 ```
 
-The rules-9 release matrix is in
-[fixtures/balance-v9-report.json](fixtures/balance-v9-report.json) (earlier:
+The rules-10 release matrix is in
+[fixtures/balance-v10-report.json](fixtures/balance-v10-report.json) (earlier:
+[rules 9](fixtures/balance-v9-report.json),
 [rules 8](fixtures/balance-v8-report.json),
 [rules 7](fixtures/balance-v7-report.json),
 [rules 6](fixtures/balance-v6-report.json)): nine

@@ -4,6 +4,7 @@
 
 import { describe, expect, it } from 'vitest'
 import { typesOnSale } from '../../data/aircraft'
+import { RULES_VERSION } from '../version'
 import {
   AIRLIFT_CAPACITY_BP_V7,
   AIRLIFT_FEE_BP_V7,
@@ -208,7 +209,7 @@ describe('deals and offers (rules 7)', () => {
   it('a production slot is a new-build order: it counts against the line and waits for room', () => {
     const state = network(7)
     state.airlines[0]!.cash = 50_000_000
-    const type = typesOnSale(1960).find((t) => t.deliveryQuarters >= 2)!
+    const type = typesOnSale(1960, RULES_VERSION).find((t) => t.deliveryQuarters >= 2)!
     let s = state
     for (let i = 0; i < ORDERS_PER_QUARTER_V6; i++) s = applyCommand(s, { type: 'order_aircraft', aircraftType: type.id }).state
     const slot = offer(s, { kind: 'early_delivery', aircraftType: type.id, costK: 100 })

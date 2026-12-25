@@ -5,11 +5,11 @@ export type Medal = 'bronze' | 'silver' | 'gold'
 export const MEDALS: readonly Medal[] = ['bronze', 'silver', 'gold']
 
 const MARKS: Record<string, { silver: number; gold: number }> = {
-  jet_age: { silver: 3_300_000, gold: 3_750_000 },
+  jet_age: { silver: 3_500_000, gold: 5_000_000 },
   oil_crisis: { silver: 3_200_000, gold: 4_200_000 },
-  deregulation: { silver: 30_000_000, gold: 38_000_000 },
+  deregulation: { silver: 29_000_000, gold: 39_000_000 },
   open_skies: { silver: 9_500_000, gold: 11_000_000 },
-  lcc_wars: { silver: 8250, gold: 8750 },
+  lcc_wars: { silver: 8250, gold: 8600 },
   rescue: { silver: 150_000, gold: 220_000 },
   atlantic: { silver: 4_200_000, gold: 4_750_000 },
   fuel_crunch: { silver: 180_000, gold: 235_000 },

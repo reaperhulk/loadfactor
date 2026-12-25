@@ -39,6 +39,8 @@ export function frontPage(state: GameState, events: readonly GameEvent[], seat: 
   const name = (id: number) => state.airlines[id]?.name ?? 'A rival'
   const stories: Story[] = []
   const add = (key: string, weight: number, headline: string, deck: string, art: Pick<Story, 'city' | 'aircraft'> = {}) => stories.push({ key, weight, headline, deck, ...art })
+  // Only a launch customer has a type on the day it goes on sale.
+  const introducedNow = (type: string) => quarterOf(state) === 1 && getAircraftType(type).availableFrom === yearOf(state)
   const pairs = new Set(me.routes.map((r) => pairKey(r.from, r.to)))
 
   for (const e of events) {
@@ -50,6 +52,8 @@ export function frontPage(state: GameState, events: readonly GameEvent[], seat: 
     else if (e.type === 'rival_acquired') add('merger', 85, `${name(e.airline)} swallows ${name(e.target)}`, `${money(e.price)}, and the lawyers got most of it`)
     else if (e.type === 'project_opened') add(`project-${e.airline}`, e.airline === seat ? 58 : 34, `${name(e.airline)} opens its ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()}`, pick('project', ['Ribbon cut at the second attempt', 'The mayor spoke for forty minutes', 'Band plays on despite the drizzle']))
     else if (e.type === 'route_opened' && e.airline !== seat && pairs.has(pairKey(e.from, e.to))) add('incursion', 66, `${name(e.airline)} takes on ${me.name}`, `A second name on the board between ${getCity(e.from).name} and ${getCity(e.to).name}`, { city: e.to })
+    else if (e.type === 'launch_slipped') add('slip', 79, `${getAircraftType(e.aircraftType).name} delayed`, `${name(e.airline)} must wait ${e.quarters} more quarters. The maker blames “the rivets”`, { aircraft: e.aircraftType })
+    else if (e.type === 'aircraft_delivered' && e.airline === seat && introducedNow(e.aircraftType)) add('launch', 77, `${me.name} flies the first ${getAircraftType(e.aircraftType).name}`, 'Champagne on the nose wheel, and rivals watching from the terrace', { aircraft: e.aircraftType })
     else if (e.type === 'aircraft_introduced') add('type', 74, `The ${e.name} is here`, `${count(getAircraftType(e.aircraftType).seats)} seats, and every airline wants to be seen in one`, { aircraft: e.aircraftType })
     else if (e.type === 'aircraft_delivered' && e.airline === seat && me.fleet.filter((a) => a.type === e.aircraftType).length === 1) add('delivery', 52, `${me.name} shows off its first ${aircraftFamily(e.aircraftType)}`, 'Crowds at the fence, and one small boy who knew every number', { aircraft: e.aircraftType })
   }

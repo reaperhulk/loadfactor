@@ -24,6 +24,8 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return e.airline === viewSeat() ? `Closed route` : null
     case 'aircraft_delivered':
       return `${name(e.airline)} took delivery of a ${getAircraftType(e.aircraftType).name}`
+    case 'launch_slipped':
+      return e.airline === viewSeat() ? `The ${getAircraftType(e.aircraftType).name} is ${e.quarters} quarters late; ${money(e.refundK)} came back for the wait` : null
     case 'slots_granted':
       return `${name(e.airline)} took ${e.slots} slots at ${e.city}${e.waited > 1 ? ` after ${e.waited}q in line` : ''}`
     case 'slot_requested':
@@ -119,6 +121,7 @@ function eventSection(e: GameEvent): LogFilter {
     case 'terminal_funded':
       return 'airports'
     case 'aircraft_delivered':
+    case 'launch_slipped':
     case 'order_cancelled':
     case 'cabin_refit':
     case 'operations_report':

@@ -9,7 +9,7 @@ import { exclusiveHolder, strikeDeal } from './offers'
 // reject with a command_rejected event — engine entry points never throw on
 // user input.
 
-import { getAircraftType, isAircraftType } from '../data/aircraft'
+import { getAircraftType, isAircraftType, typesOnSale } from '../data/aircraft'
 import { distanceKm, getCity, isCity, pairKey } from '../data/cities'
 import { getScenario } from '../data/scenarios'
 import {
@@ -333,7 +333,7 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       if (!isAircraftType(command.aircraftType)) return reject(airlineIdx, command, 'unknown aircraft type')
       const type = getAircraftType(command.aircraftType)
       const year = yearOf(state)
-      if (year < type.availableFrom || year > type.availableTo)
+      if (!typesOnSale(year, state.rulesVersion).some((t) => t.id === type.id))
         return reject(airlineIdx, command, `${type.name} is not on sale in ${year}`)
       if (airline.cash < type.price) return reject(airlineIdx, command, 'insufficient cash')
       if (orderLineFull(state, airline)) return reject(airlineIdx, command, `the manufacturers take at most ${ORDERS_PER_QUARTER_V6} new-build orders a quarter`)
@@ -367,7 +367,7 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       if (!isAircraftType(command.aircraftType)) return reject(airlineIdx, command, 'unknown aircraft type')
       const type = getAircraftType(command.aircraftType)
       const year = yearOf(state)
-      if (year < type.availableFrom || year > type.availableTo)
+      if (!typesOnSale(year, state.rulesVersion).some((t) => t.id === type.id))
         return reject(airlineIdx, command, `${type.name} is not on sale in ${year}`)
       const payment = Math.floor((type.price * LEASE_BP_PER_QUARTER) / 10000)
       if (airline.cash < payment) return reject(airlineIdx, command, 'insufficient cash for the first payment')
@@ -508,6 +508,13 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
         const orderId = airline.nextId++
         airline.orders.push({ id: orderId, type: offer.aircraftType, quartersLeft: 1, leased: false, ...((state.rulesVersion ?? 1) >= 7 ? { early: true as const } : {}) })
         events.push({ type: 'aircraft_ordered', airline: airlineIdx, orderId, aircraftType: offer.aircraftType, price: offer.costK })
+      } else if (offer.kind === 'launch_customer' && offer.aircraftType && offer.count) {
+        const paidK = Math.floor(offer.costK / offer.count)
+        for (let i = 0; i < offer.count; i++) {
+          const orderId = airline.nextId++
+          airline.orders.push({ id: orderId, type: offer.aircraftType, quartersLeft: offer.benefitFromTurn - state.turn, leased: false, launch: true, paidK })
+          events.push({ type: 'aircraft_ordered', airline: airlineIdx, orderId, aircraftType: offer.aircraftType, price: paidK })
+        }
       } else if (offer.kind === 'fleet_sale' && offer.aircraftType && offer.count) {
         for (let i = 0; i < offer.count; i++) {
           const ac: OwnedAircraft = { id: airline.nextId++, type: offer.aircraftType, ageQuarters: offer.ageQuarters ?? 0, routeId: null, leased: false, cabin: 2 }

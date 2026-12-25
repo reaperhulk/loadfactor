@@ -4,7 +4,7 @@ import { MEDALS, marksOf, medalFor, nextMark } from '../../data/medals'
 import { SCENARIOS, SHORT_SCENARIOS, objectiveOf } from '../../data/scenarios'
 import { RULES_VERSION } from '../../engine/version'
 
-const report = JSON.parse(readFileSync('fixtures/balance-v9-report.json', 'utf8')) as { scenario: string; phase: string; score: number }[]
+const report = JSON.parse(readFileSync('fixtures/balance-v10-report.json', 'utf8')) as { scenario: string; phase: string; score: number }[]
 
 describe('medals', () => {
   for (const { id } of [...SCENARIOS, ...SHORT_SCENARIOS]) {

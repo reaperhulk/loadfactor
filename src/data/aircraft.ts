@@ -17,6 +17,11 @@ export interface AircraftType {
   deliveryQuarters: number
   availableFrom: number // first year on sale
   availableTo: number // last year on sale (existing airframes keep flying)
+  // Rules 10 brought the catalog up to date. `since` marks the types it added
+  // and `lastSoldV10` the year an older type really left the price list, now
+  // that something newer replaces it. Earlier rules see neither.
+  since?: number
+  lastSoldV10?: number
 }
 
 export const AIRCRAFT: readonly AircraftType[] = [
@@ -103,6 +108,7 @@ export const AIRCRAFT: readonly AircraftType[] = [
     deliveryQuarters: 3,
     availableFrom: 1970,
     availableTo: 2010,
+    lastSoldV10: 1986,
   },
   {
     id: 'dc10_30',
@@ -131,6 +137,7 @@ export const AIRCRAFT: readonly AircraftType[] = [
     deliveryQuarters: 4,
     availableFrom: 1972,
     availableTo: 2020,
+    lastSoldV10: 1990,
   },
   {
     id: 'b767',
@@ -145,6 +152,7 @@ export const AIRCRAFT: readonly AircraftType[] = [
     deliveryQuarters: 2,
     availableFrom: 1984,
     availableTo: 2035,
+    lastSoldV10: 2013,
   },
   {
     // The glamour toy: twice the speed (so twice the weekly round trips),
@@ -190,6 +198,7 @@ export const AIRCRAFT: readonly AircraftType[] = [
     deliveryQuarters: 2,
     availableFrom: 1988,
     availableTo: 2035,
+    lastSoldV10: 2018,
   },
   {
     id: 'md11',
@@ -204,6 +213,7 @@ export const AIRCRAFT: readonly AircraftType[] = [
     deliveryQuarters: 3,
     availableFrom: 1991,
     availableTo: 2035,
+    lastSoldV10: 2000,
   },
   {
     id: 'a340',
@@ -232,6 +242,163 @@ export const AIRCRAFT: readonly AircraftType[] = [
     deliveryQuarters: 3,
     availableFrom: 1995,
     availableTo: 2035,
+    lastSoldV10: 2009,
+  },
+  {
+    // The Atlantic in a day, five years before the DC-8 stretches: thirsty and
+    // dear for a young airline, and the first way across the ocean.
+    id: 'b707',
+    name: 'Boeing 707-320B',
+    seats: 150,
+    rangeKm: 7000,
+    speedKmh: 880,
+    turnaroundMin: 60,
+    price: 15500,
+    fuelPerKm: 7,
+    maintBase: 155,
+    deliveryQuarters: 2,
+    availableFrom: 1962,
+    availableTo: 1977,
+    since: 10,
+  },
+  {
+    // The jumbo grown up: farther, cheaper to feed, two in the cockpit.
+    id: 'b747_400',
+    name: 'Boeing 747-400',
+    seats: 400,
+    rangeKm: 13200,
+    speedKmh: 910,
+    turnaroundMin: 90,
+    price: 64000,
+    fuelPerKm: 9,
+    maintBase: 390,
+    deliveryQuarters: 4,
+    availableFrom: 1989,
+    availableTo: 2008,
+    since: 10,
+  },
+  {
+    id: 'a330',
+    name: 'Airbus A330-300',
+    seats: 290,
+    rangeKm: 10800,
+    speedKmh: 880,
+    turnaroundMin: 70,
+    price: 43000,
+    fuelPerKm: 5,
+    maintBase: 245,
+    deliveryQuarters: 3,
+    availableFrom: 1994,
+    availableTo: 2035,
+    since: 10,
+  },
+  {
+    id: 'b737_800',
+    name: 'Boeing 737-800',
+    seats: 165,
+    rangeKm: 5400,
+    speedKmh: 850,
+    turnaroundMin: 40,
+    price: 17500,
+    fuelPerKm: 3,
+    maintBase: 125,
+    deliveryQuarters: 2,
+    availableFrom: 1998,
+    availableTo: 2018,
+    since: 10,
+  },
+  {
+    id: 'b777_300',
+    name: 'Boeing 777-300ER',
+    seats: 365,
+    rangeKm: 13600,
+    speedKmh: 905,
+    turnaroundMin: 80,
+    price: 60000,
+    fuelPerKm: 7,
+    maintBase: 310,
+    deliveryQuarters: 3,
+    availableFrom: 2004,
+    availableTo: 2035,
+    since: 10,
+  },
+  {
+    // The right size for a thin route, in an era of big twins.
+    id: 'e190',
+    name: 'Embraer 190',
+    seats: 100,
+    rangeKm: 4400,
+    speedKmh: 830,
+    turnaroundMin: 35,
+    price: 9800,
+    fuelPerKm: 2,
+    maintBase: 80,
+    deliveryQuarters: 1,
+    availableFrom: 2005,
+    availableTo: 2035,
+    since: 10,
+  },
+  {
+    // Magnificent, and ruinous on any pair that cannot fill it.
+    id: 'a380',
+    name: 'Airbus A380',
+    seats: 520,
+    rangeKm: 14800,
+    speedKmh: 910,
+    turnaroundMin: 110,
+    price: 94000,
+    fuelPerKm: 11,
+    maintBase: 560,
+    deliveryQuarters: 4,
+    availableFrom: 2007,
+    availableTo: 2020,
+    since: 10,
+  },
+  {
+    // Long and thin: any two cities on Earth, without a jumbo to fill.
+    id: 'b787',
+    name: 'Boeing 787-9',
+    seats: 280,
+    rangeKm: 14100,
+    speedKmh: 905,
+    turnaroundMin: 65,
+    price: 50000,
+    fuelPerKm: 4,
+    maintBase: 225,
+    deliveryQuarters: 3,
+    availableFrom: 2011,
+    availableTo: 2035,
+    since: 10,
+  },
+  {
+    id: 'a350',
+    name: 'Airbus A350-900',
+    seats: 315,
+    rangeKm: 15000,
+    speedKmh: 905,
+    turnaroundMin: 70,
+    price: 57000,
+    fuelPerKm: 5,
+    maintBase: 250,
+    deliveryQuarters: 3,
+    availableFrom: 2015,
+    availableTo: 2035,
+    since: 10,
+  },
+  {
+    id: 'a320neo',
+    name: 'Airbus A320neo',
+    seats: 180,
+    rangeKm: 6300,
+    speedKmh: 840,
+    turnaroundMin: 40,
+    price: 20500,
+    fuelPerKm: 3,
+    maintBase: 120,
+    deliveryQuarters: 2,
+    availableFrom: 2016,
+    availableTo: 2035,
+    since: 10,
   },
 ]
 
@@ -247,8 +414,17 @@ export function isAircraftType(id: string): boolean {
   return byId.has(id)
 }
 
-export function typesOnSale(year: number): readonly AircraftType[] {
-  return AIRCRAFT.filter((a) => year >= a.availableFrom && year <= a.availableTo)
+// The price list a career sees. Its rules version decides: careers begun
+// before rules 10 keep the original fifteen types, in their original order,
+// because used-market and offer draws index into this list.
+const ORIGINAL: readonly AircraftType[] = AIRCRAFT.filter((a) => a.since === undefined)
+const CURRENT: readonly AircraftType[] = AIRCRAFT.map((a) => (a.lastSoldV10 === undefined ? a : { ...a, availableTo: a.lastSoldV10 }))
+export function catalogFor(rules: number | undefined): readonly AircraftType[] {
+  return (rules ?? 1) >= 10 ? CURRENT : ORIGINAL
+}
+
+export function typesOnSale(year: number, rules: number | undefined): readonly AircraftType[] {
+  return catalogFor(rules).filter((a) => year >= a.availableFrom && year <= a.availableTo)
 }
 
 // Training/spares families. Similar names alone do not imply commonality.
@@ -256,11 +432,14 @@ export function aircraftFamily(type: string): string {
   if (type.startsWith('b737')) return '737'
   if (type.startsWith('b747')) return '747'
   if (type === 'b757' || type === 'b767') return '757/767'
-  if (type === 'a320' || type === 'a340') return 'Airbus flight deck'
+  if (type.startsWith('b777') || type === 'b787') return '777/787'
+  if (type.startsWith('a3')) return 'Airbus flight deck'
   return getAircraftType(type).name
 }
 
+const WIDEBODIES = new Set(['b747_100', 'b747_200', 'b747_400', 'dc10_30', 'b767', 'md11', 'a340', 'a330', 'a350', 'a380', 'b777', 'b777_300', 'b787'])
+
 // Visual airframe class is independent of the catalog's gameplay seat counts.
 export function isWidebodyAircraft(type: string): boolean {
-  return ['b747_100', 'b747_200', 'dc10_30', 'b767', 'md11', 'a340', 'b777'].includes(type)
+  return WIDEBODIES.has(type)
 }

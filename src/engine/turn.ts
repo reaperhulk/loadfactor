@@ -7,7 +7,7 @@ import { recurringFinancials } from './accounting'
 // movement in this file flows through the quarterly P&L so the accounting test
 // can reconcile reported profit against the actual cash delta.
 
-import { AIRCRAFT, getAircraftType, typesOnSale } from '../data/aircraft'
+import { catalogFor, getAircraftType, typesOnSale } from '../data/aircraft'
 import { CITIES, distanceKm } from '../data/cities'
 import {
   INSOLVENCY_QUARTERS_TO_FAIL,
@@ -34,14 +34,17 @@ import {
   RESTRUCTURE_CASH_K,
   RESTRUCTURE_KEEP_FLEET,
   RESTRUCTURE_KEEP_ROUTES,
-  RESTRUCTURE_MAX} from '../data/constants'
+  RESTRUCTURE_MAX,
+  LAUNCH_SLIP_QUARTERS,
+  LAUNCH_SLIP_REFUND_BP,
+} from '../data/constants'
 import { fnv1a, nextInt } from './rng'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { inflationBp, resolveMarket } from './market'
 import { resaleValue, totalDebt } from './queries'
 import { expansionEvents, openFundedTerminals, resolveSlotRequests, slotsRemaining } from './slots'
 import { isGrounded, netWorth, objectiveQualified, objectiveBeats, objectiveMet, objectiveScore, objectiveScoreAt, yearOf } from './queries'
-import { eventOffers, expireOffersAndDeals, maybeOfferDeal } from './offers'
+import { eventOffers, expireOffersAndDeals, launchOffers, launchSlips, maybeOfferDeal } from './offers'
 import { deriveFootholds } from './newGame'
 import { openProjects } from './projects'
 import { resolvePacts, rivalProposals } from './pacts'
@@ -53,7 +56,7 @@ import { updateWorld } from './worldEvents'
 // priced at resale plus a dealer margin. Stateless hashes keep it deterministic.
 function rollUsedMarket(state: GameState): GameState['world']['usedMarket'] {
   const year = yearOf(state)
-  const candidates = AIRCRAFT.filter((a) => year >= a.availableFrom && year <= a.availableTo + 10)
+  const candidates = catalogFor(state.rulesVersion).filter((a) => year >= a.availableFrom && year <= a.availableTo + 10)
   if (candidates.length === 0) return []
   const offers = []
   for (let i = 0; i < USED_OFFERS_PER_QUARTER; i++) {
@@ -164,7 +167,7 @@ function admitEntrant(state: GameState, events: GameEvent[]): void {
     name = ENTRANT_NAMES[(ndraw.value + i + 1) % ENTRANT_NAMES.length]!
   }
   // Era-appropriate metal: the smallest type on sale that can still work.
-  const onSale = typesOnSale(yearOf(state))
+  const onSale = typesOnSale(yearOf(state), state.rulesVersion)
   if (onSale.length === 0) return
   let metal = onSale[0]!
   for (const t of onSale) if (t.seats < metal.seats) metal = t
@@ -272,6 +275,15 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
     const remaining = []
     for (const order of airline.orders) {
       order.quartersLeft--
+      // Rules 10: a launch aircraft may slip, once, on the day it was due.
+      if (order.launch && !order.slipped && !outlook && order.quartersLeft === 0 && launchSlips(state, airline.id, order.type)) {
+        order.quartersLeft = LAUNCH_SLIP_QUARTERS
+        const refundK = Math.floor(((order.paidK ?? 0) * LAUNCH_SLIP_REFUND_BP) / 10000)
+        order.paidK = (order.paidK ?? 0) - refundK
+        order.slipped = true
+        airline.cash += refundK
+        events.push({ type: 'launch_slipped', airline: airline.id, orderId: order.id, aircraftType: order.type, quarters: LAUNCH_SLIP_QUARTERS, refundK })
+      }
       if (order.quartersLeft > 0) {
         remaining.push(order)
       } else {
@@ -492,6 +504,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   expireOffersAndDeals(state, events)
   if (!outlook) maybeOfferDeal(state, events)
   if (!outlook) eventOffers(state, events)
+  if (!outlook) launchOffers(state, events)
   resolvePacts(state, events, outlook)
   if (!outlook) rivalProposals(state, events)
 
