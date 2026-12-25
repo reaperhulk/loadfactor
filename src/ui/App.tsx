@@ -23,7 +23,7 @@ import { catalogFor, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
 import { nextMark } from '../data/medals'
 import { getScenario, objectiveOf } from '../data/scenarios'
-import { netWorth, networkCities, objectiveQualified, objectiveScore, quarterOf, yearOf } from '../engine/queries'
+import { netWorth, networkCities, objectiveQualified, objectiveScore, quarterOf, yearOf, isGrounded } from '../engine/queries'
 import { nextExpansion } from '../engine/slots'
 // Inspectors and the launch dialog are lazy like the report surfaces: they
 // open on a click, never on the first paint, and the eager shell has a
@@ -310,6 +310,10 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [setTab])
+  // An offer heads the desk, except that a parked aircraft costs money today
+  // and an offer with quarters to run does not.
+  const offersWait = player.fleet.some((a) => a.routeId === null && !a.reserve && !isGrounded(a, state.turn))
+    && !state.world.offers.some((o) => (o.airline ?? 0) === seat && o.expiresTurn <= state.turn)
   const livery = getPlayerColor()
   return <LiveryContext value={getLivery() ?? PLAIN}><main className={`game game-shell era-${Math.min(2000, Math.max(1960, Math.floor(yearOf(state) / 10) * 10))}`} style={livery ? ({ '--livery': livery } as React.CSSProperties) : undefined}>
     {/* First tab stop: past the header, status strip and both nav rows
@@ -494,8 +498,9 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
         )}
       {quietTurn===state.turn && <div className="quiet-result" role="status" data-testid="quiet-result"><strong>Quarter complete</strong><span>{money(player.history.at(-1)?.profit ?? 0)} profit · {money(player.cash)} cash</span><button onClick={()=>setShowReport(true)}>Read full report</button></div>}
       <div className="desk-columns"><div className="desk-priorities">
-      <OfferCard state={state} />
+      {!offersWait && <OfferCard state={state} />}
       {state.phase === 'planning' && <DeskBrief key={seat} state={state} onTab={setTab} onAircraft={openAircraft} onInspect={openRoute} onPlan={planRoute} />}
+      {offersWait && <OfferCard state={state} />}
       <Suspense fallback={null}><Post state={state} onRoute={openRoute} /></Suspense></div><aside className="desk-agenda"><h2>Coming up</h2><DeskTimeline state={state} onTab={setTab} /><ActiveDeals state={state} />
       {state.world.events.length > 0 && (
         <div className="events-strip" data-testid="events-strip">

@@ -18,7 +18,9 @@ const ODDS: readonly (readonly [Weather, number][])[] = [
 export function weatherOf(state: Pick<GameState, 'seed' | 'turn' | 'world'>, hq: string): Weather {
   if (state.world.events.some((e) => e.id === 'ash_cloud')) return 'ash'
   const { lat } = getCity(hq), season = (state.turn + (lat < 0 ? 2 : 0)) % 4
-  let roll = fnv1a(`${state.seed}|weather|${state.turn}`) % 10
+  // The turn goes first: with it last, one quarter's roll sits next to the
+  // one before and a wet spring always meant a wet summer.
+  let roll = fnv1a(`${state.turn}|weather|${state.seed}`) % 10
   for (const [kind, n] of ODDS[season]!) if ((roll -= n) < 0) return kind === 'snow' && Math.abs(lat) < 35 ? 'rain' : kind
   return 'clear'
 }
