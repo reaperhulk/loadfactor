@@ -53,43 +53,43 @@
   "oil-crisis-greedy": {
     "checkpointHashes": {
       "10": "92fe144e",
-      "20": "f17e19a0",
-      "30": "ebe285f7",
-      "40": "57237e6c"
+      "20": "29ec4bf0",
+      "30": "6644282c",
+      "40": "970ec419"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 1470450,
-      "netWorth": 1762935,
+      "cash": 1512274,
+      "netWorth": 1804759,
       "routes": 12,
       "fleet": 12,
-      "quarterlyProfit": 91695
+      "quarterlyProfit": 108481
     }
   },
   "deregulation-greedy": {
     "checkpointHashes": {
       "10": "f918699f",
-      "20": "6b0f3d1c",
-      "30": "1b1bc29d",
-      "40": "aac8711f"
+      "20": "f099bd5b",
+      "30": "6680a8f6",
+      "40": "1506db39"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 757229,
-      "netWorth": 1027317,
+      "cash": 752098,
+      "netWorth": 1022186,
       "routes": 11,
       "fleet": 12,
-      "quarterlyProfit": 98921
+      "quarterlyProfit": 99824
     }
   },
   "open-skies-greedy": {
     "checkpointHashes": {
       "10": "a4bf05ed",
       "20": "b273df6e",
-      "30": "d53471c5",
-      "40": "7579857a"
+      "30": "59545c13",
+      "40": "931410f9"
     },
     "summary": {
       "turn": 40,
@@ -105,17 +105,17 @@
     "checkpointHashes": {
       "10": "d68ccc77",
       "20": "5dbba538",
-      "30": "ea4e7aa9",
-      "40": "366b7c22"
+      "30": "ec207836",
+      "40": "a6ad71ca"
     },
     "summary": {
       "turn": 40,
       "phase": "planning",
-      "cash": 595565,
-      "netWorth": 986351,
+      "cash": 573906,
+      "netWorth": 964692,
       "routes": 13,
       "fleet": 13,
-      "quarterlyProfit": 81115
+      "quarterlyProfit": 77190
     }
   }
 }

@@ -556,7 +556,7 @@ export function clearsSprawlHurdle(state: GameState, airline: Airline, weeklyPax
 export function orderCommands(
   state: GameState,
   idx: number,
-  opts: { renewedThisQuarter?: boolean; buyLfBp?: number; debtAppetite?: number; cashFloor?: number } = {},
+  opts: { renewedThisQuarter?: boolean; buyLfBp?: number; debtAppetite?: number; cashFloor?: number; maxSeats?: number } = {},
 ): Command[] {
   const airline = state.airlines[idx]!
   if (airline.orders.length > 0) return []
@@ -583,7 +583,7 @@ export function orderCommands(
     }
   }
   const buffer = Math.max(opts.cashFloor ?? 5000, cashBufferFor(airline))
-  const affordable = typesOnSale(yearOf(state), state.rulesVersion).filter((t) => t.price + buffer <= expectedCash)
+  const affordable = typesOnSale(yearOf(state), state.rulesVersion).filter((t) => t.price + buffer <= expectedCash && t.seats <= (opts.maxSeats ?? Infinity))
   if (affordable.length > 0) {
     let pick = affordable[0]!
     for (const t of affordable) if (t.seats > pick.seats) pick = t

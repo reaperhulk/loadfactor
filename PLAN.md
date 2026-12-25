@@ -1181,11 +1181,15 @@ entered service after 1995, and a new 747-200B was still on the price list in
   a base, and a home terminal counts there too. It rewards building a real
   second hub: a point-to-point network has no city that qualifies. Rivals open
   them on the same terms.
+- Price-war rivals buy nothing over 200 seats (`FLEET_TASTE`). One rule for all
+  had discounters flying A380s. It makes them slightly stronger, not weaker.
 - Not changed: rivals and the reference bots never sign as launch customers, and
   launch orders do not count against the quarterly order line.
 
-**Balance.** 119 wins in 216 careers against 113 under rules 9, spread over the
-same policies. Net worth runs higher in long eras, so three medal marks moved.
+**Balance.** 112 wins in 216 careers against 113 under rules 9, with the
+connecting-hub policy winning less and the premium one more. Net worth runs
+higher in long eras, so three medal marks and the runaway cap (10 to 11 times
+the reference worth) moved.
 A bot that signs every launch offer finished ahead in 13 of 16 careers and
 behind in 3. The full matrix is `fixtures/balance-v10-report.json`.
 

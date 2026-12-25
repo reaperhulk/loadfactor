@@ -18,7 +18,9 @@ describe('current rules balance across independent seeds and operating styles', 
         Array.from({ length: 3 }, (_, i) => `balance-v2-${i}`).some((seed) => runCareer(scenario.id, seed, bot, scenario.quarters).summary.phase === 'won'))
     expect(won, 'at least one competent operating style can win').toBe(true)
     for (const career of careers) {
-      expect(career.summary.netWorth).toBeLessThan(scenario.targetNetWorth * 10)
+      // The runaway cap. Rules 10 re-derived it from 10 to 11 times: the 707 and
+      // second bases lift the best Jet Age careers to about 5.7 billion.
+      expect(career.summary.netWorth).toBeLessThan(scenario.targetNetWorth * 11)
       expect(career.state.airlines.some((a) => a.controller === 'rival' && !a.bankrupt), JSON.stringify(career.summary)).toBe(true)
     }
     if (scenario.objective.kind === 'loadFactor') {

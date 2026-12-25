@@ -57,6 +57,11 @@ interface Personality extends PolicyDials {
   cabin: number // preferred cabin fit for the fleet (1 dense / 2 std / 3 prem)
 }
 
+// Rules 10: temperament shows in the metal. Left to one rule, every rival ended
+// up flying the biggest jet on sale, discounters included.
+const FLEET_TASTE: Record<string, { maxSeats: number } | undefined> = {
+  price_war: { maxSeats: 200 },
+}
 const PERSONALITIES: Record<string, Personality> = {
   balanced: {
     orderChanceBp: 7000,
@@ -196,7 +201,7 @@ export function runRivalTurn(state: GameState, idx: number, events: GameEvent[])
   const flip = chanceBp(state.rng.rivals, personality.orderChanceBp)
   state.rng.rivals = flip.rng
   if (flip.value) {
-    applyAll(state, idx, orderCommands(state, idx), events)
+    applyAll(state, idx, orderCommands(state, idx, (state.rulesVersion ?? 1) >= 10 ? FLEET_TASTE[airline.personality] : undefined), events)
   }
 
   // Slot campaigns run on a declared clock. A rival joins the waiting list at
