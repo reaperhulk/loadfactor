@@ -14,6 +14,7 @@ import { money, plural, tone } from './format'
 import { campaignTitle } from './bosses'
 import { PosterBand } from './PosterBand'
 import { getProject } from '../data/projects'
+import { baseCost } from '../engine/bases'
 import { projectCommands } from '../engine/policy'
 import { projectCost, projectStage } from '../engine/projects'
 import { pactQuote } from '../engine/pacts'
@@ -115,6 +116,7 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
     const next = getProject(build.project).stages[projectStage(airline, build.project)]!
     items.push({ priority: 45, title: 'Your builders are free', detail: `The treasury can spare ${money(projectCost(state, build.project, projectStage(airline, build.project) + 1))} for the ${next.name.toLowerCase()}, open in ${next.quarters} quarters. It would earn its price back well before the career ends.`, action: 'Compare projects', run: () => onTab('projects') })
   }
+  if (build?.type === 'found_base') items.push({ priority: 45, title: `Open a base in ${getCity(build.city).name}?`, detail: `One office is running ${airline.routes.length} routes. Another would cost ${money(baseCost(state, airline))}, take the routes around ${getCity(build.city).name}, and earn its price back well before the career ends.`, action: 'Compare sites', run: () => onTab('projects') })
   if (!items.length) items.push({ priority: 0, title: 'Choose your next move', detail: 'Compare an expansion with improving the network you already have. Retain enough cash for a difficult quarter.', action: 'Plan route changes', run: () => onTab('routes') })
   return <section className="management-brief" data-testid="management-brief">
     <div className="brief-heading"><h2>Needs attention</h2><span>{draft.length ? 'With shared plan:' : 'Planned quarter:'} <strong className={tone(forecast.profit)}>{money(forecast.profit)} net profit</strong></span></div>

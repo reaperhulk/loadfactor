@@ -54,7 +54,7 @@ import {
   CabinLegend,
   HedgeLegend,
   HubLegend,
-  PactsLegend, ProjectsLegend,
+  BasesLegend, PactsLegend, ProjectsLegend,
   MarketingLegend,
   SeasonLegend,
   ReliabilityLegend,
@@ -648,6 +648,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               <MarketingLegend />
               {(state.rulesVersion ?? 1) >= 8 && <ProjectsLegend />}
               {(state.rulesVersion ?? 1) >= 9 && <PactsLegend />}
+              {(state.rulesVersion ?? 1) >= 10 && <BasesLegend />}
               <HedgeLegend modern={(state.rulesVersion ?? 1) >= 6} />
               <ReliabilityLegend />
               <RivalryLegend />

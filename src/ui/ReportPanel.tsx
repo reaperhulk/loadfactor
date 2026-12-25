@@ -1,3 +1,4 @@
+import { getCity } from '../data/cities'
 import { getProject } from '../data/projects'
 import { PlanReview } from './PlanReview'
 import { approvedPlan } from './session'
@@ -52,6 +53,10 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return e.airline !== viewSeat() ? null : e.how === 'gone' ? `Your agreement with ${name(e.rival)} ended with the airline` : e.how === 'expired' ? `Your ${e.pact === 'fares' ? 'understanding on fares' : e.pact} with ${name(e.rival)} ran its course` : null
     case 'cartel_fined':
       return e.airline === viewSeat() ? `Investigators found your understanding with ${name(e.rival)}: fined ${money(e.fineK)}` : null
+    case 'base_founded':
+      return `${name(e.airline)} is opening a base in ${getCity(e.city).name}`
+    case 'base_opened':
+      return `${name(e.airline)} now runs a base in ${getCity(e.city).name}`
     case 'project_opened':
       return `${name(e.airline)} opened its ${getProject(e.project).stages[e.stage - 1]!.name}`
     case 'airlift_flown':

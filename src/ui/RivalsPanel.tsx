@@ -4,7 +4,7 @@
 import { CustomerIdentity } from './CustomerIdentity'
 import { useState } from 'react'
 import { getAircraftType } from '../data/aircraft'
-import { pairKey } from '../data/cities'
+import { getCity, pairKey } from '../data/cities'
 import type { Airline, GameState } from '../engine'
 import { netWorth, objectiveScore, objectiveScoreAt, routeWeeklyCapacity, slotCities } from '../engine/queries'
 import { ENTRANT_GRACE_QUARTERS, TAKEOVER_BASE_K, TAKEOVER_PREMIUM_BP } from '../data/constants'
@@ -47,7 +47,8 @@ function fleetSummary(airline: Airline): string {
 function projectLine(airline: Airline): string {
   const built = PROJECTS.filter((p) => airline.projects?.built[p.id]).map((p) => p.stages[airline.projects!.built[p.id]! - 1]!.name.toLowerCase())
   const work = airline.projects?.building
-  return joinParts([built.length > 0 && `Built: ${built.join(', ')}`, work && `building ${getProject(work.id).stages[work.stage - 1]!.name.toLowerCase()}`])
+  const homes = (airline.bases ?? []).map((b) => getCity(b.city).name)
+  return joinParts([homes.length > 0 && `Bases: ${homes.join(', ')}`, built.length > 0 && `Built: ${built.join(', ')}`, work && `building ${getProject(work.id).stages[work.stage - 1]!.name.toLowerCase()}`])
 }
 
 // Total weekly seats an airline fields across its whole network — the

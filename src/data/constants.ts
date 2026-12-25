@@ -302,6 +302,14 @@ export const OFFER_EVERY_QUARTERS_V5 = 4
 export const STRIKE_CAPACITY_BP = 7000
 // A production slot that jumps the queue costs this premium on list price.
 export const EARLY_DELIVERY_PREMIUM_BP = 1500
+// Rules 10, second bases (engine/bases.ts): another head office far enough away
+// to run its own routes. Priced so the first pays back in two or three years
+// at about sixteen routes, and never at eight.
+export const BASE_COST_K = [25000, 60000] as const // $k at 1960 prices, first and second
+export const BASE_QUARTERS = 4
+export const BASE_DEMAND_BP = 400 // travellers who fly the airline that lives here
+export const BASE_MIN_ROUTES = 3
+export const BASE_MIN_KM = 1500
 // Rules 10, launch customers: the year before a type enters service its maker
 // looks for a first airline. The discount stays inside a new airframe's resale
 // loss (RESALE_INITIAL_BP), or signing and selling would print money. New

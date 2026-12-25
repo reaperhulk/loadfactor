@@ -25,3 +25,6 @@
 .project-worth { font-size: .92rem; }
 .project-action { display: flex; align-items: center; gap: 12px; margin-top: auto; flex-wrap: wrap; }
 .project-action button { min-height: 44px; }
+.bases { margin-top: 28px; padding-top: 18px; border-top: 1px solid var(--rule); }
+.office-list { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 10px 0 16px; padding: 0; list-style: none; }
+.game-shell .bases .poster-band { height: 96px; margin: 0; }

@@ -208,6 +208,7 @@ export interface CompanyProjects {
 }
 export interface Airline {
   projects?: CompanyProjects
+  bases?: { city: string; opensTurn: number }[] // rules 10: head offices beyond home
   standing?: number[] // rules 9, rivals only: regard for each airline by id, -100..100
   customerPreference?: { business: number; leisure: number; budget: number }
   passengerHistory?: PassengerHistory
@@ -416,6 +417,7 @@ export type Command =
   | { type: 'request_slots'; city: string }
   | { type: 'fund_terminal'; city: string }
   | { type: 'start_project'; project: ProjectId }
+  | { type: 'found_base'; city: string }
   | { type: 'propose_pact'; rival: number; pact: PactKind }
   | { type: 'end_pact'; rival: number; pact: PactKind }
   | { type: 'buy_slots'; rival: number; city: string }
@@ -450,6 +452,8 @@ export type GameEvent =
   | { type: 'slot_requested'; airline: number; city: string; fee: number; queuePosition: number }
   | { type: 'airport_expanded'; city: string; slots: number }
   | { type: 'terminal_funded'; airline: number; city: string; cost: number; slots: number; opensTurn: number }
+  | { type: 'base_founded'; airline: number; city: string; cost: number; opensTurn: number }
+  | { type: 'base_opened'; airline: number; city: string }
   | { type: 'project_started'; airline: number; project: ProjectId; stage: number; cost: number; opensTurn: number }
   | { type: 'project_opened'; airline: number; project: ProjectId; stage: number }
   | { type: 'pact_signed'; airline: number; rival: number; pact: PactKind; untilTurn: number; priceK: number }

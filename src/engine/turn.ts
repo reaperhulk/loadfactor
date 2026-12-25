@@ -46,6 +46,7 @@ import { expansionEvents, openFundedTerminals, resolveSlotRequests, slotsRemaini
 import { isGrounded, netWorth, objectiveQualified, objectiveBeats, objectiveMet, objectiveScore, objectiveScoreAt, yearOf } from './queries'
 import { eventOffers, expireOffersAndDeals, launchOffers, launchSlips, maybeOfferDeal } from './offers'
 import { deriveFootholds } from './newGame'
+import { openBases } from './bases'
 import { openProjects } from './projects'
 import { resolvePacts, rivalProposals } from './pacts'
 import { runRivalTurn } from './rivals'
@@ -79,6 +80,7 @@ function liquidate(airline: Airline): void {
   airline.loans = []
   airline.slots = {}
   delete airline.projects
+  delete airline.bases
   delete airline.standing
   airline.cash = 0
 }
@@ -120,6 +122,7 @@ function restructure(airline: Airline, turn: number, rescueK = 0): GameEvent {
   airline.restructures = (airline.restructures ?? 0) + 1
   airline.fuelHedge = null
   // Creditors stop the cranes; what is already open stays open.
+  delete airline.bases
   if (airline.projects?.building) airline.projects = { built: airline.projects.built }
   return { type: 'airline_restructured', airline: airline.id, routesClosed, fleetSold, debtWiped }
 }
@@ -580,6 +583,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   events.push(...expansionEvents(state, state.turn + 1))
   if ((state.rulesVersion ?? 1) >= 6) openFundedTerminals(state, state.turn + 1, events)
   openProjects(state, state.turn + 1, events)
+  openBases(state, state.turn + 1, events)
   state.turn++
 
   return { state, events }

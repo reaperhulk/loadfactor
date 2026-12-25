@@ -8,6 +8,7 @@ import type { GameState } from '../engine'
 import { forecastProject } from '../engine/forecast'
 import { projectBlocked, projectCost, projectStage } from '../engine/projects'
 import { quarterOf, yearOf } from '../engine/queries'
+import { Bases } from './Bases'
 import { CampusScene } from './CampusScene'
 import { planningForecast } from './forecast'
 import { inQuarters, money, plural } from './format'
@@ -71,6 +72,7 @@ export function ProjectsPanel({ state, active }: { state: GameState; active: boo
           )
         })}
       </div>
+      <Bases state={state} active={active} />
     </section>
   )
 }

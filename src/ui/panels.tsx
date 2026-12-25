@@ -14,6 +14,7 @@ import { getAircraftType } from '../data/aircraft'
 import { CITIES, distanceKm, getCity } from '../data/cities'
 import { getScenario } from '../data/scenarios'
 import type { GameState } from '../engine'
+import { managementUnits } from '../engine/bases'
 import { fleetCommonalityBp } from '../engine/accounting'
 import { fareFor, pairWeeklyDemand, routeSpoolBp } from '../engine/market'
 import {
@@ -147,8 +148,7 @@ export function RoutesPanel({
   }
   const networkOverhead = Math.floor(
     (ROUTE_OVERHEAD_QUAD *
-      player.routes.length *
-      player.routes.length *
+      managementUnits(player, state.turn) *
       inflationBp(state.turn) *
       (getScenario(state.scenario).rules.routeOverheadBp ?? 10000)) /
       100_000_000,
@@ -362,7 +362,7 @@ export function RoutesPanel({
     </table></div>
     <aside className="table-note" data-testid="network-overhead" aria-label="Routes table notes">
       <p className="trend-key">▲▼ contribution vs the previous quarter · ⏳ still ramping · ⚔ rivals on the pair</p>
-      <p><strong>Network management {money(networkOverhead)}/quarter</strong> for {player.routes.length} route{player.routes.length === 1 ? '' : 's'}. It grows with the square of the network, so quality beats sprawl.</p>
+      <p><strong>Network management {money(networkOverhead)}/quarter</strong> for {player.routes.length} route{player.routes.length === 1 ? '' : 's'}. It grows with the square of the routes one office runs, so quality beats sprawl{(state.rulesVersion ?? 1) >= 10 && ', until a second base shares the load (Company, Projects)'}.</p>
       <div className="table-note-actions">
       <button
         className="link-btn"

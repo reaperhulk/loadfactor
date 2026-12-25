@@ -71,6 +71,11 @@ export function forecastProject(previous: GameState, seat: number, id: ProjectId
   return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a === airline ? { ...a, projects: { ...a.projects, built } } : a) }, seat).profit
 }
 
+// The same for a second base in `city`, as if it were already open.
+export function forecastBase(previous: GameState, seat: number, city: string): number {
+  return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a.id === seat ? { ...a, bases: [...(a.bases ?? []), { city, opensTurn: previous.turn }] } : a) }, seat).profit
+}
+
 // The quarter as it would have gone with one more agreement in force.
 export function forecastPact(previous: GameState, seat: number, rival: number, kind: PactKind): number {
   const pact = { kind, seat, rival, fromTurn: previous.turn, untilTurn: previous.turn + 1 }

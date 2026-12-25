@@ -54,6 +54,9 @@ npm run dev     # http://localhost:5173
   type enters service its maker looks for a launch customer: pay now, 10% under
   list, to be first in the world with it, and accept that one programme in
   three runs late.
+- **Open a second home.** When one head office cannot run it all, found a base
+  in a city where you have built a real hub: it shares the management load and
+  wins over the locals.
 - **Manage the metal.** Order, lease or buy used aircraft; choose cabins, share
   an airframe between two routes, keep standby cover and book preventive
   maintenance. Repairs now remove hours or days, with reserve hours and compatible standby aircraft covering disrupted flights. Book 7–10-day checks, choose reserve hours and optional paid recovery in Fleet policy and aircraft details. Fleet commonality changes upkeep. Replacement plans preview costs

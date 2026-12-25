@@ -17,6 +17,7 @@ import {
   DOMINANCE_SCRUTINY_MAX_BP,
 } from '../data/constants'
 import { getScenario } from '../data/scenarios'
+import { managementUnits } from './bases'
 import { inflationBp } from './market'
 import { routeWeeklyCapacity } from './queries'
 import { slotRentTotal } from './slots'
@@ -69,8 +70,7 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
   admin = Math.floor(admin * commonalityBp / 10000)
   const routeOverhead = Math.floor(
     (ROUTE_OVERHEAD_QUAD *
-      airline.routes.length *
-      airline.routes.length *
+      managementUnits(airline, state.turn) *
       (getScenario(state.scenario).rules.routeOverheadBp ?? 10000)) /
       10000,
   )

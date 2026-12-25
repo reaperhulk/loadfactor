@@ -122,6 +122,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     test: (s, events) => quarterOf(s) === 1 && events.some((e) => e.type === 'aircraft_delivered' && e.airline === 0 && getAircraftType(e.aircraftType).availableFrom === yearOf(s)),
   },
   {
+    id: 'second_home',
+    icon: '🏢',
+    name: 'Second home',
+    desc: 'Open a base beyond your home city',
+    test: (_s, events) => events.some((e) => e.type === 'base_opened' && e.airline === 0),
+  },
+  {
     id: 'smoke_filled',
     icon: '⚖️',
     name: 'We never met',

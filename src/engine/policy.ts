@@ -9,6 +9,7 @@
 // Every function is pure: (state, airlineIdx, dials) → Command[] computed
 // against the given snapshot. Callers decide when to apply and in what order.
 
+import { baseCandidates, baseCost, officesAt } from './bases'
 import { barredBy, pactQuote } from './pacts'
 import { PROJECTS, type ProjectId } from '../data/projects'
 import { projectBlocked, projectCost, projectStage, projectWorth } from './projects'
@@ -18,6 +19,8 @@ import {
   AI_MIN_ROUTE_KM,
   CONNECT_DETOUR_MAX_BP,
   ROUTE_OVERHEAD_QUAD,
+  BASE_DEMAND_BP,
+  BASE_QUARTERS,
   SPRAWL_HURDLE_BP,
   WEEKS_PER_QUARTER,
   SLOT_WAIT_PATIENCE,
@@ -539,7 +542,8 @@ export function clearsSprawlHurdle(state: GameState, airline: Airline, weeklyPax
     contribution += r.lastRevenue - r.lastCost
   }
   if (pax <= 0 || contribution <= 0) return true
-  const n = airline.routes.length
+  // Several offices share the load, so the next route costs one of them.
+  const n = Math.floor(airline.routes.length / officesAt(airline, state.turn).length)
   const marginalK = Math.floor((ROUTE_OVERHEAD_QUAD * (2 * n + 1) * (getScenario(state.scenario).rules.routeOverheadBp ?? 10000)) / 10000 * inflationBp(state.turn) / 10000)
   const expectedK = Math.floor((weeklyPax * WEEKS_PER_QUARTER * contribution) / pax)
   return expectedK * 10000 >= marginalK * SPRAWL_HURDLE_BP
@@ -717,7 +721,24 @@ export function projectCommands(state: GameState, idx: number, bufferMult = 2): 
     if (payback > PROJECT_MAX_PAYBACK || payback * 5 > (left - def.stages[stage - 1]!.quarters) * 4) continue
     if (payback < bestPayback) { best = def.id; bestPayback = payback }
   }
-  return best === null ? [] : [{ type: 'start_project', project: best }]
+  if (best !== null) return [{ type: 'start_project', project: best }]
+  const base = baseCommand(state, airline, spare, left)
+  return base ? [base] : []
+}
+
+// Rules 10: open another head office when running everything from one costs
+// more than a second would, on the same terms as any other building.
+function baseCommand(state: GameState, airline: Airline, spare: number, left: number): Command | null {
+  if ((state.rulesVersion ?? 1) < 10) return null
+  const cost = baseCost(state, airline)
+  if (cost > spare) return null
+  const [site] = baseCandidates(state, airline)
+  if (!site) return null
+  const worth = Math.floor((Math.floor((ROUTE_OVERHEAD_QUAD * site.saved * (getScenario(state.scenario).rules.routeOverheadBp ?? 10000)) / 10000) * inflationBp(state.turn)) / 10000)
+    + airline.routes.reduce((sum, r) => sum + (r.from === site.city || r.to === site.city ? Math.floor((r.lastRevenue * BASE_DEMAND_BP) / 40000) : 0), 0)
+  if (worth <= 0) return null
+  const payback = Math.ceil(cost / worth)
+  return payback <= PROJECT_MAX_PAYBACK && payback * 5 <= (left - BASE_QUARTERS) * 4 ? { type: 'found_base', city: site.city } : null
 }
 const PROJECT_MAX_PAYBACK = 24
 

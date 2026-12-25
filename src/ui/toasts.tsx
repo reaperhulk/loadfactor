@@ -5,7 +5,7 @@
 import { getProject } from '../data/projects'
 import { useEffect, useRef, useState } from 'react'
 import { catalogFor, getAircraftType } from '../data/aircraft'
-import { pairKey } from '../data/cities'
+import { getCity, pairKey } from '../data/cities'
 import { ROUTE_SPOOL_BP } from '../data/constants'
 import { WORLD_EVENTS_V5 } from '../data/events'
 import type { GameEvent, GameState } from '../engine'
@@ -173,6 +173,12 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
         break
       case 'project_started':
         if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🏗️', text: `Work begins on the ${getProject(e.project).stages[e.stage - 1]!.name}` })
+        break
+      case 'base_founded':
+        if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🏗️', text: `Offices rented in ${getCity(e.city).name}` })
+        break
+      case 'base_opened':
+        out.push(e.airline === viewSeat() ? { kind: 'victory', icon: '🎀', text: `Your ${getCity(e.city).name} base is open` } : { kind: 'event', icon: '🏢', text: `${state?.airlines[e.airline]?.name ?? 'A rival'} opened a base in ${getCity(e.city).name}` })
         break
       case 'project_opened':
         if (e.airline === viewSeat()) out.push({ kind: 'victory', icon: '🎀', text: `${getProject(e.project).stages[e.stage - 1]!.name} is open` })

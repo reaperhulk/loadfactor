@@ -2,6 +2,7 @@
 // quarter's construction. Pure reads plus two in-place mutators for the
 // command validator and the turn.
 import { getProject, PROJECTS, type ProjectDef, type ProjectEffect, type ProjectId } from '../data/projects'
+import { BASE_DEMAND_BP } from '../data/constants'
 import { getScenario } from '../data/scenarios'
 import { inflationBp } from './market'
 import { yearOf } from './queries'
@@ -46,8 +47,10 @@ export function projectDemandBp(state: GameState, sellers: Iterable<number>, fro
   let best = 0
   for (const id of sellers) {
     const airline = state.airlines[id]!
-    if (!airline.projects) continue
-    best = Math.max(best, valueOf(airline, 'demand') + (from === airline.hq || to === airline.hq ? valueOf(airline, 'homeDemand') : 0))
+    if (!airline.projects && !airline.bases) continue
+    // A second base is a home too: locals who prefer it, and the terminal's trade.
+    const based = airline.bases?.some((b) => b.opensTurn <= state.turn && (b.city === from || b.city === to)) ?? false
+    best = Math.max(best, valueOf(airline, 'demand') + (based ? BASE_DEMAND_BP : 0) + (from === airline.hq || to === airline.hq || based ? valueOf(airline, 'homeDemand') : 0))
   }
   return 10000 + best
 }

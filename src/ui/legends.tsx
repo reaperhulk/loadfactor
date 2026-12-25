@@ -69,6 +69,19 @@ export function ProjectsLegend() {
   )
 }
 
+export function BasesLegend() {
+  return (
+    <details className="game-legend" data-testid="bases-legend">
+      <summary className="dim">When is a second base worth it?</summary>
+      <p className="dim">
+        One head office gets less efficient with every route it runs: twenty routes cost four times as much to manage as
+        ten. A second base, on the Projects page, takes over the routes that touch it. It needs a real hub to run, at least
+        three of your routes far from home, so plan the hub first. Below a dozen routes it seldom pays.
+      </p>
+    </details>
+  )
+}
+
 export function PactsLegend() {
   return (
     <details className="game-legend" data-testid="pacts-legend">

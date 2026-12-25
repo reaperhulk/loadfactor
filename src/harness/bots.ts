@@ -160,6 +160,6 @@ export function botCommands(state: GameState, bot: BotName): Command[] {
   const airline = state.airlines[0]!
   const buffer = Math.max(12000, (airline.history.at(-1)?.costs ?? 0) * 2)
   return commands.filter((command) => command.type !== 'acquire_rival' &&
-    !(airline.cash < buffer && (command.type === 'order_aircraft' || command.type === 'request_slots' || command.type === 'start_project' || command.type === 'fund_terminal')))
+    !(airline.cash < buffer && (command.type === 'order_aircraft' || command.type === 'request_slots' || command.type === 'start_project' || command.type === 'found_base' || command.type === 'fund_terminal')))
 
 }

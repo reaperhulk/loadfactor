@@ -72,6 +72,7 @@ const commandArb: fc.Arbitrary<Command> = fc.oneof(
   fc.record({ type: fc.constant('request_slots' as const), city: cityArb }),
   fc.record({ type: fc.constant('cancel_slot_request' as const), city: cityArb }),
   fc.record({ type: fc.constant('fund_terminal' as const), city: cityArb }),
+  fc.record({ type: fc.constant('found_base' as const), city: fc.constantFrom('LHR', 'LAX', 'HND', 'ZZZ') }),
   fc.record({ type: fc.constant('start_project' as const), project: fc.constantFrom('engineering', 'academy', 'terminal', 'cargo', 'reservations', 'club', 'moonbase' as never) }),
   fc.record({ type: fc.constant('propose_pact' as const), rival: fc.integer({ min: -1, max: 5 }), pact: fc.constantFrom('truce', 'codeshare', 'fares', 'marriage' as never) }),
   fc.record({ type: fc.constant('end_pact' as const), rival: fc.integer({ min: -1, max: 5 }), pact: fc.constantFrom('truce', 'codeshare', 'fares') }),

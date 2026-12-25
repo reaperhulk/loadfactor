@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { applyCommand, endQuarter, newGame } from '..'
 import { AIRCRAFT, catalogFor, typesOnSale } from '../../data/aircraft'
-import { LAUNCH_DISCOUNT_BP, LAUNCH_SLIP_QUARTERS, LAUNCH_SLIP_REFUND_BP, ORDERS_PER_QUARTER_V6, RESALE_INITIAL_BP } from '../../data/constants'
+import { BASE_DEMAND_BP, BASE_QUARTERS, LAUNCH_DISCOUNT_BP, LAUNCH_SLIP_QUARTERS, LAUNCH_SLIP_REFUND_BP, ORDERS_PER_QUARTER_V6, RESALE_INITIAL_BP } from '../../data/constants'
 import { SCENARIOS } from '../../data/scenarios'
+import { baseBlocked, baseCandidates, baseCost, managementUnits, officeLoads } from '../bases'
+import { forecastBase, forecastQuarter } from '../forecast'
+import { projectDemandBp } from '../projects'
 import { checkInvariants } from '../invariants'
 import { launchSlips } from '../offers'
 import { canWithdrawOrder, orderRefund } from '../orders'
@@ -127,5 +130,66 @@ describe('launch customers (rules 10)', () => {
       expect(r.events[0]!.type).toBe('aircraft_ordered')
       state = r.state
     }
+  })
+})
+
+describe('second bases (rules 10)', () => {
+  // Home at JFK, with enough of a network around LHR to want its own office.
+  function world(pairs: [string, string][]): GameState {
+    const state = newGame('jet_age', 'bases')
+    const me = state.airlines[0]!
+    me.cash = 900_000
+    me.routes = pairs.map(([a, b], i) => ({ id: 100 + i, from: a < b ? a : b, to: a < b ? b : a, fareLevel: 0, serviceLevel: 2, frequency: 7, lastPax: 0, lastCapacity: 0, lastLoadFactorBp: 0, lastRevenue: 0, lastCost: 0, lastTransferPax: 0, history: [] }))
+    for (const city of pairs.flat()) me.slots[city] = 9
+    me.nextId = 400
+    return state
+  }
+  const home: [string, string][] = [['JFK', 'ORD'], ['JFK', 'MIA'], ['JFK', 'ATL'], ['JFK', 'LHR'], ['DEN', 'LAX']]
+  const europe: [string, string][] = [['LHR', 'FRA'], ['LHR', 'MAD'], ['LHR', 'FCO']]
+  const found = (state: GameState, city: string) => applyCommand(state, { type: 'found_base', city })
+  const why = (state: GameState, city: string) => baseBlocked(state, state.airlines[0]!, city)
+
+  it('gives each office the routes that touch it, shared ones to the quieter, the rest to home', () => {
+    const { routes } = world([...home, ...europe]).airlines[0]!
+    expect(officeLoads({ routes }, ['JFK'])).toEqual([8])
+    expect(officeLoads({ routes }, ['JFK', 'LHR'])).toEqual([4, 4])
+  })
+
+  it('opens after its build time, and only then lightens the load', () => {
+    const start = world([...home, ...europe]), cost = baseCost(start, start.airlines[0]!)
+    let { state, events } = found(start, 'LHR')
+    expect(events[0]).toMatchObject({ type: 'base_founded', city: 'LHR', cost, opensTurn: BASE_QUARTERS })
+    expect(state.airlines[0]!.cash).toBe(start.airlines[0]!.cash - cost)
+    expect(managementUnits(state.airlines[0]!, 0)).toBe(64)
+    for (let q = 0; q < BASE_QUARTERS; q++) ({ state, events } = endQuarter(state))
+    expect(events).toContainEqual({ type: 'base_opened', airline: 0, city: 'LHR' })
+    expect(managementUnits(state.airlines[0]!, state.turn)).toBe(32)
+    checkInvariants(state)
+  })
+
+  it('refuses the wrong place, the wrong time and an empty purse', () => {
+    const state = world([...home, ...europe, ['ORD', 'DEN'], ['ORD', 'LAX']])
+    expect(why(state, 'JFK')).toMatch(/already/)
+    expect(why(state, 'FRA')).toMatch(/3 of your routes/)
+    expect(why(state, 'ORD')).toMatch(/too close to your office at New York/)
+    expect(why({ ...state, turn: 76 }, 'LHR')).toMatch(/career ends/)
+    state.airlines[0]!.cash = 100
+    expect(why(state, 'LHR')).toBe('insufficient cash')
+    expect(baseCandidates(state, state.airlines[0]!).map((s) => s.city)).toEqual(['LHR'])
+    expect(found(state, 'LHR').events[0]!.type).toBe('command_rejected')
+    const old = newGame('jet_age', 'bases', undefined, undefined, 9)
+    expect(found(old, 'LHR').events[0]!.type).toBe('command_rejected')
+  })
+
+  it('draws local travellers once open, and forecasts as it would fly', () => {
+    const state = world([...home, ...europe]), me = state.airlines[0]!
+    me.bases = [{ city: 'LHR', opensTurn: 4 }]
+    expect(projectDemandBp(state, [0], 'FRA', 'LHR')).toBe(10000)
+    state.turn = 4
+    expect(projectDemandBp(state, [0], 'FRA', 'LHR')).toBe(10000 + BASE_DEMAND_BP)
+    expect(projectDemandBp(state, [0], 'JFK', 'ORD')).toBe(10000)
+    delete me.bases
+    expect(forecastBase(state, 0, 'LHR')).toBeGreaterThan(forecastQuarter(state, 0).profit)
+    expect(me.bases, 'forecasts never open anything').toBeUndefined()
   })
 })

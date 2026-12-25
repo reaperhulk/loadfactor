@@ -24,3 +24,10 @@ test('a maker looks for a launch customer, and signing books the first aircraft'
   await expect(page.getByTestId('production-line')).toContainText('launch customer')
   await expect(page.getByTestId('production-line')).not.toContainText('Full refund')
 })
+
+test('the projects page explains second bases before any city qualifies', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('start-jet_age').click()
+  await openPanel(page, 'projects')
+  await expect(page.getByTestId('bases')).toContainText('No city qualifies yet')
+})

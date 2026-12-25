@@ -9,6 +9,7 @@ import { exclusiveHolder, strikeDeal } from './offers'
 // reject with a command_rejected event — engine entry points never throw on
 // user input.
 
+import { baseBlocked, foundBase } from './bases'
 import { getAircraftType, isAircraftType, typesOnSale } from '../data/aircraft'
 import { distanceKm, getCity, isCity, pairKey } from '../data/cities'
 import { getScenario } from '../data/scenarios'
@@ -719,6 +720,14 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       const blocked = projectBlocked(state, airline, command.project)
       if (blocked) return reject(airlineIdx, command, blocked)
       return { events: [startProject(state, airline, command.project)] }
+    }
+
+    // Rules 10: a second head office for a network one cannot run alone.
+    case 'found_base': {
+      if ((state.rulesVersion ?? 1) < 10) return reject(airlineIdx, command, 'second bases require rules 10')
+      const blocked = baseBlocked(state, airline, command.city)
+      if (blocked) return reject(airlineIdx, command, blocked)
+      return { events: [foundBase(state, airline, command.city)] }
     }
 
     case 'request_slots': {

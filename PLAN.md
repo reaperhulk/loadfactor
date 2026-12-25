@@ -1171,6 +1171,16 @@ entered service after 1995, and a new 747-200B was still on the price list in
   discount is smaller than a new airframe's resale loss, so signing and selling
   never pays. One programme in three (`launchSlips`, hashed from the seed) runs
   two quarters late and refunds 10%. The outlook preview never reveals a slip.
+- **Second bases** (`src/engine/bases.ts`, `found_base`). Long careers ended with
+  hundreds of millions idle, because management cost grows with the square of
+  the route count and nothing on sale changed that. An airline may now open up to
+  two head offices beyond home, each in a city at least 1,500 km from the others
+  that at least three of its routes touch. A route is run by an office it
+  touches, shared ones by the less busy, the rest by home; the quadratic charge
+  is then summed per office. Four percent more travellers fly on pairs touching
+  a base, and a home terminal counts there too. It rewards building a real
+  second hub: a point-to-point network has no city that qualifies. Rivals open
+  them on the same terms.
 - Not changed: rivals and the reference bots never sign as launch customers, and
   launch orders do not count against the quarterly order line.
 
@@ -1179,4 +1189,4 @@ same policies. Net worth runs higher in long eras, so three medal marks moved.
 A bot that signs every launch offer finished ahead in 13 of 16 careers and
 behind in 3. The full matrix is `fixtures/balance-v10-report.json`.
 
-Tests: `rulesV10.test.ts`; `e2e/launch.spec.ts` covers signing.
+Tests: `rulesV10.test.ts`; `e2e/launch.spec.ts` covers signing and the bases page.
