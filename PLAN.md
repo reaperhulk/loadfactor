@@ -1361,3 +1361,22 @@ more).
   as well. At 0.5% the leader ran away: the oil-crisis envelope broke at $5.1B
   against a bound of $4.4B. At 0.3% every bound holds unchanged.
 - Rules 14 goldens are pinned in `fixtures/legacy-v14-goldens.json`.
+
+### Rules 16: dilemmas
+
+Regard among business, leisure and budget travellers used to move only with
+fares, service and schedule. Once a year somebody now brings the desk a question
+(`data/dilemmas.ts`, `engine/dilemmas.ts`) whose two answers trade money, regard,
+reputation or the goodwill of rivals.
+
+- **Which, when and where** hash from the seed and the year. None repeats until
+  all eighteen have been heard. The question is stored on the airline, since the
+  city it names must still make sense next quarter.
+- **Silence is an answer.** Unanswered, a question leaves after two quarters and
+  nothing changes, so nobody is punished for skipping it.
+- **Gambles show their odds and both outcomes**, and hash from the career too, so
+  undo does not roll again.
+- Effects are small (a tenth of a percent to 1.2% of one quarter's ticket sales; 1 to 5
+  points of regard) and regard fades by an eighth of the gap each quarter, as it
+  always has. Bots, rivals and so the balance envelope never see them; goldens
+  changed only in their hashes. Rules 15 goldens are pinned.

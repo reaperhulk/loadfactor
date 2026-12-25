@@ -50,6 +50,7 @@ import { deriveFootholds } from './newGame'
 import { openBases } from './bases'
 import { airportIncome, closeAirportBooks } from './airports'
 import { endCharters } from './charters'
+import { postDilemmas } from './dilemmas'
 import { judgeTitles } from './titles'
 import { reviewTeams } from './executives'
 import { openProjects } from './projects'
@@ -603,6 +604,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   openBases(state, state.turn + 1, events)
   reviewTeams(state, state.turn + 1, events)
   endCharters(state, state.turn + 1, events)
+  postDilemmas(state, state.turn + 1, events)
   state.turn++
 
   return { state, events }

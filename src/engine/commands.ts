@@ -30,6 +30,7 @@ import {
   HEDGE_HALF_COVER_PRICE_BP_V7,
 } from '../data/constants'
 import { buyLot, buyLotBlocked, lotsHeld, sellLot } from './airports'
+import { answerBlocked, answerDilemma } from './dilemmas'
 import { charterBlocked, takeCharter } from './charters'
 import { dismissalCost, dismissExec, hireBlocked, hireExec } from './executives'
 import { fundTerminal, slotFee, slotQueue } from './slots'
@@ -97,6 +98,12 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       const blocked = charterBlocked(state, airline, command.job, command.aircraftId)
       if (blocked) return reject(airlineIdx, command, blocked)
       return { events: [takeCharter(state, airline, command.job, command.aircraftId)] }
+    }
+    case 'answer_dilemma': {
+      if ((state.rulesVersion ?? 1) < 16) return reject(airlineIdx, command, 'requires rules 16')
+      const blocked = answerBlocked(airline, command.option)
+      if (blocked) return reject(airlineIdx, command, blocked)
+      return { events: [answerDilemma(state, airline, command.option)] }
     }
     case 'order_replacement': {
       if ((state.rulesVersion ?? 1) < 2) return reject(airlineIdx, command, 'requires rules 2')

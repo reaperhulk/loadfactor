@@ -1,4 +1,5 @@
 import { ScenarioSelect } from './Menu'
+import { DilemmaCard } from './DilemmaCard'
 import { campaignTitle } from './bosses'
 import { BuildStamp, SaveWarning } from './Chrome'
 import { needsFullReport, whyStop } from './quarterPacing'
@@ -501,6 +502,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
       {!offersWait && <OfferCard state={state} />}
       {state.phase === 'planning' && <DeskBrief key={seat} state={state} onTab={setTab} onAircraft={openAircraft} onInspect={openRoute} onPlan={planRoute} />}
       {offersWait && <OfferCard state={state} />}
+      <DilemmaCard state={state} />
       <Suspense fallback={null}><Post state={state} onRoute={openRoute} /></Suspense></div><aside className="desk-agenda"><h2>Coming up</h2><DeskTimeline state={state} onTab={setTab} /><ActiveDeals state={state} />
       {state.world.events.length > 0 && (
         <div className="events-strip" data-testid="events-strip">

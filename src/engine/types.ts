@@ -47,6 +47,8 @@ export interface OwnedAircraft {
   groundedUntil?: number
 }
 
+// Rules 16: a question on the desk (data/dilemmas.ts), and how it was answered.
+export interface OpenDilemma { id: string; city: string; sinceTurn: number; chosen?: number; good?: boolean }
 // Rules 15: who holds a title (data/titles.ts), and with what.
 export interface HeldTitle { airline: number; score: number; sinceTurn: number }
 // Rules 14: a whole aircraft hired by the quarter (data/charters.ts).
@@ -228,6 +230,8 @@ export interface AirportBooks { last: number; average: number } // $k a quarter
 export interface Airline {
   chartersTaken?: string[] // rules 14: jobs taken from the current board
   chartersFlown?: number
+  dilemma?: OpenDilemma
+  dilemmasHeard?: string[]
   stakes?: AirportStake[]
   team?: Executive[]
   projects?: CompanyProjects
@@ -450,6 +454,7 @@ export type Command =
   | { type: 'buy_airport'; city: string }
   | { type: 'sell_airport'; city: string }
   | { type: 'take_charter'; job: string; aircraftId: number }
+  | { type: 'answer_dilemma'; option: number }
   | { type: 'hire_exec'; candidate: string }
   | { type: 'dismiss_exec'; exec: string }
   | { type: 'propose_pact'; rival: number; pact: PactKind }
@@ -481,6 +486,8 @@ export type GameEvent =
   | { type: 'cabin_refit'; airline: number; aircraftId: number; cabin: number; cost: number }
   | { type: 'charter_taken'; airline: number; aircraftId: number; charter: Charter }
   | { type: 'charter_done'; airline: number; aircraftId: number; charter: Charter }
+  | { type: 'dilemma_posted'; airline: number; dilemma: string; city: string }
+  | { type: 'dilemma_answered'; airline: number; dilemma: string; option: number; good: boolean; costK: number }
   | { type: 'title_won'; airline: number; title: TitleId; score: number; from?: number }
   | { type: 'launch_slipped'; airline: number; orderId: number; aircraftType: string; quarters: number; refundK: number }
   | { type: 'aircraft_delivered'; airline: number; aircraftId: number; aircraftType: string }

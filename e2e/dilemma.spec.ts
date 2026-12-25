@@ -1,0 +1,28 @@
+import { expect, test } from '@playwright/test'
+import { openPanel } from './workspace'
+
+for (const width of [1440, 390]) test(`dilemma ${width}px: a question arrives, is answered, and stays answered`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 844 })
+  await page.goto('/')
+  await page.getByTestId('seed-input').fill('floor')
+  await page.getByTestId('start-jet_age').click()
+  await openPanel(page, 'desk')
+  await page.locator('[data-testid^=plan-first-]').first().click()
+  await page.getByTestId('route-setup-confirm').click()
+  const skip = page.getByTestId('skip-celebration')
+  if (await skip.isVisible()) await skip.click()
+  await page.evaluate(() => { for (let i = 0; i < 9 && !window.__harness.getState()!.airlines[0]!.dilemma; i++) window.__harness.endQuarter() })
+  await openPanel(page, 'desk')
+  const card = page.getByTestId('dilemma')
+  await expect(card).toContainText('You may also say nothing')
+  await expect(card).not.toContainText('{')
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
+  const label = await page.getByTestId('dilemma-1').innerText()
+  await page.getByTestId('dilemma-1').click()
+  await expect(page.getByTestId('dilemma-after')).toContainText(label)
+  await expect(page.getByTestId('dilemma-0')).toHaveCount(0)
+  await page.reload()
+  await page.getByTestId('continue-save').click()
+  await openPanel(page, 'desk')
+  await expect(page.getByTestId('dilemma-after')).toContainText(label)
+})

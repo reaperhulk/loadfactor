@@ -154,6 +154,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     test: (s) => (s.airlines[0]!.chartersFlown ?? 0) >= 10,
   },
   {
+    id: 'open_door',
+    icon: '🚪',
+    name: 'My door is open',
+    desc: 'Hear ten different questions from your own people in one career',
+    test: (s) => (s.airlines[0]!.dilemmasHeard?.length ?? 0) >= 10,
+  },
+  {
     id: 'undisputed',
     icon: '🎗️',
     name: 'Undisputed',

@@ -1,0 +1,17 @@
+.dilemma { margin: 18px 0; padding: 18px 20px; border: 1px solid var(--rule); border-left: 3px solid #ebc588; border-radius: 12px; background: var(--panel); }
+.dilemma-head { display: flex; align-items: center; gap: 14px; }
+.game-shell .dilemma h2 { margin: 1px 0 0; font: 500 1.35rem/1.2 Georgia, 'Times New Roman', serif; }
+.dilemma small { color: #ebc588; font-size: .84rem; }
+.game-shell .dilemma > p { margin: 12px 0; line-height: 1.5; }
+.game-shell .dilemma > p.hint { margin-bottom: 0; }
+.dilemma-answers { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 12px; }
+.dilemma-answers article { display: flex; flex-direction: column; padding: 12px 14px 14px; border-radius: 10px; background: #0003; }
+.dilemma-answers button { min-height: 44px; margin-top: auto; }
+.dilemma-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 12px; padding: 0; list-style: none; font-size: .84rem; }
+.dilemma-chips li { padding: 2px 9px; border-radius: 99px; border: 1px solid; }
+.dilemma-chips .good { color: var(--pos); } .dilemma-chips .bad { color: var(--neg); }
+.game-shell .dilemma-odds { margin: 0 0 4px; font-size: .84rem; color: var(--dim); }
+.dilemma-after { padding: 14px 16px 4px; border-radius: 10px; background: #0003; animation: dilemma-in .35s ease-out; }
+.game-shell .dilemma-after p { margin: 4px 0 10px; font: italic 1.05rem/1.45 Georgia, 'Times New Roman', serif; }
+@keyframes dilemma-in { from { opacity: 0; transform: translateY(6px); } }
+[data-motion=reduced] .dilemma-after { animation: none; }

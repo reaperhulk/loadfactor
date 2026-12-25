@@ -118,6 +118,8 @@ npm run dev     # http://localhost:5173
 - **Hold a title.** Longest route, most cities, most passengers, busiest route,
   youngest fleet: one airline at a time holds each, keeps it until it is
   beaten, and charges a little more for every ticket while it does.
+- **Answer the door.** Once a year somebody has a question: a cat in the cockpit,
+  a misprinted fare, a singer with a piano. Every answer pleases somebody.
 - **Take the window seat.** Ride along on any route, from its page:
   the real terrain below, the sun where it would be, your paint on the wing, and
   a captain who knows what is out of the left-hand side.
