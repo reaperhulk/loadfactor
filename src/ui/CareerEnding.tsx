@@ -2,6 +2,7 @@
 // company history that got it there.
 import { useMemo } from 'react'
 import { ACHIEVEMENTS } from './achievements'
+import { getAircraftType } from '../data/aircraft'
 import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
 import { medalFor, nextMark } from '../data/medals'
 import { MedalArt } from './MedalArt'
@@ -18,6 +19,7 @@ import { rivalColor } from './mapStyle'
 import { randomSeed } from './seeds'
 import { getChallengeTarget, getLivery, getPlayerColor, getReplay, getSession, reset, startGame, viewSeat } from './session'
 import { RaceChart } from './Sparkline'
+import { article, shipName } from './shipNames'
 import { careerStory, epitaph } from './story'
 import './ending.css'
 
@@ -33,6 +35,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
   const archive = getSession()?.reportArchive
   const story = useMemo(() => careerStory(state, archive ?? [], seat), [state, archive, seat])
   const legacy = epitaph(state, seat)
+  const veteran = me.fleet.filter((a) => !a.leased).reduce<(typeof me.fleet)[number] | null>((old, a) => (old && old.ageQuarters >= a.ageQuarters ? old : a), null)
   const best = ranked.find((a) => a.id !== seat && !a.bankrupt)
   const word = best && best.controller === 'rival' ? endingWord(state, best, won) : null
   const date = (turn: number) => `${scenario.startYear + Math.floor(turn / 4)} Q${(turn % 4) + 1}`
@@ -49,7 +52,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
   const duel = getChallengeTarget()
   const next = won ? SCENARIOS[SCENARIOS.findIndex((s) => s.id === state.scenario) + 1] : undefined
   const unlocked = next && SCENARIOS.some((s) => s.id === state.scenario) ? next : undefined
-  const again = () => { const color = getPlayerColor() ?? undefined, livery = getLivery() ?? undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color, livery }) }
+  const again = () => { const color = getPlayerColor() ?? undefined, livery = getLivery() ? { ...getLivery()!, given: {} } : undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color, livery }) }
   return (
     <Dialog label="Career results" className="gameover-overlay" testId="gameover-overlay" onClose={() => {}}>
       {won && (
@@ -78,7 +81,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
           {unlocked && <p className="pos" data-testid="era-unlocked">{unlocked.name} is now open to you.</p>}
         </header>
         {best && word && <BossQuote testId="ending-word" name={bossOf(state, best).name} airline={best.name} look={bossOf(state, best).look} ring={rivalColor(best.id)} mood={word.mood} text={word.text} />}
-        <section className="ending-legacy" data-testid="ending-legacy"><small>Remembered as</small><strong>{legacy.title}</strong><span>{legacy.because}</span></section>
+        <section className="ending-legacy" data-testid="ending-legacy"><small>Remembered as</small><strong>{legacy.title}</strong><span>{legacy.because}</span>{veteran && veteran.ageQuarters >= 8 && <span data-testid="ending-veteran">The old lady of the fleet: <em>{shipName(getLivery(), veteran.id) ?? `number ${veteran.id}`}</em>, {article(getAircraftType(veteran.type).name)} {getAircraftType(veteran.type).name} of {Math.floor(veteran.ageQuarters / 4)} years</span>}</section>
         <section>
           <h3>Final standings</h3>
           <p className="dim" data-testid="objective-name">

@@ -24,7 +24,8 @@ import { assignAndSchedule } from './assign'
 import { FuelExposure, RouteWhatIf } from './RouteWhatIf'
 import { rulesOf } from '../engine/version'
 import { HubLegend, SpoolLegend } from './legends'
-import { viewSeat, dispatch } from './session'
+import { getLivery, viewSeat, dispatch } from './session'
+import { shipName } from './shipNames'
 import { money, tone, pct } from './format'
 
 interface RouteDossierProps {
@@ -263,6 +264,7 @@ export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlig
                 <tr key={a.id}>
                   <td>
                     {type.name}{' '}
+                    {shipName(getLivery(), a.id) && <em className="ship">{shipName(getLivery(), a.id)}</em>}
                     <span className="dim">
                       {['', 'dense', 'std', 'prem'][a.cabin]} · {cabinSeats(a.type, a.cabin)} seats
                     </span>

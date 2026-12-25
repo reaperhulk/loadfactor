@@ -35,3 +35,9 @@
 .game-shell .aircraft-art:is(.build-2, .build-3) { --livery: #93a968; } .game-shell .aircraft-art:is(.build-2, .build-3) svg { background: linear-gradient(#26333a 0 80%, #3c4a50 80%); }
 .build-stand { fill: none; stroke: #e0a63f; stroke-width: 1.6; }
 @media (max-width: 700px) { .production-line > li { grid-template-columns: 1fr; gap: 12px; } .paint-tail { display: none; } }
+
+/* The fleet list: one portrait a family, and the names on the noses. */
+.game-shell .fleet-group td > div { display: flex; align-items: center; gap: 14px; } .game-shell .fleet-group .aircraft-art { width: 128px; margin: 0; flex: none; } .game-shell .fleet-group .aircraft-art svg { width: 100%; height: auto; background: none; }
+.fleet-group :is(.aircraft-art figcaption, .aircraft-art text, .aircraft-datum, .aircraft-apron) { display: none; }
+:is(.fleet-table, .route-dossier) .ship { font-family: Georgia, 'Times New Roman', serif; font-size: .88rem; color: var(--ink); margin-right: 7px; }
+.ship-name input { font: italic 1.05rem Georgia, 'Times New Roman', serif; width: 100%; box-sizing: border-box; }

@@ -4,9 +4,10 @@ import { useState } from 'react'
 import { getAircraftType } from '../data/aircraft'
 import type { GameState } from '../engine'
 import { AircraftArt } from './AircraftArt'
-import { EMBLEMS, LiveryContext, PAINT_COLORS, PLAIN, SCHEMES, TRIM_COLORS, type Livery } from './livery'
+import { EMBLEMS, DEFAULT_NAMES, LiveryContext, NAME_THEMES, PAINT_COLORS, PLAIN, SCHEMES, TRIM_COLORS, type Livery } from './livery'
 import { RivalAircraft } from './RivalAircraft'
 import { getLivery, getPlayerColor, setPaint, viewSeat } from './session'
+import { shipName } from './shipNames'
 import './paint.css'
 
 const pick = <T,>(items: readonly T[]): T => items[Math.floor(Math.random() * items.length)]!
@@ -44,10 +45,16 @@ export function PaintShop({ state }: { state: GameState }) {
               <svg viewBox="-10 -10 20 20" aria-hidden="true">{e.path ? <path d={e.path} fill="currentColor" fillRule="evenodd" /> : <path d="M-9 3L7-6 9-1-7 8Z" fill="currentColor" />}</svg>
             </button>
           ))}</div></section>
+          <section className="paint-names"><h3>Names on the nose</h3><div className="paint-types" role="group" aria-label="What the aircraft are named after">{NAME_THEMES.map((n) => (
+            <button key={n.id} aria-pressed={n.id === (livery.names ?? DEFAULT_NAMES)} className={n.id === (livery.names ?? DEFAULT_NAMES) ? 'active' : ''} data-testid={`names-${n.id}`} onClick={() => paint({ names: n.id })}>{n.name}</button>
+          ))}</div><p className="hint" data-testid="names-sample">{(() => {
+            const names = me.fleet.slice(0, 4).flatMap((a) => shipName(livery, a.id) ?? [])
+            return names.length ? `${names.join(', ')}${me.fleet.length > names.length ? ' and the rest' : ''}. Open any aircraft to write your own.` : 'Just the number. You can still name an aircraft yourself from its own page.'
+          })()}</p></section>
         </div>
       </LiveryContext>
       <p className="paint-actions">
-        <button data-cue="spray" data-testid="paint-surprise" onClick={() => setPaint(pick(PAINT_COLORS), { scheme: pick(SCHEMES).id, emblem: pick(EMBLEMS).id, trim: pick(TRIM_COLORS) })}>🎲 Surprise me</button>{' '}
+        <button data-cue="spray" data-testid="paint-surprise" onClick={() => setPaint(pick(PAINT_COLORS), { ...livery, scheme: pick(SCHEMES).id, emblem: pick(EMBLEMS).id, trim: pick(TRIM_COLORS) })}>🎲 Surprise me</button>{' '}
         <button data-cue="spray" onClick={() => setPaint(null, null)} disabled={!color && !getLivery()}>Back to factory paint</button>
       </p>
       <p className="hint">Paint is free and changes no numbers. Your aircraft wear it everywhere in this career.</p>

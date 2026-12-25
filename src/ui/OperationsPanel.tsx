@@ -11,7 +11,7 @@ import {
 } from '../engine/operations'
 import { planningForecast } from './forecast'
 import { OperationsSummary } from './OperationsSummary'
-import { useMemo, useState } from 'react'
+import { use, useMemo, useState } from 'react'
 import { aircraftFamily, getAircraftType, typesOnSale } from '../data/aircraft'
 import { distanceKm } from '../data/cities'
 import { forecastReplacement } from '../engine/forecast'
@@ -19,6 +19,8 @@ import { debtCeiling, isGrounded, totalDebt, yearOf } from '../engine/queries'
 import type { Command, GameState } from '../engine'
 import { dispatch, dispatchBatch, viewSeat } from './session'
 import { money, tone } from './format'
+import { LiveryContext } from './livery'
+import { shipName } from './shipNames'
 
 export function OperationsPanel({
   state,
@@ -29,6 +31,7 @@ export function OperationsPanel({
   selectedAircraftId?: number
   mode?: 'all' | 'policy' | 'aircraft'
 }) {
+  const livery = use(LiveryContext)
   const seat = viewSeat()
   const airline = state.airlines[seat]!
   const [aircraftId, setAircraftId] = useState(airline.fleet[0]?.id ?? 0)
@@ -223,7 +226,7 @@ export function OperationsPanel({
               >
                 {airline.fleet.map((a) => (
                   <option key={a.id} value={a.id}>
-                    #{a.id} {getAircraftType(a.type).name} · {(a.ageQuarters / 4).toFixed(1)} years
+                    #{a.id} {shipName(livery, a.id) ? `${shipName(livery, a.id)}, ` : ''}{getAircraftType(a.type).name} · {(a.ageQuarters / 4).toFixed(1)} years
                   </option>
                 ))}
               </select>

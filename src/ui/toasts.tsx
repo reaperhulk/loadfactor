@@ -10,7 +10,8 @@ import { ROUTE_SPOOL_BP } from '../data/constants'
 import { WORLD_EVENTS_V5 } from '../data/events'
 import type { GameEvent, GameState } from '../engine'
 import { quarterOf, yearOf } from '../engine/queries'
-import { viewSeat } from './session'
+import { getLivery, viewSeat } from './session'
+import { article, shipName } from './shipNames'
 import { money } from './format'
 
 export interface Toast {
@@ -44,6 +45,12 @@ export const EVENT_ICONS: Record<string, string> = {
 
 // An offer is answered during planning turns up to and including the turn
 // it expires on (it lapses as that quarter resolves).
+// "Vega, a DC-8, delivered": the player's aircraft go by their names.
+function named(id: number, type: string): string {
+  const name = shipName(getLivery(), id), model = getAircraftType(type).name
+  return name ? `${name}, ${article(model)} ${model},` : model
+}
+
 export function decideWithin(expiresTurn: number, state?: GameState): string {
   if (!state) return 'decide soon'
   const quarters = expiresTurn - state.turn + 1
@@ -154,7 +161,7 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
         break
       case 'aircraft_delivered':
         if (e.airline === viewSeat())
-          out.push({ kind: 'delivery', icon: '🛬', text: `${getAircraftType(e.aircraftType).name} delivered` })
+          out.push({ kind: 'delivery', icon: '🛬', text: `${named(e.aircraftId, e.aircraftType)} delivered` })
         break
       case 'slots_granted':
         if (e.airline === viewSeat())
@@ -247,7 +254,7 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
           out.push({
             kind: 'error',
             icon: '🔧',
-            text: `${getAircraftType(e.aircraftType).name} grounded for maintenance — ${money(e.repairK)} repair, out for ${e.quarters === 1 ? '1 quarter' : `${e.quarters} quarters`}`,
+            text: `${named(e.aircraftId, e.aircraftType)} grounded for maintenance: ${money(e.repairK)} repair, out for ${e.quarters === 1 ? '1 quarter' : `${e.quarters} quarters`}`,
           })
         }
         break

@@ -37,7 +37,15 @@ export const EMBLEMS = [
 ] as const
 export type Emblem = (typeof EMBLEMS)[number]['id']
 
-export interface Livery { scheme: Scheme; emblem: Emblem; trim: string }
+export const NAME_THEMES = [
+  { id: 'stars', name: 'Stars' }, { id: 'winds', name: 'Winds' }, { id: 'birds', name: 'Birds' },
+  { id: 'rivers', name: 'Rivers' }, { id: 'composers', name: 'Composers' }, { id: 'none', name: 'Numbers only' },
+] as const
+export type NameTheme = (typeof NAME_THEMES)[number]['id']
+export const DEFAULT_NAMES: NameTheme = 'stars'
+export const NAME_LENGTH = 24
+
+export interface Livery { scheme: Scheme; emblem: Emblem; trim: string; names?: NameTheme; given?: Record<string, string> }
 export const PLAIN: Livery = { scheme: 'classic', emblem: 'slash', trim: '#ffffff' }
 export const LiveryContext = createContext<Livery>(PLAIN)
 
@@ -47,7 +55,12 @@ export function readLivery(value: unknown): Livery | null {
   const v = value as Record<string, unknown>
   const scheme = SCHEMES.find((s) => s.id === v['scheme']), emblem = EMBLEMS.find((e) => e.id === v['emblem'])
   const trim = v['trim']
-  return scheme && emblem && typeof trim === 'string' && /^#[0-9a-f]{6}$/i.test(trim) ? { scheme: scheme.id, emblem: emblem.id, trim } : null
+  if (!scheme || !emblem || typeof trim !== 'string' || !/^#[0-9a-f]{6}$/i.test(trim)) return null
+  const names = NAME_THEMES.find((n) => n.id === v['names'])?.id
+  const given = typeof v['given'] === 'object' && v['given'] !== null
+    ? Object.fromEntries(Object.entries(v['given']).flatMap(([id, name]) => /^\d{1,6}$/.test(id) && typeof name === 'string' && name.trim() ? [[id, name.trim().slice(0, NAME_LENGTH)]] : []).slice(0, 400))
+    : {}
+  return { scheme: scheme.id, emblem: emblem.id, trim, ...(names ? { names } : {}), ...(Object.keys(given).length ? { given } : {}) }
 }
 
 // Each temperament has a taste in paint; the career's seed picks within it.

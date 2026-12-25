@@ -5,7 +5,7 @@ import { OperationsPanel } from './OperationsPanel'
 // Management panels: routes, fleet, airports, finance, and the quarterly
 // report. Every button is a Command dispatch — no state is touched directly.
 
-import { Fragment, lazy, Suspense, useMemo, useRef, useState } from 'react'
+import { Fragment, lazy, Suspense, use, useMemo, useRef, useState } from 'react'
 import { usePlanningLocks } from './planningLocks'
 import type { ExpansionOption } from '../engine/expansion'
 const NetworkAdvisor = lazy(() => import('./NetworkAdvisor').then(m => ({ default: m.NetworkAdvisor })))
@@ -42,6 +42,9 @@ import {
   slotsUsed,
   yearOf,
 } from '../engine/queries'
+import { AircraftArt } from './AircraftArt'
+import { LiveryContext } from './livery'
+import { shipName } from './shipNames'
 import { Shop } from './Shop'
 import { assignAllIdle, assignAndSchedule, balancedScheduleCommands } from './assign'
 import { sortHeaderFactory } from './sortHeader'
@@ -421,6 +424,7 @@ export function RoutesPanel({
 type FleetSortKey = 'type' | 'age' | 'util' | 'maint' | 'value'
 
 export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftId, onMarket }: { state: GameState; view?: 'fleet' | 'orders' | 'catalog'; onInspect?: (id: number) => void; selectedAircraftId?: number | null; onMarket?: () => void }) {
+  const livery = use(LiveryContext)
   const player = state.airlines[viewSeat()]!
   const year = yearOf(state)
   const readiness = player.operationsPolicy && view === 'fleet' ? planningForecast(state, player.id).operations : undefined
@@ -527,7 +531,7 @@ export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftI
         // Row models first so sorting works on exactly what the cells show.
         const fleetRows = player.fleet.filter((a) => {
           const r=player.routes.find((r)=>r.id===a.routeId)
-          return (!idleOnly || a.routeId===null && !a.reserve && !isGrounded(a,state.turn)) && `${a.id} ${getAircraftType(a.type).name} ${r ? `${r.from}-${r.to} ${getCity(r.from).name} ${getCity(r.to).name}` : ''}`.toLowerCase().includes(fleetQuery.trim().toLowerCase())
+          return (!idleOnly || a.routeId===null && !a.reserve && !isGrounded(a,state.turn)) && `${a.id} ${shipName(livery, a.id) ?? ''} ${getAircraftType(a.type).name} ${r ? `${r.from}-${r.to} ${getCity(r.from).name} ${getCity(r.to).name}` : ''}`.toLowerCase().includes(fleetQuery.trim().toLowerCase())
         }).map((a) => {
           const type = getAircraftType(a.type)
           const route = player.routes.find((r) => r.id === a.routeId)
@@ -590,11 +594,11 @@ export function FleetPanel({ state, view = 'fleet', onInspect, selectedAircraftI
               return `${family.length} × ${type.name} · ${idle ? `${idle} idle · ` : ''}avg age ${avgAge.toFixed(1)}y · ${[...bases.entries()].sort((p, q) => q[1] - p[1]).map(([b, n]) => `${b} ${n}`).join(', ')}`
             })() : null
             return (<Fragment key={a.id}>
-              {summary && <tr className="fleet-group" data-testid={`fleet-group-${type.id}`}><td colSpan={player.operationsPolicy ? 8 : 7}>{summary}</td></tr>}
+              {summary && <tr className="fleet-group" data-testid={`fleet-group-${type.id}`}><td colSpan={player.operationsPolicy ? 8 : 7}><div><AircraftArt type={type.id} /><span>{summary}</span></div></td></tr>}
               <tr className={selectedAircraftId === a.id ? 'selected-row' : undefined}>
                 <td>
                   <button className="link-btn entity-name" data-testid={`inspect-aircraft-${a.id}`} onClick={() => onInspect?.(a.id)}>{type.name} <small>#{a.id}</small></button> {a.leased && <span className="dim">(leased)</span>}{' '}
-                  <span className="dim">({cabinSeats(a.type, a.cabin)} seats, {type.rangeKm}km)</span>
+                  {shipName(livery, a.id) && <em className="ship">{shipName(livery, a.id)}</em>}<span className="dim">{cabinSeats(a.type, a.cabin)} seats, {type.rangeKm.toLocaleString()} km</span>
                 </td>
                 <td className={geriatric ? 'neg' : ''} title={geriatric ? 'maintenance hog — consider retiring' : undefined}>
                   {(a.ageQuarters / 4).toFixed(1)}y
