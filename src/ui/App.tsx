@@ -87,6 +87,7 @@ const CapitalOutlook = lazy(loadCapitalOutlook)
 const CareerEnding = lazy(() => import('./CareerEnding').then((m) => ({ default: m.CareerEnding })))
 const loadPostcardsPanel = () => import('./PostcardsPanel').then(m=>({default:m.PostcardsPanel}))
 const PostcardsPanel = lazy(loadPostcardsPanel)
+const Post = lazy(() => import('./Post').then(m=>({default:m.Post})))
 const DeskWindow = lazy(() => import('./DeskWindow').then(m=>({default:m.DeskWindow})))
 const loadPaintShop = () => import('./PaintShop').then(m=>({default:m.PaintShop}))
 const PaintShop = lazy(loadPaintShop)
@@ -482,7 +483,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
       <div className="desk-columns"><div className="desk-priorities">
       <OfferCard state={state} />
       {state.phase === 'planning' && <DeskBrief key={seat} state={state} onTab={setTab} onAircraft={openAircraft} onInspect={openRoute} onPlan={planRoute} />}
-      </div><aside className="desk-agenda"><h2>Coming up</h2><DeskTimeline state={state} onTab={setTab} /><ActiveDeals state={state} />
+      <Suspense fallback={null}><Post state={state} onRoute={openRoute} /></Suspense></div><aside className="desk-agenda"><h2>Coming up</h2><DeskTimeline state={state} onTab={setTab} /><ActiveDeals state={state} />
       {state.world.events.length > 0 && (
         <div className="events-strip" data-testid="events-strip">
           {state.world.events.map((e) => {

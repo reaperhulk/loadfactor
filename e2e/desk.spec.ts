@@ -37,3 +37,21 @@ test('an idle aircraft comes with two places to send it', async ({ page }) => {
   await expect(page.getByTestId('next-markets')).toHaveCount(0)
   expect(await page.evaluate(() => window.__harness.getState()!.airlines[0]!.routes.length)).toBe(2)
 })
+
+test('a passenger writes after the first quarter, and the letter opens its route', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('seed-input').fill('post')
+  await page.getByTestId('start-jet_age').click()
+  await openPanel(page, 'desk')
+  await expect(page.getByTestId('post')).toHaveCount(0)
+  await page.evaluate(() => {
+    const a = window.__harness.getState()!.airlines[0]!
+    window.__harness.dispatch({ type: 'open_route', from: a.hq, to: 'MIA', aircraftId: a.fleet[0]!.id, frequency: 8 })
+    window.__harness.endQuarter()
+  })
+  for (const id of ['skip-celebration', 'report-card-close']) if (await page.getByTestId(id).isVisible()) await page.getByTestId(id).click()
+  await openPanel(page, 'desk')
+  await expect(page.getByTestId('post')).toContainText(/New York|Miami/)
+  await page.getByTestId('post-route').click()
+  await expect(page.getByTestId('page-desk')).toBeHidden()
+})

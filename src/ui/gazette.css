@@ -20,3 +20,12 @@
 .desk-paper small { padding-bottom: 4px; border-bottom: 1px solid #26231d66; font-size: .68rem; color: #4c463a; } .desk-paper strong { font-size: 1.08rem; line-height: 1.2; } .desk-paper span { font-size: .72rem; font-style: italic; color: #4c463a; text-decoration: underline; }
 @media (max-width: 700px) { .game-shell .desk-paper { position: relative; right: auto; bottom: auto; max-width: none; width: calc(100% - 20px); margin: -14px 10px 0; transform: none; } .game-shell .desk-window .campus svg { height: 110px; } }
 :root[data-motion=reduced] .desk-paper { transition: none; }
+/* A passenger's letter. */
+.post { margin-top: 26px; }
+.game-shell .letter { position: relative; margin: 10px 0 0; padding: 16px 18px 14px; background: #f3ede0; color: #26231d; font: 1rem/1.5 Georgia, 'Times New Roman', serif; box-shadow: 0 4px 14px #0007; border: 0; border-radius: 2px; }
+.game-shell .letter p { margin: 0 0 10px; color: #26231d; font-size: 1rem; } .game-shell .letter footer { color: #4c463a; font-style: italic; font-size: .88rem; }
+.letter-stamp { float: right; width: 58px; height: 70px; margin: -4px -4px 8px 14px; padding: 4px; background: radial-gradient(circle at 4px 4px, #f3ede0 2px, #fff 2.4px) -4px -4px / 8px 8px; transform: rotate(3deg); box-shadow: 0 1px 3px #0005; }
+.game-shell .letter-stamp .poster-band { height: 100%; margin: 0; border-radius: 0; }
+.game-shell .letter button { min-height: 36px; margin-top: 8px; padding: 4px 0; border: 0; background: none; color: #1d5876; text-decoration: underline; font: inherit; font-size: .88rem; }
+.game-shell .letter { max-width: 560px; }
+.game-shell .post h2 { margin: 0; font-size: 1rem; }
