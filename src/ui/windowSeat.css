@@ -1,0 +1,27 @@
+.cabin { box-sizing: border-box; width: min(860px, 100%); max-height: 100%; overflow: auto; margin: auto; padding: 16px clamp(12px, 3vw, 28px) 18px; border-radius: 14px; color: #26343a; background: linear-gradient(#e9e4d8, #d5cfc0 55%, #b9b3a5); transition: background-color .6s; box-shadow: 0 24px 80px #000a; }
+.cabin-dark { color: #e4e9ea; background: linear-gradient(#3c4650, #2c353e 55%, #20272f); }
+.cabin header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 12px; }
+.cabin header div { display: grid; line-height: 1.35; }
+.cabin header div strong, .cabin header div span, .cabin header div .ship { color: inherit; }
+.cabin header div span { font-size: .85rem; opacity: .85; }
+.cabin button { color: inherit; border-color: color-mix(in srgb, currentColor 35%, #0000); background: #ffffff1c; }
+.cabin button.primary { color: #fff; background: #1f5f78; }
+.cabin-window { padding: clamp(10px, 2.4vw, 22px); border-radius: clamp(50px, 12vw, 120px); background: linear-gradient(#cbc5b6, #f5f1e7 70%); box-shadow: inset 0 5px 14px #0005, 0 1px 0 #fff9; }
+.cabin-dark .cabin-window { background: linear-gradient(#1d242b, #46515b 75%); box-shadow: inset 0 5px 14px #000a, 0 1px 0 #fff2; }
+.cabin-pane { position: relative; overflow: hidden; aspect-ratio: 16 / 10; max-height: 54vh; width: 100%; border-radius: clamp(40px, 10vw, 100px); background: linear-gradient(#2d6ba8, #bcdcec 48%, #4d7f86 50%, #274f59); }
+.cabin-pane::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; box-shadow: inset 0 0 0 3px #0003, inset 0 14px 34px #0006; background: linear-gradient(115deg, #fff0 42%, #ffffff12 46%, #ffffff12 52%, #fff0 57%); }
+.cabin-pane canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity .8s; }
+.cabin-pane.scene-shader canvas { opacity: 1; }
+.seat-landmark { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+.seat-landmark svg { display: block; width: 100%; }
+.seat-wing { position: absolute; inset: 0; width: 100%; height: 100%; }
+.cabin-dark .seat-wing { filter: brightness(.38); }
+.seat-beacon { fill: #ff4a3d; animation: seat-beacon 1.6s steps(1) infinite; }
+@keyframes seat-beacon { 0%, 88% { opacity: .35; } 89%, 100% { opacity: 1; } }
+.cabin-words { min-height: 4.6em; margin: 14px 4px 8px; font: 1.02rem/1.5 Georgia, serif; }
+.cabin-strip { display: flex; align-items: center; gap: 12px; }
+.cabin-strip span { display: grid; font-weight: 700; text-align: center; }
+.cabin-strip small { font-weight: 400; opacity: .75; font-variant-numeric: tabular-nums; }
+.cabin-strip input { flex: 1; min-width: 0; accent-color: #c0672f; }
+.cabin footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+@media (max-width: 600px) { .cabin { padding: 12px 12px 14px; } .cabin-pane { aspect-ratio: 1 / 1; } .cabin-words { min-height: 6.2em; font-size: .95rem; } }

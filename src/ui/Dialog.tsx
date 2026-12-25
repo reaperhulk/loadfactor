@@ -23,7 +23,11 @@ export function Dialog({ children, label, className, onClose, testId }: { childr
       if (previous?.isConnected && !previous.closest('[inert]')) previous.focus({preventScroll:true})
     }
   }, [])
-  return <dialog ref={root} role="dialog" aria-modal="true" aria-label={label} className={className} data-testid={testId} onClick={(e) => { if (e.target === e.currentTarget) onClose() }} onKeyDown={(e) => {
+  return <dialog ref={root} role="dialog" aria-modal="true" aria-label={label} className={className} data-testid={testId} onClick={(e) => { if (e.target === e.currentTarget) onClose() }} onCancel={(e) => {
+    // Escape while nothing inside has the focus: the browser asks instead.
+    if (e.target !== e.currentTarget) return
+    e.preventDefault(); onClose()
+  }} onKeyDown={(e) => {
     if (e.key === ' ' && !(e.target as HTMLElement).closest(INTERACTIVE) && testId === 'report-card') { e.preventDefault(); onClose(); return }
     if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose(); return }
     if (e.key !== 'Tab') return

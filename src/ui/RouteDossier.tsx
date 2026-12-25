@@ -1,11 +1,12 @@
 import { lazy, Suspense } from 'react'
 import type { FlowFocus } from './PassengerFlows'
 const PassengerFlows = lazy(() => import('./PassengerFlows').then(m=>({default:m.PassengerFlows})))
+const WindowSeat = lazy(() => import('./WindowSeat').then(m => ({ default: m.WindowSeat })))
 // The route dossier: one route's full story — trend lines, the competitive
 // picture on the pair, controls, and the fleet flying it. Opens from the
 // Routes table or by clicking an arc on the map.
 
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { getAircraftType } from '../data/aircraft'
 import { distanceKm, pairKey } from '../data/cities'
 import { FARE_DEMAND_BP, ROUTE_MEMORY_QUARTERS } from '../data/constants'
@@ -38,6 +39,7 @@ interface RouteDossierProps {
 
 export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlight }: RouteDossierProps) {
   const panel = useRef<HTMLElement>(null)
+  const [aboard, setAboard] = useState(false)
   useEffect(() => { panel.current?.scrollTo(0, 0) }, [routeId])
   useEffect(() => { panel.current?.querySelector<HTMLButtonElement>('[data-testid=route-dossier-close]')?.focus({ preventScroll: true }) }, [])
   const player = state.airlines[viewSeat()]!
@@ -70,6 +72,7 @@ export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlig
   const assigned = player.fleet.filter((a) => (a.routeId === route.id || a.secondaryRouteId === route.id))
   // Idle airframes with the legs for this route — one pick adds them to the
   // schedule (assign + frequency bump in one intent).
+  const flying = assigned.find((a) => !isGrounded(a, state.turn))
   const idleCapable = player.fleet.filter((a) => a.routeId === null && !a.reserve && !isGrounded(a, state.turn) && getAircraftType(a.type).rangeKm >= km)
   // Surface the market model: connecting traffic actually flown over this leg
   // last quarter, and elasticity of the current fare posture.
@@ -147,6 +150,8 @@ export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlig
           </button>
         </span>
       </header>
+      {flying && <button className="window-seat-button" data-testid="window-seat-open" onClick={() => setAboard(true)}>Take the window seat</button>}
+      {aboard && flying && <Suspense fallback={null}><WindowSeat state={state} route={route} plane={flying} onClose={() => setAboard(false)} /></Suspense>}
 
       <section className="route-actuals"><span className="eyebrow">Last quarter · actual</span>{route.history.length === 0 ? <p className="dim">Not flown yet</p> : <dl className="entity-facts"><div><dt>Contribution</dt><dd className={route.lastRevenue >= route.lastCost ? 'pos' : 'neg'}>{money(route.lastRevenue-route.lastCost)}</dd></div><div><dt>Load factor</dt><dd>{(route.lastLoadFactorBp/100).toFixed(0)}%</dd></div></dl>}</section>
       <RoutePlanner key={`${route.id}-${route.fareLevel}-${route.serviceLevel}-${route.frequency}`} state={state} route={route} />

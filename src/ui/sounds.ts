@@ -15,6 +15,7 @@ try {
 }
 
 export { getAudioMix, setAudioMix, audioTheme } from './audioScore'
+export { holdMusic } from './audioScore'
 export { playCue }
 import { muteScore, playCue, resumeScore, suspendScore, unlockScore } from './audioScore'
 

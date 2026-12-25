@@ -112,6 +112,9 @@ npm run dev     # http://localhost:5173
 - **Coast when it is quiet.** From the second year, fly one plan to the year's
   end. The game hands back the controls for any offer, delivery, rival move,
   loss or news that touches your network.
+- **Take the window seat.** Ride along on any route, from its page:
+  the real terrain below, the sun where it would be, your paint on the wing, and
+  a captain who knows what is out of the left-hand side.
 - **Fill your passport.** Every city any of your airlines lands in adds an ink
   stamp to the passport on the start screen, and it carries over between careers.
 - **Print your route map.** Postcards and the end of a career both offer the

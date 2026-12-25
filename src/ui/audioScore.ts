@@ -20,6 +20,7 @@ let muted = false
 let noise: AudioBuffer | null = null // brown: air, rumble
 let hiss: AudioBuffer | null = null // white: brushes, flaps, jets
 let lastEffect = -Infinity
+let cabins = 0 // window seats taken
 export function getAudioMix(): AudioMix { return mix }
 export function setAudioMix(channel: keyof AudioMix, value: number): void {
   mix = { ...mix, [channel]: Math.min(1, Math.max(0, value)) }
@@ -214,6 +215,26 @@ const CUES: Record<string, (at: number) => void> = {
   // Ink on a signed contract.
   stamp: (at) => { tone(82, at, 0.14, 0.2, 'sine', 'effects'); burst(at, 0.05, 0.1, 500, 260, 0.9, 'effects', 0.001); burst(at + 0.22, 0.05, 0.02, 1800, 1400, 1, 'effects', 0.004) },
 }
+// Inside a cabin: the band goes quiet and the engines take over. Returns the
+// way out.
+export function holdMusic(): () => void {
+  if (!context || !buses || !noise || !duck) return () => {}
+  const c = context, out = duck, source = c.createBufferSource(), filter = c.createBiquadFilter(), hum = c.createGain()
+  source.buffer = noise; source.loop = true
+  filter.type = 'lowpass'; filter.frequency.value = 520
+  hum.gain.value = 0; hum.gain.setTargetAtTime(0.5, c.currentTime, 1.2)
+  source.connect(filter).connect(hum).connect(buses.ambience)
+  source.start()
+  cabins++
+  out.gain.setTargetAtTime(0.35, c.currentTime, 0.4)
+  return () => {
+    cabins--
+    out.gain.setTargetAtTime(1, c.currentTime, 0.5)
+    hum.gain.setTargetAtTime(0, c.currentTime, 0.2)
+    source.stop(c.currentTime + 1.2)
+    source.onended = () => { source.disconnect(); filter.disconnect(); hum.disconnect() }
+  }
+}
 // Texture never ducks the music or holds back the cue that follows it.
 const TEXTURE = new Set(['flap', 'tap', 'paper', 'ring', 'spray', 'stamp'])
 export function playCue(name: string): void {
@@ -224,7 +245,7 @@ export function playCue(name: string): void {
   const priority = name === 'victory' || name === 'defeat' || name === 'achievement'
   if (!priority && context.currentTime - lastEffect < 0.35) return
   lastEffect = context.currentTime
-  if (duck) { duck.gain.cancelScheduledValues(context.currentTime); duck.gain.setTargetAtTime(0.4, context.currentTime, 0.04); duck.gain.setTargetAtTime(1, context.currentTime + 0.6, 0.3) }
+  if (duck) { duck.gain.cancelScheduledValues(context.currentTime); duck.gain.setTargetAtTime(0.4, context.currentTime, 0.04); duck.gain.setTargetAtTime(cabins ? 0.35 : 1, context.currentTime + 0.6, 0.3) }
   cue(context.currentTime + 0.01)
 }
 
