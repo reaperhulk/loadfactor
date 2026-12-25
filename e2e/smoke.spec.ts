@@ -169,7 +169,7 @@ test('the city panel shows stats and joins the slot queue in context', async ({ 
   const panel = page.getByTestId('city-panel')
   await expect(panel).toBeVisible()
   await expect(panel).toContainText('Los Angeles')
-  await expect(page.getByTestId('city-slots')).toContainText('pool 10')
+  await expect(page.getByTestId('city-slots')).toContainText('10 in all')
   await expect(panel).toContainText('Top markets from here')
   // The authority's building programme is published years ahead — a full
   // airport is a date, not a wall.

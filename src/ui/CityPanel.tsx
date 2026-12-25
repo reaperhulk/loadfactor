@@ -1,3 +1,5 @@
+import { rivalColor } from './mapStyle'
+import { getLandmark, landmarkInText } from '../data/landmarks'
 import { lazy, Suspense } from 'react'
 import type { FlowFocus } from './PassengerFlows'
 const PassengerFlows = lazy(() => import('./PassengerFlows').then(m=>({default:m.PassengerFlows})))
@@ -101,6 +103,9 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
 
   const myRoutes = player.routes.filter((r) => r.from === cityId || r.to === cityId)
 
+  const landmark = state.world.landmarks?.find((l) => l.city === cityId)
+  const holders = state.airlines.filter((a) => a.id !== viewSeat()).map((a) => ({ id: a.id, name: a.name, n: slotsHeld(a, cityId) })).filter((h) => h.n > 0)
+  const waited = (n: number) => (n < 1 ? 'joined this quarter' : `has waited ${n === 1 ? 'a quarter' : `${n} quarters`}`)
   return (
     <aside className="city-panel" onKeyDown={(e) => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); onClose() } }} data-testid="city-panel" aria-label={`${city.name} details`}>
       <header className="city-panel-head">
@@ -121,6 +126,7 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
         </button>
       </header>
       <PosterBand cityId={cityId} line />
+      {landmark && <p data-testid="city-landmark">🏛️ {landmark.opensTurn <= state.turn ? 'Home of' : 'Building'} {landmarkInText(landmark.id)}, a gift from {landmark.giver === viewSeat() ? 'you' : state.airlines[landmark.giver]!.name}. {landmark.opensTurn <= state.turn ? `It brings ${getLandmark(landmark.id).drawBp / 100}% more travellers.` : ''}</p>}
 
       <Rating label="population" value={city.pop} />
       <Rating label="business" value={city.biz} />
@@ -152,48 +158,39 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
         </div>
       )}
 
-      <div className="city-slots" data-testid="city-slots">
-        <strong>Slots</strong> — pool {pool} ({remaining} free) · rivals hold {rivalsHeld} · you hold {held}{' '}
-        (using {used})
-        {rivalsHeld > 0 && (
-          <span className="dim" data-testid="slot-holders">
-            {' '}
-            (
-            {state.airlines
-              .filter((a) => a.id !== viewSeat())
-              .map((a) => ({ name: a.name, n: slotsHeld(a, cityId) }))
-              .filter((h) => h.n > 0)
-              .map((h) => `${h.name} ${h.n}`)
-              .join(' · ')}
-            )
-          </span>
-        )}
-      </div>
-
-      {/* The airport's building programme. Published years ahead, because
-          planning around it is the point: a place in the line at a full
-          airport is a bet on a date you can read right here. */}
-      <div className="dim" data-testid="city-expansion">
-        <strong>Next build</strong> — {expansion.name} opens {inQuarters(expansion.quartersAway)} (+
-        {expansion.slots} slots)
-      </div>
-
-      {cityId !== player.hq && held - used > 0 && (
-        <div className="neg" data-testid="slot-rent-warning">
-          ⚠ {held - used} unused slot{held - used > 1 ? 's' : ''} — {money((held - used) * slotRent(cityId))}/q of
-          rent buying nothing{' '}
-          {/* Handing capacity back is not undoable: the slots go to the pool,
-              anyone in the queue can take them, and getting them again means
-              the fee and the wait. Two steps, like closing a route. */}
-          <ConfirmButton
-            label="hand back"
-            confirmLabel="give them up?"
-            data-testid="panel-release"
-            title="the slots return to the pool — winning them back costs the fee and the wait"
-            onConfirm={() => dispatch({ type: 'release_slots', city: cityId, count: held - used })}
-          />
+      <section className="city-slots" data-testid="city-slots">
+        <h3>Slots <span className="dim">{pool} in all</span></h3>
+        <div className="slot-field" role="img" aria-label={`${used} of your ${held} slots in use, ${rivalsHeld} held by rivals, ${remaining} free`}>
+          {Array.from({ length: used }, (_, k) => <i key={`u${k}`} className="mine" />)}
+          {Array.from({ length: held - used }, (_, k) => <i key={`h${k}`} className="mine idle" />)}
+          {holders.flatMap((h) => Array.from({ length: h.n }, (_, k) => <i key={`${h.id}-${k}`} style={{ background: rivalColor(h.id) }} />))}
+          {Array.from({ length: Math.max(0, remaining) }, (_, k) => <i key={`f${k}`} className="free" />)}
         </div>
-      )}
+        <p className="slot-key">
+          <span><i className="mine" />You {held}</span>
+          {holders.length > 0 && <span data-testid="slot-holders">{holders.map((h) => <span key={h.id}><i style={{ background: rivalColor(h.id) }} />{h.name} {h.n}</span>)}</span>}
+          <span><i className="free" />{remaining > 0 ? `${remaining} free` : 'None free'}</span>
+        </p>
+        {/* The airport's building programme. Published years ahead, because
+            planning around it is the point: a place in the line at a full
+            airport is a bet on a date you can read right here. */}
+        <p className="dim" data-testid="city-expansion">{expansion.name[0]!.toUpperCase() + expansion.name.slice(1)} opens {inQuarters(expansion.quartersAway)} (+{expansion.slots} slots)</p>
+        {cityId !== player.hq && held - used > 0 && (
+          <div className="slot-idle" data-testid="slot-rent-warning">
+            <span className="neg">{held - used === 1 ? 'One slot is' : `${held - used} slots are`} unused, for {money((held - used) * slotRent(cityId))} a quarter in rent</span>
+            {/* Handing capacity back is not undoable: the slots go to the pool,
+                anyone in the queue can take them, and getting them again means
+                the fee and the wait. Two steps, like closing a route. */}
+            <ConfirmButton
+              label={held - used === 1 ? 'Hand it back' : 'Hand them back'}
+              confirmLabel={held - used === 1 ? 'Give it up?' : 'Give them up?'}
+              data-testid="panel-release"
+              title="The slots return to the pool. Winning them back costs the fee and the wait"
+              onConfirm={() => dispatch({ type: 'release_slots', city: cityId, count: held - used })}
+            />
+          </div>
+        )}
+      </section>
 
       {held > 0 && (
         <button
@@ -209,9 +206,9 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
 
       {rivalNegotiators.length > 0 && (
         <div className="neg" data-testid="rival-negotiating-note">
-          ⚠ {rivalNegotiators.map((a) => a.name).join(' · ')}{' '}
-          {rivalNegotiators.length > 1 ? 'have' : 'has'} announced a campaign for slots here — joining the list
-          next quarter{remaining > 0 ? `, against the ${remaining} still free` : ', behind whoever is already in it'}.
+          {rivalNegotiators.map((a) => a.name).join(' and ')}{' '}
+          {rivalNegotiators.length > 1 ? 'have' : 'has'} announced a campaign for slots here, and will join the list
+          next quarter{remaining > 0 ? '' : ', behind whoever is already in it'}.
         </div>
       )}
 
@@ -226,11 +223,11 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
               const served = remaining >= (i + 1) * SLOTS_PER_GRANT
               return (
                 <li key={`${q.airline}-${q.city}`} className={q.airline === viewSeat() ? 'me' : ''}>
-                  {name} <span className="dim">queued t{q.queuedTurn}</span>{' '}
+                  {name} <span className="dim">{waited(state.turn - q.queuedTurn)}</span>{' '}
                   {served ? (
-                    <span className="pos">capacity waiting</span>
+                    <span className="pos">and there is room</span>
                   ) : (
-                    <span className="neg">needs the expansion {inQuarters(expansion.quartersAway)}</span>
+                    <span className="neg">and needs the builders to finish {inQuarters(expansion.quartersAway)}</span>
                   )}
                 </li>
               )
@@ -240,13 +237,13 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
         {queued ? (
           <>
             <span className="dim" data-testid="queued-note">
-              You are #{myPlace + 1} in line — served when capacity reaches you.
+              You are #{myPlace + 1} in line.
             </span>{' '}
             <button
               data-testid="panel-cancel-request"
               onClick={() => dispatch({ type: 'cancel_slot_request', city: cityId })}
             >
-              leave the list ({money(fee)} back)
+              Leave the list ({money(fee)} back)
             </button>
           </>
         ) : (
@@ -256,10 +253,10 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
               disabled={player.cash < fee}
               onClick={() => dispatch({ type: 'request_slots', city: cityId })}
             >
-              Request {SLOTS_PER_GRANT} slots — {money(fee)}
+              Ask for {SLOTS_PER_GRANT} slots, {money(fee)}
             </button>{' '}
             <span className="dim">
-              then {money(slotRent(cityId))}/q each to hold · the earliest place in line is served first
+              Then {money(slotRent(cityId))} a quarter each to hold. The earliest place in line is served first.
             </span>
           </>
         )}
@@ -275,13 +272,13 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
               data-testid="panel-fund-terminal"
               disabled={blocker !== null}
               title={blocker ?? `pay the authority to open its next programme next quarter: +${expansionSize(cityId)} slots, ${terminalFunderSlots(state, cityId)} of them yours`}
-              label={`🏗 Fund the next programme — ${money(cost)}`}
+              label={`Fund the next programme, ${money(cost)}`}
               confirmLabel={`Pay ${money(cost)}?`}
               onConfirm={() => dispatch({ type: 'fund_terminal', city: cityId })}
             />{' '}
             <span className="dim">
               {blocker ?? (remaining > 0
-                ? `${remaining} slots are still free here: joining the list is far cheaper than building`
+                ? 'Slots are still free here. Joining the list is far cheaper than building.'
                 : `opens +${expansionSize(cityId)} slots next quarter instead of ${inQuarters(expansion.quartersAway)}; you take ${terminalFunderSlots(state, cityId)}${terminalFunderSlots(state, cityId) < expansionSize(cityId) ? ', the rest serve the list' : ''}`)}
             </span>
           </div>
