@@ -47,7 +47,19 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - run: npx playwright install --with-deps chromium webkit
+      # Browser downloads usually take 30 seconds and once took 22 minutes.
+      # Keep them between runs, and give a stalled download another try.
+      - uses: actions/cache@v5
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('package-lock.json') }}
+      - name: Install browsers
+        run: |
+          for attempt in 1 2 3; do
+            timeout 300 npx playwright install --with-deps chromium webkit && exit 0
+            echo "::warning::Browser install attempt $attempt did not finish"
+          done
+          exit 1
       - uses: actions/download-artifact@v8
         with:
           name: game-build
