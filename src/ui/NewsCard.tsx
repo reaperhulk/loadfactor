@@ -4,8 +4,10 @@ import { useState } from 'react'
 import './news.css'
 
 const KEY = 'loadfactor:news:v1'
-export const NEWS_EDITION = 1
-const NEWS: readonly { title: string; text: string; anyCareer?: boolean }[] = [
+export const NEWS_EDITION = 2
+const NEWS: readonly { title: string; text: string; anyCareer?: boolean; edition?: number }[] = [
+  { title: 'The saleroom', text: 'A mail contract, a film, a famous chef: one sealed bid each, against rival bosses who want them too.', edition: 2 },
+  { title: 'Job offers', text: 'Rivals have noticed your team. Match what they offer, or let somebody go with a handshake and a fee.', edition: 2 },
   { title: 'Titles', text: 'Longest route, most cities, busiest route: five things only one airline can be. Win one and rivals come after it.' },
   { title: 'Charters', text: 'Rent out a whole aircraft to an orchestra, a film crew or somebody else’s football fans.' },
   { title: 'Questions at the desk', text: 'What to do about the cat, the misprinted fare, and the captain’s last fly-past.' },
@@ -21,7 +23,7 @@ function seen(): number {
 }
 
 export function NewsCard({ returning }: { returning: boolean }) {
-  const [open, setOpen] = useState(() => returning && seen() < NEWS_EDITION)
+  const [last] = useState(seen), [open, setOpen] = useState(returning && last < NEWS_EDITION)
   if (!open) return null
   const dismiss = () => {
     try { localStorage.setItem(KEY, String(NEWS_EDITION)) } catch { /* shown again next time */ }
@@ -30,7 +32,7 @@ export function NewsCard({ returning }: { returning: boolean }) {
   return (
     <section className="news-card" data-testid="news-card" aria-labelledby="news-heading">
       <header><h2 id="news-heading">New since you last flew</h2><button data-testid="news-dismiss" onClick={dismiss}>Got it</button></header>
-      <ul tabIndex={0} aria-label="What is new">{NEWS.map((n) => <li key={n.title}><strong>{n.title}</strong><span>{n.text}</span>{n.anyCareer && <small>In every career</small>}</li>)}</ul>
+      <ul tabIndex={0} aria-label="What is new">{NEWS.filter((n) => (n.edition ?? 1) > last).map((n) => <li key={n.title}><strong>{n.title}</strong><span>{n.text}</span>{n.anyCareer && <small>In every career</small>}</li>)}</ul>
       <p>The rest needs a new career. The ones you have keep the rules they began with.</p>
     </section>
   )

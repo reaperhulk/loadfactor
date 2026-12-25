@@ -1399,6 +1399,30 @@ a rival may bid for a seasoned or renowned member (`poachTeams` in
 - Outlooks include a waiting offer but never predict a new one. Bots hire nobody,
   so goldens changed only in their hashes. Rules 16 goldens are pinned.
 
+### Rules 18: auctions
+
+Careers end with far more cash than reasons to spend it, and nothing let a
+player beat a rival boss face to face. From rules 18 a lot goes under the
+hammer every six quarters from turn 6 (`data/auctions.ts`, `engine/auctions.ts`).
+
+- **Five lots,** each once before any repeats: a mail contract (fixed income),
+  an air fair (4% on tickets touching home), a film (6% more travellers), a tank
+  farm (9% off fuel) and a chef (1.5% on every ticket), for 4 to 8 quarters.
+- **First-price, sealed.** `place_bid` leaves the money in the bank until the
+  quarter closes. A bid the airline can no longer cover does not count.
+- **Rivals** value a lot halfway between what it would do for them and what it
+  would do for whoever gains most, and bid 50 to 85% of that, 15 points more for
+  the lot their kind of boss likes, at most 30% of their cash. Valued on their
+  own networks alone, a leader bought everything cheaply and ended 17% richer.
+  The card says who wants it and who is short, never what they wrote. Every
+  envelope is shown the quarter after.
+- **What it is worth** on the card is a real forecast with the lot held, not the
+  engine's estimate, which only rivals and bots use.
+- **Balance.** Rivals winning unopposed cost the reference bots about one win in
+  sixteen over 96 careers, so the bots now bid 70% of worth, as a competent
+  operator would; wins then match rules 17. Goldens were regenerated, and rules
+  17 goldens are pinned.
+
 ### Flying on after the score
 
 A solo career is scored once, when its era ends. `fly_on` (`engine/encore.ts`)

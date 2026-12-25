@@ -4,6 +4,7 @@ import type { HouseRuleId } from '../data/houseRules'
 import type { Rivalry } from '../data/rivalry'
 import type { ExecRole, ExecSkill } from '../data/executives'
 import type { TitleId } from '../data/titles'
+import type { LotId } from '../data/auctions'
 import type { PactKind } from '../data/pacts'
 import type { Rng } from './rng'
 
@@ -197,6 +198,7 @@ export interface QuarterStats {
   netWorth: number
   projectIncome?: number // rules 8: freight and booking income inside revenue
   charterIncome?: number // rules 14: fees for aircraft on hire, inside revenue
+  lotIncome?: number // rules 18: a mail contract won at auction, inside revenue
   titleIncome?: number // rules 15: what the titles held added to ticket sales, inside revenue
   airportIncome?: number // rules 13: airport shares' part of the takings, inside revenue
   pkmM?: number // millions of passenger-kilometres, in the era scored on them
@@ -237,6 +239,8 @@ export interface Airline {
   dilemmasHeard?: string[]
   stakes?: AirportStake[]
   team?: Executive[]
+  lots?: WonLot[] // rules 18: what it won at auction and still holds
+  sealedBidK?: number // rules 18: a player's bid, unopened until the quarter closes
   poachedTurn?: number // rules 17: when a rival last came for one of them
   projects?: CompanyProjects
   mergedTurn?: number // rules 11: when it last bought a healthy rival
@@ -358,6 +362,10 @@ export interface ActiveDeal {
   demandBp?: number // official_carrier: extra demand on pairs touching the host
 }
 
+// Rules 18: what is under the hammer this quarter, and what somebody won.
+export interface Auction { lot: LotId; reserveK: number; payK?: number }
+export interface WonLot { lot: LotId; fromTurn: number; untilTurn: number; paidK: number; payK?: number }
+
 // Rules 9: an agreement between a human airline and a rival.
 export interface Pact {
   kind: PactKind
@@ -410,6 +418,7 @@ export interface GameState {
   world: WorldState
   airlines: Airline[]
   titles?: Partial<Record<TitleId, HeldTitle>> // rules 15
+  auction?: Auction // rules 18
   encore?: { quarters: number; result: 'won' | 'lost' } // years flown past the era, and the verdict that stands
 }
 
@@ -463,6 +472,7 @@ export type Command =
   | { type: 'answer_dilemma'; option: number }
   | { type: 'hire_exec'; candidate: string }
   | { type: 'dismiss_exec'; exec: string }
+  | { type: 'place_bid'; amountK: number } // 0 takes the envelope back
   | { type: 'answer_bid'; exec: string; answer: 'match' | 'release' }
   | { type: 'propose_pact'; rival: number; pact: PactKind }
   | { type: 'end_pact'; rival: number; pact: PactKind }
@@ -513,6 +523,10 @@ export type GameEvent =
   | { type: 'exec_left'; airline: number; exec: Executive; cost: number; reason: 'dismissed' | 'retired' | 'poached'; to?: number }
   | { type: 'exec_bid'; airline: number; exec: Executive; bid: JobOffer }
   | { type: 'exec_kept'; airline: number; exec: Executive }
+  | { type: 'lot_posted'; lot: LotId; reserveK: number }
+  | { type: 'bid_placed'; airline: number; lot: LotId; amountK: number }
+  | { type: 'lot_sold'; lot: LotId; winner: number | null; bids: { airline: number; amountK: number }[] }
+  | { type: 'lot_over'; airline: number; lot: LotId }
   | { type: 'project_started'; airline: number; project: ProjectId; stage: number; cost: number; opensTurn: number }
   | { type: 'project_opened'; airline: number; project: ProjectId; stage: number }
   | { type: 'pact_signed'; airline: number; rival: number; pact: PactKind; untilTurn: number; priceK: number }

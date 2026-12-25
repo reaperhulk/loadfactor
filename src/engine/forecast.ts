@@ -84,6 +84,13 @@ export function forecastWithout(previous: GameState, seat: number, id: string): 
   return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a.id === seat ? { ...a, team: (a.team ?? []).filter((e) => e.id !== id) } : a) }, seat).profit
 }
 
+// And holding what is under the hammer.
+export function forecastLot(previous: GameState, seat: number): number {
+  const open = previous.auction!
+  const won = { lot: open.lot, fromTurn: previous.turn, untilTurn: previous.turn + 1, paidK: 0, ...(open.payK ? { payK: open.payK } : {}) }
+  return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a.id === seat ? { ...a, lots: [...(a.lots ?? []), won] } : a) }, seat).profit
+}
+
 // The same for a second base in `city`, as if it were already open.
 export function forecastBase(previous: GameState, seat: number, city: string): number {
   return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a.id === seat ? { ...a, bases: [...(a.bases ?? []), { city, opensTurn: previous.turn }] } : a) }, seat).profit

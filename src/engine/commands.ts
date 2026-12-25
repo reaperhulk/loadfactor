@@ -32,6 +32,7 @@ import {
 import { buyLot, buyLotBlocked, lotsHeld, sellLot } from './airports'
 import { houseBlocks } from './houseRules'
 import { flyOn, flyOnBlocked } from './encore'
+import { bidBlocked } from './auctions'
 import { answerBlocked, answerDilemma } from './dilemmas'
 import { charterBlocked, takeCharter } from './charters'
 import { dismissalCost, dismissExec, hireBlocked, answerBid, hireExec } from './executives'
@@ -781,6 +782,14 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       if (!exec) return reject(airlineIdx, command, 'nobody by that name works here')
       if (airline.cash < dismissalCost(state, exec)) return reject(airlineIdx, command, 'insufficient cash')
       return { events: [dismissExec(state, airline, exec)] }
+    }
+
+    case 'place_bid': {
+      const why = bidBlocked(state, airline, command.amountK)
+      if (why) return reject(airlineIdx, command, why)
+      if (command.amountK === 0) delete airline.sealedBidK
+      else airline.sealedBidK = command.amountK
+      return { events: [{ type: 'bid_placed', airline: airlineIdx, lot: state.auction!.lot, amountK: command.amountK }] }
     }
 
     case 'answer_bid': {

@@ -9,7 +9,7 @@ through fuel shocks, recessions and changing aviation eras.
 The simulation is deterministic and runs without a browser. A career records its
 scenario, seed, rules/content versions and commands. Saves, replays, multiplayer
 turn links, bot playtesting and golden tests all use that same record. Existing
-unversioned careers keep their original rules; new careers use rules 17. Rules 1 to 16 retain their original deterministic behavior. Rules-2 solo careers can opt into improved operations in Fleet policy.
+unversioned careers keep their original rules; new careers use rules 18. Rules 1 to 17 retain their original deterministic behavior. Rules-2 solo careers can opt into improved operations in Fleet policy.
 
 ## Playing
 
@@ -122,6 +122,9 @@ npm run dev     # http://localhost:5173
   a misprinted fare, a singer with a piano. Every answer pleases somebody.
 - **Hang on to your people.** A rival may offer one of your team a better job.
   Match it, or let them go for a fee and some goodwill.
+- **Seal an envelope.** Every year and a half the mail contract, an air fair or a
+  film’s product placement goes to auction: one bid each, unseen, against rival
+  bosses who want some lots more than others.
 - **Keep the airline.** When an era ends and the score is settled, a solvent
   airline can fly on, five years at a time. The verdict stands either way.
 - **Set yourself a house rule.** No loans and no leases, twelve aircraft at most,

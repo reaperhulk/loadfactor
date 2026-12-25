@@ -1,5 +1,6 @@
 import { ScenarioSelect } from './Menu'
 import { DilemmaCard } from './DilemmaCard'
+import { AuctionCard } from './AuctionCard'
 import { JobOffer } from './JobOffer'
 import { campaignTitle } from './bosses'
 import { BuildStamp, SaveWarning } from './Chrome'
@@ -504,6 +505,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
       {quietTurn===state.turn && <div className="quiet-result" role="status" data-testid="quiet-result"><strong>Quarter complete</strong><span>{money(player.history.at(-1)?.profit ?? 0)} profit · {money(player.cash)} cash</span><button onClick={()=>setShowReport(true)}>Read full report</button></div>}
       <div className="desk-columns"><div className="desk-priorities">
       <JobOffer state={state} />
+      <AuctionCard state={state} />
       {!offersWait && <OfferCard state={state} />}
       {state.phase === 'planning' && <DeskBrief key={seat} state={state} onTab={setTab} onAircraft={openAircraft} onInspect={openRoute} onPlan={planRoute} />}
       {offersWait && <OfferCard state={state} />}

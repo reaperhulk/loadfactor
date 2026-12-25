@@ -45,7 +45,7 @@ interface ReportCardProps {
 
 // What came in besides fares. Nothing to say while fares are all there is.
 function extraIncome(q: QuarterStats): [string, number][] {
-  const extra: [string, number | undefined][] = [['of it, freight and bookings', q.projectIncome], ['of it, charters', q.charterIncome], ['of it, airport shares', q.airportIncome], ['of it, for titles held', q.titleIncome]]
+  const extra: [string, number | undefined][] = [['of it, freight and bookings', q.projectIncome], ['of it, charters', q.charterIncome], ['of it, the mail contract', q.lotIncome], ['of it, airport shares', q.airportIncome], ['of it, for titles held', q.titleIncome]]
   return extra.filter((e): e is [string, number] => (e[1] ?? 0) > 0)
 }
 

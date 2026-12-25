@@ -1,4 +1,5 @@
 import { getCity } from '../data/cities'
+import { getLot } from '../data/auctions'
 import { getDilemma } from '../data/dilemmas'
 import { dilemmaWords } from './dilemmaText'
 import { getTitle } from '../data/titles'
@@ -82,6 +83,12 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return e.airline === viewSeat() ? `${who(e.exec)} joined as ${title(e.exec)} for ${money(e.exec.payK)} a quarter` : null
     case 'exec_review':
       return e.airline === viewSeat() ? `${who(e.exec)}, ${title(e.exec)}, ${e.improved ? 'got better at the job' : 'stayed on'} and is paid ${money(e.exec.payK)} a quarter` : null
+    case 'lot_posted':
+      return `Up for auction: ${getLot(e.lot).name}`
+    case 'lot_sold':
+      return e.winner === null ? `Nobody bid for ${getLot(e.lot).name}` : `${name(e.winner)} won ${getLot(e.lot).name} for ${money(e.bids[0]!.amountK)}${e.bids[1] ? `; the next bid was ${money(e.bids[1].amountK)}` : ', the only bid'}`
+    case 'lot_over':
+      return e.airline === viewSeat() ? `${getLot(e.lot).name} is no longer yours: the term is up` : null
     case 'exec_bid':
       return e.airline === viewSeat() ? `${name(e.bid.rival)} offered ${who(e.exec)}, ${title(e.exec)}, ${money(e.bid.payK)} a quarter` : null
     case 'exec_kept':

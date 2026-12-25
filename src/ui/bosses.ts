@@ -131,7 +131,7 @@ export function execPerson(state: Pick<GameState, 'seed'>, id: string): Pick<Bos
 
 export interface BossWord { airline: number; text: string; mood: Mood }
 
-export type Topic = 'agreed' | 'betrayed' | 'sold' | 'caught' | 'asking' | 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built' | 'took_title' | 'lost_title' | 'poach'
+export type Topic = 'agreed' | 'betrayed' | 'sold' | 'caught' | 'asking' | 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built' | 'took_title' | 'lost_title' | 'poach' | 'auction_won' | 'auction_lost'
 
 const LINES: Record<Topic, Record<string, readonly string[]>> = {
   raid: {
@@ -243,6 +243,18 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     premium: ['{pair} dined with us on Thursday. We talked about everything except you.', 'One hears that {pair} is wasted where {pair} is.'],
     fortress: ['We do not hire outsiders. {pair} would be the first.', 'There is a desk by the window with the name {pair} on it already.'],
   },
+  auction_won: {
+    balanced: ['We paid what it was worth. I checked twice.', 'A fair price, fairly won. You should try it.'],
+    price_war: ['I spent money. Me. I need to sit down.', 'Most expensive thing I ever bought, and I own an airline.'],
+    premium: ['Good things go to those who can afford them.', 'You were bidding too? How sweet.'],
+    fortress: ['It was always coming home.', 'Next time, bring a bigger envelope.'],
+  },
+  auction_lost: {
+    balanced: ['Our model said nobody would go that high. We are replacing the model.', 'Congratulations. I hope it was worth it. I have a chart that says otherwise.'],
+    price_war: ['You overpaid! Tell me you overpaid.', 'I would have gone higher, but I was not going to.'],
+    premium: ['I let you have it. That is what I am telling people.', 'Enjoy it. We would have done it with better curtains.'],
+    fortress: ['I will remember this one.', 'You have it. For now.'],
+  },
   recover: {
     balanced: ['We are tightening belts. It will not last.'],
     price_war: ['Fine. Perhaps some of those fares were a little low.'],
@@ -250,7 +262,7 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     fortress: ['Drawbridge up. We will wait this out.'],
   },
 }
-const MOODS: Record<Topic, Mood> = { agreed: 'warm', betrayed: 'cross', sold: 'calm', caught: 'cross', asking: 'calm', raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug', took_title: 'smug', lost_title: 'cross', poach: 'smug' }
+const MOODS: Record<Topic, Mood> = { agreed: 'warm', betrayed: 'cross', sold: 'calm', caught: 'cross', asking: 'calm', raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug', took_title: 'smug', lost_title: 'cross', poach: 'smug', auction_won: 'smug', auction_lost: 'cross' }
 
 export function bossLine(state: Pick<GameState, 'seed' | 'turn'>, airline: Pick<Airline, 'id' | 'name' | 'personality'>, topic: Topic, pair = ''): BossWord {
   const lines = LINES[topic][airline.personality] ?? LINES[topic]['balanced']!

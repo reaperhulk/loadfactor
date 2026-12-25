@@ -1,3 +1,4 @@
+import { getLot } from '../data/auctions'
 import { careerQuarters } from '../engine/encore'
 import { getCity } from '../data/cities'
 import type { GameState } from '../engine'
@@ -21,6 +22,7 @@ export function DeskTimeline({ state, onTab }: { state: GameState; onTab:(page:W
   for(const e of a.team ?? []) { const served=state.turn-e.sinceTurn,review=EXEC_REVIEW_QUARTERS-served%EXEC_REVIEW_QUARTERS,term=EXEC_TERM_QUARTERS-served;entries.push({key:`exec-${e.id}`,in:Math.min(review,term),title:`${execPerson(state,e.id).name} ${term<=review ? 'retires' : 'is due a review'}`,detail:getExecRole(e.role).title,page:'team'}) }
   for(const f of a.fleet) if(f.charter) entries.push({key:`charter-${f.id}`,in:f.charter.untilTurn-state.turn,title:`${shipName(getLivery(),f.id) ?? getAircraftType(f.type).name} is back`,detail:`Charter to ${getCity(f.charter.to).name}`,page:'charters'})
   for(const p of state.world.pacts ?? []) if(p.seat===a.id) entries.push({key:`pact-${p.rival}-${p.kind}`,in:Math.max(0,p.untilTurn-state.turn),title:`${p.kind==='truce' ? 'Truce' : p.kind==='codeshare' ? 'Codeshare' : 'Fare understanding'} ends`,detail:state.airlines[p.rival]!.name,page:'rivals'})
+  for(const l of a.lots ?? []) entries.push({key:`lot-${l.lot}-${l.untilTurn}`,in:Math.max(0,l.untilTurn-state.turn),title:`${getLot(l.lot).name} ends`,detail:'Won at auction',page:'finance'})
   if(a.fuelHedge) entries.push({key:'hedge',in:a.fuelHedge.quartersLeft,title:'Fuel protection ends',detail:'Review exposure before expiry',page:'finance'})
   for(const d of a.deals ?? []) entries.push({key:`deal-${d.offerId}`,in:Math.max(0,d.untilTurn-state.turn),title:d.city ? `${d.city} commitment ends` : 'Fuel contract ends',detail:'Accepted board commitment',page:'desk'})
   const programmes=new Map<number,{city:string;slots:number}[]>()

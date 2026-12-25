@@ -2,6 +2,7 @@
 // from GameEvents in the session (the engine stays presentation-free) and
 // auto-dismiss; animations respect prefers-reduced-motion via CSS.
 
+import { getLot } from '../data/auctions'
 import { getTitle } from '../data/titles'
 import { AIRPORT_LOTS } from '../data/airports'
 import { SKILL_NAMES } from '../data/executives'
@@ -215,6 +216,16 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
         break
       case 'charter_done':
         if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🧳', text: `Back from ${getCity(e.charter.to).name}: ${shipName(getLivery(), e.aircraftId) ?? 'an aircraft'} is free again` })
+        break
+      case 'lot_posted':
+        out.push({ kind: 'event', icon: '🔨', text: `Up for auction: ${getLot(e.lot).name}` })
+        break
+      case 'bid_placed':
+        if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '✉️', text: e.amountK ? `Your bid is sealed: ${money(e.amountK)}` : 'You took your envelope back' })
+        break
+      case 'lot_sold':
+        if (e.winner === viewSeat()) out.push({ kind: 'victory', icon: '🔨', text: `Sold to you: ${getLot(e.lot).name}, for ${money(e.bids[0]!.amountK)}` })
+        else if (e.winner !== null && state) out.push({ kind: 'event', icon: '🔨', text: `${getLot(e.lot).name} goes to ${state.airlines[e.winner]!.name} for ${money(e.bids[0]!.amountK)}` })
         break
       case 'title_won': {
         // The first year hands out several at once, so say them in one breath.

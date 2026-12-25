@@ -1,0 +1,18 @@
+.auction-top { display: grid; grid-template-columns: 148px minmax(0, 1fr); gap: 18px; align-items: center; margin-bottom: 12px; }
+.auction-top .lot-art { width: 100%; height: auto; border-radius: 10px; display: block; }
+.game-shell .auction-top p { margin: 8px 0 0; line-height: 1.45; }
+.auction-room { display: flex; flex-wrap: wrap; gap: 10px 22px; margin: 14px 0; padding: 0; list-style: none; }
+.auction-room li { display: flex; align-items: center; gap: 9px; } .game-shell .auction-room small { display: block; color: var(--dim); }
+.auction-bid { display: grid; gap: 8px; padding: 14px; border-radius: 10px; background: #0003; }
+.auction-bid label { display: flex; justify-content: space-between; align-items: baseline; } .auction-bid label strong { font: 600 1.5rem/1 Georgia, 'Times New Roman', serif; }
+.auction-bid input { width: 100%; min-height: 32px; accent-color: var(--accent); } .game-shell .auction-bid .hint { margin: 0; } .auction-bid button { justify-self: start; min-height: 44px; }
+.auction-sealed { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 14px; border-radius: 10px; background: #0003; animation: dilemma-in .35s ease-out; } .game-shell .auction-sealed p { margin: 0; line-height: 1.45; } .auction-sealed .link-btn { min-height: 44px; }
+.envelope { position: relative; width: 62px; height: 40px; border-radius: 3px; background: linear-gradient(28deg, transparent 49%, #cdbf9c 50%, transparent 52%), linear-gradient(-28deg, transparent 49%, #cdbf9c 50%, transparent 52%), #efe6cf; box-shadow: 0 3px 8px #0006; }
+.envelope::after { content: ''; position: absolute; left: 50%; top: 50%; width: 15px; height: 15px; margin: -8px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #d9604f, #98281f); }
+.auction-bids { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+.auction-bids li { display: grid; grid-template-columns: minmax(90px, 150px) minmax(0, 1fr) 74px; align-items: center; gap: 12px; animation: bid-open .45s ease-out both; }
+.auction-bids i { height: 14px; border-radius: 4px; } .auction-bids strong { text-align: right; } .auction-bids .me { font-weight: 600; }
+@keyframes bid-open { from { opacity: 0; transform: translateX(-10px); } }
+.auction-word { display: flex; align-items: center; gap: 12px; margin-top: 14px; } .game-shell .auction-word p { margin: 0; font: italic 1.02rem/1.4 Georgia, 'Times New Roman', serif; } .auction-word small { display: block; font: 400 .84rem/1.4 var(--font, inherit); }
+[data-motion=reduced] :is(.auction-bids li, .auction-sealed) { animation: none; }
+@media (max-width: 700px) { .auction-top { grid-template-columns: 92px minmax(0, 1fr); gap: 12px; align-items: start; } .auction-sealed { grid-template-columns: auto minmax(0, 1fr); } .auction-sealed .link-btn { grid-column: 1 / -1; justify-self: start; } .auction-bids li { grid-template-columns: 92px minmax(0, 1fr) 66px; gap: 8px; } }

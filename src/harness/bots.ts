@@ -27,6 +27,8 @@ import {
   yieldCommands,
   type PolicyDials,
 } from '../engine/policy'
+import { getLot } from '../data/auctions'
+import { lotQuarters, lotWorth } from '../engine/auctions'
 import { getScenario } from '../data/scenarios'
 import type { Command, GameState } from '../engine/types'
 
@@ -154,12 +156,21 @@ function greedyCommands(state: GameState, doctrine?: ReturnType<typeof dialsFor>
   return commands
 }
 
+// Rules 18: a competent operator goes to the auction too, with a sober bid.
+function auctionBid(state: GameState): Command[] {
+  const airline = state.airlines[0]!
+  if (!state.auction) return []
+  const worth = lotWorth(airline, getLot(state.auction.lot), state.auction.payK) * lotQuarters(state)
+  const amountK = Math.min(Math.floor(worth * 0.7), Math.floor(airline.cash / 4))
+  return amountK >= state.auction.reserveK ? [{ type: 'place_bid', amountK }] : []
+}
+
 export function botCommands(state: GameState, bot: BotName): Command[] {
   if (bot === 'naive') return naiveCommands(state)
   const doctrine = bot==='premium' ? {dials:{...GREEDY_DIALS,fareLevel:1,fareFloor:0,serviceLevel:3,marketing:2},cabin:3}
     : bot==='budget' ? {dials:{...GREEDY_DIALS,fareLevel:-1,fareFloor:-2,serviceLevel:1,marketing:0,expandMinDemand:350},cabin:1}
     : bot==='connector' ? {dials:{...GREEDY_DIALS,connectionFocus:true,expandMinDemand:180,marketing:2},cabin:2} : undefined
-  const commands = greedyCommands(state,doctrine)
+  const commands = [...greedyCommands(state,doctrine), ...auctionBid(state)]
   if (bot !== 'cautious') return commands
   const airline = state.airlines[0]!
   const buffer = Math.max(12000, (airline.history.at(-1)?.costs ?? 0) * 2)

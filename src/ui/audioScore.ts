@@ -245,6 +245,8 @@ const CUES: Record<string, (at: number) => void> = {
   ring: (at) => { for (const start of [0, 0.42]) for (let i = 0; i < 7; i++) tone(i % 2 ? 1320 : 1108, at + start + i * 0.04, 0.05, 0.028, 'triangle', 'effects') },
   // A spray gun across a panel.
   spray: (at) => burst(at, 0.42, 0.045, 5200, 7000, 0.9, 'effects', 0.06),
+  // Two knocks of a gavel, and the room it is in.
+  gavel: (at) => { for (const [d, v] of [[0, 1], [0.19, 0.8]] as const) { tone(196, at + d, 0.09, 0.22 * v, 'triangle', 'effects'); tone(392, at + d, 0.05, 0.08 * v, 'sine', 'effects'); burst(at + d, 0.04, 0.12 * v, 1400, 600, 1.2, 'effects', 0.001) } },
   // Ink on a signed contract.
   stamp: (at) => { tone(82, at, 0.14, 0.2, 'sine', 'effects'); burst(at, 0.05, 0.1, 500, 260, 0.9, 'effects', 0.001); burst(at + 0.22, 0.05, 0.02, 1800, 1400, 1, 'effects', 0.004) },
 }

@@ -5,6 +5,7 @@ import { careerQuarters } from './encore'
 import { getProject, PROJECTS, type ProjectDef, type ProjectEffect, type ProjectId } from '../data/projects'
 import { BASE_DEMAND_BP } from '../data/constants'
 import { RIVALRY } from '../data/rivalry'
+import { lotBp } from './auctions'
 import { execValue } from './executives'
 import { inflationBp } from './market'
 import { yearOf } from './queries'
@@ -50,10 +51,10 @@ export function projectDemandBp(state: GameState, sellers: Iterable<number>, fro
   for (const id of sellers) {
     const airline = state.airlines[id]!
     const helped = state.rivalry && airline.controller === 'player' ? RIVALRY[state.rivalry].playerDemandBp : 0
-    if (!airline.projects && !airline.bases && !airline.team && !helped) continue
+    if (!airline.projects && !airline.bases && !airline.team && !airline.lots && !helped) continue
     // A second base is a home too: locals who prefer it, and the terminal's trade.
     const based = airline.bases?.some((b) => b.opensTurn <= state.turn && (b.city === from || b.city === to)) ?? false
-    best = Math.max(best, helped + valueOf(airline, 'demand') + execValue(airline, 'sales') + (based ? BASE_DEMAND_BP : 0) + (from === airline.hq || to === airline.hq || based ? valueOf(airline, 'homeDemand') : 0))
+    best = Math.max(best, helped + valueOf(airline, 'demand') + execValue(airline, 'sales') + lotBp(state, airline, 'everywhere') + (based ? BASE_DEMAND_BP : 0) + (from === airline.hq || to === airline.hq || based ? valueOf(airline, 'homeDemand') : 0))
   }
   // Rules 13: routes no player flies, on a setting other than standard.
   if (state.rivalry && ![...sellers].some((id) => state.airlines[id]!.controller === 'player')) best += RIVALRY[state.rivalry].rivalDemandBp

@@ -38,12 +38,15 @@ describe('current rules balance across independent seeds and operating styles', 
 // connector 5, premium 3 (rules 5 on the review probe: budget well ahead,
 // the reference bot winning 1 Jet Age seed in 8). The bars leave room for
 // the curve to move a little without letting one doctrine sweep the field.
+// Rules 18 doubled the seeds and kept the bars in proportion: with 8 the gap
+// moved by two on noise alone. Wins out of 16 were greedy 13, connector 11,
+// premium 12, budget 6 under rules 17 and 13, 11, 13, 6 under rules 18.
 describe('the race rewards more than one way to run an airline (rules 6)', () => {
   const DOCTRINES: BotName[] = ['greedy', 'budget', 'premium', 'connector']
   const wins = new Map<BotName, number>()
   for (const bot of DOCTRINES) {
     let count = 0
-    for (const scenario of ['jet_age', 'oil_crisis']) for (let i = 0; i < 4; i++) {
+    for (const scenario of ['jet_age', 'oil_crisis']) for (let i = 0; i < 8; i++) {
       const quarters = ALL_SCENARIOS.find((s) => s.id === scenario)!.quarters
       if (runCareer(scenario, `balance-v6-${i}`, bot, quarters).summary.phase === 'won') count++
     }
@@ -51,12 +54,12 @@ describe('the race rewards more than one way to run an airline (rules 6)', () =>
   }
 
   it('the reference bot wins most seeds', () => {
-    expect(wins.get('greedy')!).toBeGreaterThanOrEqual(5)
+    expect(wins.get('greedy')!).toBeGreaterThanOrEqual(10)
   })
 
   it('every mainstream doctrine wins some seeds, and none runs away from the rest', () => {
-    for (const bot of DOCTRINES) expect(wins.get(bot)!, `${bot} wins`).toBeGreaterThanOrEqual(2)
+    for (const bot of DOCTRINES) expect(wins.get(bot)!, `${bot} wins`).toBeGreaterThanOrEqual(4)
     const counts = [...wins.values()]
-    expect(Math.max(...counts) - Math.min(...counts), JSON.stringify(Object.fromEntries(wins))).toBeLessThanOrEqual(4)
+    expect(Math.max(...counts) - Math.min(...counts), JSON.stringify(Object.fromEntries(wins))).toBeLessThanOrEqual(8)
   })
 })

@@ -7,6 +7,7 @@ import { getScenario } from '../data/scenarios'
 import { fareFor, inflationBp, pairWeeklyDemand, routeSpoolBp, segmentServiceYieldBp, serviceYieldBp, type RouteAcc } from './market'
 import { reputationAppealBp } from './queries'
 import { projectDemandBp } from './projects'
+import { homeFareBp } from './auctions'
 import { codeshareDemandBp, pactYieldBp } from './pacts'
 import { dealAppealBp, promotionDemandBp } from './offers'
 import type { GameState } from './types'
@@ -83,7 +84,7 @@ export function resolveItineraries(state: GameState, legs: RouteAcc[], periodWee
   const v9 = (state.rulesVersion ?? 1) >= 9
   const legFare=(leg:RouteAcc)=>Math.floor(ticket(leg)*serviceYieldBp(state,leg.route.serviceLevel)/10000)
   // Rules 9: an understanding on fares pays on the pairs both parties fly.
-  const understood=new Map(v9 && state.world.pacts?.length ? legs.map(leg=>[leg,pactYieldBp(state,leg.airlineIdx,leg.route.from,leg.route.to)] as const).filter(([,bp])=>bp!==10000) : [])
+  const understood=new Map(v9 && (state.world.pacts?.length || state.airlines.some(a=>a.lots)) ? legs.map(leg=>[leg,pactYieldBp(state,leg.airlineIdx,leg.route.from,leg.route.to)+homeFareBp(state,leg.airlineIdx,leg.route.from,leg.route.to)] as const).filter(([,bp])=>bp!==10000) : [])
   const fares=legs.map(leg=>Math.floor(ticket(leg)*leg.yieldBp/10000))
   const v6 = (state.rulesVersion ?? 1) >= 6
   const v7 = (state.rulesVersion ?? 1) >= 7

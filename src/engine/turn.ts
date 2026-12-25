@@ -51,6 +51,7 @@ import { eventOffers, expireOffersAndDeals, launchOffers, launchSlips, maybeOffe
 import { deriveFootholds } from './newGame'
 import { openBases } from './bases'
 import { airportIncome, closeAirportBooks } from './airports'
+import { runAuctions } from './auctions'
 import { endCharters } from './charters'
 import { postDilemmas } from './dilemmas'
 import { judgeTitles } from './titles'
@@ -90,6 +91,7 @@ function liquidate(airline: Airline): void {
   delete airline.projects
   delete airline.bases
   delete airline.standing
+  delete airline.lots
   airline.cash = 0
 }
 
@@ -397,7 +399,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       continue
     }
     const t = totals[airline.id]!
-    const { revenue, costs, profit, debtPayment, breakdown, projectIncome, airportIncome: dividend, charterIncome, titleIncome } = recurringFinancials(state, airline, { ...t, airports: dividends[airline.id]! })
+    const { revenue, costs, profit, debtPayment, breakdown, projectIncome, airportIncome: dividend, charterIncome, titleIncome, lotIncome } = recurringFinancials(state, airline, { ...t, airports: dividends[airline.id]! })
     for (const loan of airline.loans) {
       loan.principal -= Math.min(loan.principal, Math.max(100, Math.floor((loan.principal * LOAN_AMORT_BP) / 10000)))
     }
@@ -470,6 +472,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       ...(getScenario(state.scenario).objective.kind === 'distance' ? { pkmM: passengerKmM(airline.routes) } : {}),
       ...(projectIncome > 0 ? { projectIncome } : {}),
       ...(charterIncome > 0 ? { charterIncome } : {}),
+      ...(lotIncome > 0 ? { lotIncome } : {}),
       ...(titleIncome > 0 ? { titleIncome } : {}),
       ...(dividend > 0 ? { airportIncome: dividend } : {}),
       ...(t.operations ? { operations: t.operations } : {}),
@@ -612,6 +615,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   openBases(state, state.turn + 1, events)
   reviewTeams(state, state.turn + 1, events)
   poachTeams(state, state.turn + 1, events, outlook)
+  runAuctions(state, state.turn + 1, events, outlook)
   endCharters(state, state.turn + 1, events)
   postDilemmas(state, state.turn + 1, events)
   state.turn++
