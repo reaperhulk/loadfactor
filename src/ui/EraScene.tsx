@@ -1,6 +1,7 @@
 // Poster art for the campaign: one skyline per era, drawn from flat shapes in
 // the same style as the departure and destination posters. Pure decoration —
 // the card's text says everything the picture does.
+import { useId } from 'react'
 
 interface Poster {
   sky: readonly [string, string, string]
@@ -57,6 +58,14 @@ const POSTERS: Record<number, Poster> = {
     lights: '#ffe7b0', lightPath: 'M134 92h2v4h-2zM146 82h2v4h-2zM159 74h2v5h-2zM172 82h2v4h-2zM184 92h2v4h-2zM92 126h2v2h-2zM230 126h2v2h-2zM290 128h2v2h-2z',
     ground: '#0d3b45', jet: 'twin',
   },
+  // Sydney, 2021: the arch and the sails, first light after a long night.
+  2021: {
+    sky: ['#2a3d6b', '#8a7fb0', '#ffc4a0'], sun: '#fff0cf', sunAt: [66, 104, 28],
+    far: '#6a6a9c', farPath: 'M0 150V138H146V96h7V88h10v10q46-60 92 0V88h10v8h7v42H400V150Z M164 128V106q45-56 90 0v22h-4v-16h-4v16h-4v-20h-4v20h-4v-24h-4v24h-4v-26h-4v26h-4v-27h-4v27h-4v-27h-4v27h-4v-26h-4v26h-4v-24h-4v24h-4v-20h-4v20h-4v-16h-4v16Z',
+    near: '#2b3360', nearPath: 'M0 150v-12h28v-20h14v-14h12v34h10v-28h16v28h12v-40h4v-10h4v10h4v40h16v10Z M268 150v-13h110v13Z M274 137q2-24 24-34-2 20 2 34Z M290 137q4-34 34-46-4 26 2 46Z M316 137q4-28 30-38-3 22 2 38Z M340 137q4-18 24-26-2 14 3 26Z',
+    lights: '#ffe3b0', lightPath: 'M32 124h2v3h-2zM46 110h2v3h-2zM68 116h2v3h-2zM74 124h2v3h-2zM97 104h2v3h-2zM280 141h4v2h-4zM300 141h4v2h-4zM320 141h4v2h-4zM340 141h4v2h-4z',
+    ground: '#1c2348', jet: 'twin',
+  },
 }
 
 // A jet in silhouette, climbing left to right. Engines tell the eras apart.
@@ -79,9 +88,9 @@ function Jet({ kind, color }: { kind: Poster['jet']; color: string }) {
 }
 
 export function EraScene({ year }: { year: number }) {
-  const p = POSTERS[year]
-  if (!p) return null
-  const id = `era-sky-${year}`
+  // A mandate that starts between eras borrows the picture of the one it is in.
+  const era = Math.max(1960, ...Object.keys(POSTERS).map(Number).filter((y) => y <= year)), p = POSTERS[era]!
+  const id = useId()
   const [cx, cy, r] = p.sunAt
   return (
     <div className="era-scene" aria-hidden="true">
@@ -95,9 +104,9 @@ export function EraScene({ year }: { year: number }) {
         </defs>
         <path fill={`url(#${id})`} d="M0 0H400V150H0Z" />
         <circle cx={cx} cy={cy} r={r} fill={p.sun} />
-        {year === 1985 && <path fill={p.sky[1]} d="M210 104h104v3H210zM210 113h104v4H210zM210 123h104v5H210z" />}
+        {era === 1985 && <path fill={p.sky[1]} d="M210 104h104v3H210zM210 113h104v4H210zM210 123h104v5H210z" />}
         <path fill="#fff" opacity=".16" d="M18 34l110-3 34 3zM210 26l124-3 40 3zM60 50l90-2 26 2z" />
-        <path fill={p.far} d={p.farPath} />
+        <path fill={p.far} fillRule="evenodd" d={p.farPath} />
         <path fill={p.near} d={p.nearPath} />
         <path fill={p.lights} d={p.lightPath} />
         <path fill={p.ground} d="M0 142H400V150H0Z" />

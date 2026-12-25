@@ -3,7 +3,7 @@
 // unlock flags in localStorage. Presentation-only; the engine knows nothing.
 
 import { distanceKm, getCity, pairKey } from '../data/cities'
-import { getAircraftType, isWidebodyAircraft } from '../data/aircraft'
+import { getAircraftType, isSupersonic, isWidebodyAircraft } from '../data/aircraft'
 import type { GameEvent, GameState } from '../engine'
 import { yearAwards } from './awards'
 import { netWorth, objectiveScore, quarterOf, slotCities, yearOf } from '../engine/queries'
@@ -56,9 +56,9 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
   {
     id: 'concorde_club',
     icon: '🚀',
-    name: 'Concorde club',
-    desc: 'Put a Concorde in your fleet',
-    test: (s) => s.airlines[0]!.fleet.some((a) => a.type === 'concorde'),
+    name: 'Faster than sound',
+    desc: 'Put a supersonic aircraft in your fleet',
+    test: (s) => s.airlines[0]!.fleet.some((a) => isSupersonic(a.type)),
   },
   {
     id: 'war_winner',

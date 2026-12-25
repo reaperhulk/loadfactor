@@ -7,6 +7,7 @@ import { RULES_VERSION, rulesOf } from './version'
 import { getAircraftType } from '../data/aircraft'
 import { CITIES, distanceKm, getCity } from '../data/cities'
 import { AI_MIN_ROUTE_KM } from '../data/constants'
+import { getEventDef } from '../data/events'
 import { getScenario, type AirlineSetup } from '../data/scenarios'
 import { deriveStream } from './rng'
 import type { Airline, GameState } from './types'
@@ -119,7 +120,7 @@ export function newGame(
     world: {
       economyBp: 10000,
       fuelBp: rulesVersion >= 2 ? (scenario.startingFuelBp ?? 10000) : 10000,
-      events: [],
+      events: (scenario.startingEvents ?? []).map((id) => ({ id, quartersLeft: getEventDef(id).durationQuarters, city: null, region: null })),
       usedMarket: [],
       indexHistory: [],
       offers: [],

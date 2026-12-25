@@ -41,7 +41,7 @@ import {
 import { fnv1a, nextInt } from './rng'
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { inflationBp, resolveMarket } from './market'
-import { resaleValue, totalDebt } from './queries'
+import { passengerKmM, resaleValue, totalDebt } from './queries'
 import { expansionEvents, openFundedTerminals, resolveSlotRequests, slotsRemaining } from './slots'
 import { isGrounded, netWorth, objectiveQualified, objectiveBeats, objectiveMet, objectiveScore, objectiveScoreAt, yearOf } from './queries'
 import { eventOffers, expireOffersAndDeals, launchOffers, launchSlips, maybeOfferDeal } from './offers'
@@ -454,6 +454,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       capacity: t.capacity,
       netWorth: netWorth(airline),
       breakdown,
+      ...(getScenario(state.scenario).objective.kind === 'distance' ? { pkmM: passengerKmM(airline.routes) } : {}),
       ...(projectIncome > 0 ? { projectIncome } : {}),
       ...(t.operations ? { operations: t.operations } : {}),
     })

@@ -3,7 +3,7 @@ import { getAircraftType } from '../data/aircraft'
 import { getScenario } from '../data/scenarios'
 import { CONNECT_DETOUR_MAX_BP, MIN_ROUTE_KM } from '../data/constants'
 import { baseFare, estimateAircraftQuarterCost, pairWeeklyDemand, seasonalBp } from './market'
-import { cabinSeats, isGrounded, networkCities, roundTripsPerWeek, slotsFree } from './queries'
+import { cabinSeats, isGrounded, networkCities, passengerKmM, roundTripsPerWeek, slotsFree } from './queries'
 import { nextExpansion, slotsRemaining } from './slots'
 import { createForecastPlanner } from './forecast'
 import { barredBy } from './pacts'
@@ -19,6 +19,7 @@ export function objectiveForecastValue(state: GameState, seat: number, forecast:
   if (kind === 'profit' || kind === 'netWorth') return forecast.profit
   if (kind === 'pax') return forecast.routes.reduce((n, r) => n + r.lastPax, 0)
   if (kind === 'transfer') return forecast.routes.reduce((n, r) => n + r.lastTransferPax, 0)
+  if (kind === 'distance') return passengerKmM(forecast.routes)
   const history = state.airlines[seat]!.history
   const pax = history.reduce((n, q) => n + q.pax, 0) + forecast.routes.reduce((n, r) => n + r.lastPax, 0)
   const capacity = history.reduce((n, q) => n + (q.capacity ?? 0), 0) + forecast.routes.reduce((n, r) => n + r.lastCapacity, 0)

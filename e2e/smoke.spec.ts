@@ -1137,6 +1137,9 @@ test('the harness replays deterministically', async ({ page }) => {
 test('M2 tools: daily challenge, leasing, used market, fuel hedge', async ({ page }) => {
   await page.goto('/')
   await page.getByTestId('start-daily').click()
+  await expect(page.getByTestId('date')).toBeVisible()
+  expect(await page.evaluate(() => window.__harness.getState()!.seed)).toMatch(/^daily-\d{4}-\d\d-\d\d$/)
+  await page.evaluate(() => window.__harness.newGame('jet_age', 'm2-tools'))
   await expect(page.getByTestId('date')).toHaveText('1960 Q1')
   // Lease from the shop: no capex, delivers next quarter.
   await openPanel(page, 'catalog')

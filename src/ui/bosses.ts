@@ -50,6 +50,9 @@ const FOUNDERS: Record<string, readonly [string, number, number, number, boolean
   EuroConnect: ['Greta Lindqvist', 0, 4, 6, true, 0],
   'Vega Blue': ['Chip Navarro', 2, 2, 3, false, 0],
   'Archipelago Air': ['Farid Iskandar', 3, 0, 0, false, 1],
+  'Falcon Gulf': ['Hessa Al-Mazrouei', 2, 0, 6, false, 0],
+  'Great Lakes Air': ['Walt Brannigan', 0, 5, 2, true, 1],
+  'Indus Blue': ['Vikram Rathore', 3, 0, 1, false, 2],
   'Kaiser Luft': ['Ottilie Brandt', 0, 7, 5, true, 0],
 }
 

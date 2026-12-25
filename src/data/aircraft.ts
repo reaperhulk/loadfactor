@@ -400,6 +400,54 @@ export const AIRCRAFT: readonly AircraftType[] = [
     availableTo: 2035,
     since: 10,
   },
+  {
+    // An ocean in a single aisle: thin long routes without a widebody to fill.
+    id: 'a321xlr',
+    name: 'Airbus A321XLR',
+    seats: 215,
+    rangeKm: 8700,
+    speedKmh: 840,
+    turnaroundMin: 45,
+    price: 29000,
+    fuelPerKm: 4,
+    maintBase: 150,
+    deliveryQuarters: 2,
+    availableFrom: 2024,
+    availableTo: 2045,
+    since: 10,
+  },
+  {
+    id: 'b777_9',
+    name: 'Boeing 777-9',
+    seats: 425,
+    rangeKm: 13500,
+    speedKmh: 905,
+    turnaroundMin: 85,
+    price: 76000,
+    fuelPerKm: 7,
+    maintBase: 370,
+    deliveryQuarters: 4,
+    availableFrom: 2027,
+    availableTo: 2045,
+    since: 10,
+  },
+  {
+    // Supersonic again, for the airline that has always wanted to be early.
+    // The type may never fly in our world. It does in this one.
+    id: 'overture',
+    name: 'Boom Overture',
+    seats: 80,
+    rangeKm: 7800,
+    speedKmh: 1800,
+    turnaroundMin: 70,
+    price: 60000,
+    fuelPerKm: 9,
+    maintBase: 330,
+    deliveryQuarters: 4,
+    availableFrom: 2031,
+    availableTo: 2045,
+    since: 10,
+  },
 ]
 
 const byId = new Map(AIRCRAFT.map((a) => [a.id, a]))
@@ -437,7 +485,9 @@ export function aircraftFamily(type: string): string {
   return getAircraftType(type).name
 }
 
-const WIDEBODIES = new Set(['b747_100', 'b747_200', 'b747_400', 'dc10_30', 'b767', 'md11', 'a340', 'a330', 'a350', 'a380', 'b777', 'b777_300', 'b787'])
+const WIDEBODIES = new Set(['b747_100', 'b747_200', 'b747_400', 'dc10_30', 'b767', 'md11', 'a340', 'a330', 'a350', 'a380', 'b777', 'b777_300', 'b777_9', 'b787'])
+
+export const isSupersonic = (type: string): boolean => type === 'concorde' || type === 'overture'
 
 // Visual airframe class is independent of the catalog's gameplay seat counts.
 export function isWidebodyAircraft(type: string): boolean {

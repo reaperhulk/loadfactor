@@ -83,6 +83,7 @@ h1 {
 .scenario-era-1985 { --era-card: #d6a45c; }
 .scenario-era-1995 { --era-card: #63c6e0; }
 .scenario-era-2005 { --era-card: #59d6c4; }
+.scenario-era-2021 { --era-card: #a99be0; }
 
 header {
   display: flex;

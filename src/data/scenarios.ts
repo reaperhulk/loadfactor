@@ -12,14 +12,15 @@ export interface AirlineSetup {
   personality?: RivalPersonality // rivals only; defaults to 'balanced'
 }
 
-// What an era actually asks of you (PLAN.md §2.4). Five scenarios that all
-// score net worth are five copies of one game; each era now names its own
+// What an era actually asks of you (PLAN.md §2.4). Six scenarios that all
+// score net worth are six copies of one game; each era now names its own
 // measure of a great airline, so the optimal play differs era to era.
 export type ObjectiveKind =
   | 'netWorth' // classic: build the most valuable airline
   | 'profit' // cumulative profit — who actually made money through the era
   | 'pax' // cumulative passengers flown — the fight for the flying public
   | 'transfer' // cumulative connecting passengers — the megahub game
+  | 'distance' // cumulative passenger-kilometres, in millions — how far you took them
   | 'loadFactor' // seats actually filled across the era — the efficiency war
 
 export interface ScenarioObjective {
@@ -52,6 +53,7 @@ export interface Scenario {
   startingAgeQuarters?: number
   startingDebtK?: number
   startingFuelBp?: number
+  startingEvents?: readonly string[] // global world events already running on day one
   id: string
   name: string
   description: string
@@ -377,6 +379,69 @@ export const SCENARIOS: readonly Scenario[] = [
     },
     eventWeightMult: { travel_slump: 3, oil_shock: 2, alliance_boom: 2, boom: 0.75 },
   },
+  {
+    id: 'long_way_back',
+    name: 'The Long Way Back',
+    description:
+      'Sydney, 2021. The world stopped flying and is only now remembering how. ' +
+      'Everywhere is far from here, and the new twins can reach all of it. ' +
+      'Finish 2036 having carried people further than anyone.',
+    startYear: 2021,
+    quarters: 60,
+    player: {
+      name: 'Southern Cross',
+      hq: 'SYD',
+      cash: 60000,
+      hqSlots: 8,
+      extraSlots: { MEL: 2, AKL: 2, SIN: 4 },
+      starterFleet: ['a320neo', 'b787'],
+    },
+    rivals: [
+      {
+        name: 'Falcon Gulf',
+        hq: 'DXB',
+        cash: 42000,
+        hqSlots: 8,
+        extraSlots: { BOM: 2, LHR: 2, IST: 2 },
+        starterFleet: ['a320neo', 'b787'],
+        personality: 'premium',
+      },
+      {
+        name: 'Great Lakes Air',
+        hq: 'ORD',
+        cash: 42000,
+        hqSlots: 8,
+        extraSlots: { LAX: 2, MIA: 2, DEN: 2 },
+        starterFleet: ['a320neo', 'a320neo'],
+        personality: 'balanced',
+      },
+      {
+        name: 'Indus Blue',
+        hq: 'DEL',
+        cash: 42000,
+        hqSlots: 8,
+        extraSlots: { BOM: 2, BKK: 2, DXB: 2 },
+        starterFleet: ['a320neo', 'a320neo'],
+        personality: 'price_war',
+      },
+    ],
+    objective: {
+      kind: 'distance',
+      target: 100_000,
+      higherIsBetter: true,
+      label: 'million passenger-km',
+      unit: 'count',
+      blurb: 'One passenger flown 10,000 km counts the same as ten flown 1,000. Carry your passengers further, in total, than any other airline.',
+    },
+    targetNetWorth: 1_000_000,
+    rules: {
+      blurb: 'The great reopening: demand on routes over 4,000 km is 10% higher, and new engines cut your fuel bill 10%.',
+      longHaulDemandBp: 11000,
+      playerFuelBp: 9000,
+    },
+    startingEvents: ['travel_slump'],
+    eventWeightMult: { travel_slump: 0.5, tourism_wave: 3, currency_crisis: 2 },
+  },
 ]
 
 // Focused board mandates: the same engine with a decision-sized horizon.
@@ -422,6 +487,49 @@ export const SHORT_SCENARIOS: readonly Scenario[] = [
       blurb: 'Carry 1.2M connecting boardings and retain at least three active routes.' },
     objectiveV7: { target: 2800000, blurb: 'Carry 2.8M connecting boardings and retain at least three active routes.' },
     targetNetWorth: 350000,
+  },
+  {
+    ...SCENARIOS[1]!, id: 'supersonic', name: 'Faster Than the Sun', short: true,
+    description: 'Paris, 1976. Two Concordes, a champagne budget and a fuel bill to match. Make speed pay.',
+    startYear: 1976, quarters: 20,
+    player: { name: 'Ligne Azur', hq: 'CDG', hqSlots: 8, cash: 60000, extraSlots: { JFK: 4, MIA: 2, DKR: 2 }, starterFleet: ['concorde', 'concorde', 'b727'] },
+    objective: { kind: 'profit', target: 100000, higherIsBetter: true, label: 'cumulative profit', unit: 'money', minimumLongHaul: 1,
+      blurb: 'Earn $100M cumulative profit and finish with an active route of at least 4,500km.' },
+    targetNetWorth: 250000,
+  },
+  {
+    ...SCENARIOS[2]!, id: 'island_time', name: 'Island Time', short: true,
+    description: 'Manila, 1985. Short runways, full moons and an awful lot of sea. Tie the islands together before the big carriers notice.',
+    quarters: 20,
+    player: { name: 'Lagoon Airways', hq: 'MNL', hqSlots: 7, cash: 30000, extraSlots: { HKG: 2, SGN: 2, TPE: 2, DPS: 2 }, starterFleet: ['b737_200', 'b737_200', 'b737_200'] },
+    rivals: [
+      { name: 'Harbour Dragon', hq: 'HKG', cash: 22000, hqSlots: 8, extraSlots: { TPE: 2, SEL: 2, SHA: 2 }, starterFleet: ['b737_200', 'b737_200'], personality: 'premium' },
+      { name: 'Siam Orchid', hq: 'BKK', cash: 22000, hqSlots: 8, extraSlots: { SIN: 2, RGN: 2, CGK: 2 }, starterFleet: ['b737_200', 'b737_200'], personality: 'balanced' },
+      { name: 'Straits Wing', hq: 'KUL', cash: 22000, hqSlots: 8, extraSlots: { SGN: 2, CGK: 2, DPS: 2 }, starterFleet: ['b737_200', 'b737_200'], personality: 'price_war' },
+    ],
+    objective: { kind: 'pax', target: 1600000, higherIsBetter: true, label: 'passengers carried', unit: 'count', minimumRoutes: 6,
+      blurb: 'Carry 1.6M passengers and finish with at least six active routes.' },
+    targetNetWorth: 250000,
+  },
+  {
+    ...SCENARIOS[4]!, id: 'full_house', name: 'Full House', short: true,
+    description: 'Las Vegas, 2005. Three discounters, one desert and nobody willing to fly an empty seat.',
+    quarters: 16,
+    player: { name: 'Jackpot Jet', hq: 'LAS', hqSlots: 8, cash: 40000, extraSlots: { LAX: 2, DEN: 2, SEA: 2 }, starterFleet: ['a320', 'a320'] },
+    rivals: [{ ...SCENARIOS[4]!.rivals[0]!, hq: 'ATL', extraSlots: { MCO: 2, IAH: 2, BOS: 2 } }, ...SCENARIOS[4]!.rivals.slice(1)],
+    objective: { kind: 'loadFactor', target: 8000, higherIsBetter: true, label: 'lifetime load factor', unit: 'rate', minimumPax: 750000, minimumRoutes: 3,
+      blurb: 'Sell 80% of every seat you fly, carry 750,000 passengers and keep three active routes.' },
+    targetNetWorth: 250000,
+  },
+  {
+    ...SCENARIOS[5]!, id: 'queen_of_the_skies', name: 'Queen of the Skies', short: true,
+    description: 'Los Angeles, 2021. You bought two retired jumbos for a song. Now show the world why everyone looked up.',
+    quarters: 20,
+    player: { name: 'Second Wind', hq: 'LAX', hqSlots: 8, cash: 40000, extraSlots: { JFK: 2, HNL: 2, HND: 2 }, starterFleet: ['b747_400', 'b747_400'] },
+    startingAgeQuarters: 48,
+    objective: { kind: 'distance', target: 19000, higherIsBetter: true, label: 'million passenger-km', unit: 'count', minimumLongHaul: 1,
+      blurb: 'Carry 19 billion passenger-kilometres and finish with an active route of at least 4,500km.' },
+    targetNetWorth: 300000,
   },
 ]
 export const ALL_SCENARIOS = [...SCENARIOS, ...SHORT_SCENARIOS]

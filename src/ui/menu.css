@@ -40,10 +40,17 @@
 .scenario-era:hover .era-jet { transform: translate(34px, 0); }
 .scenario-best { color: var(--pos); font-size: .85rem; }
 .menu .short-scenarios { margin-top: 34px; }
-.menu .short-scenarios .scenario-card { display: flex; flex-direction: column; align-items: flex-start; }
+.menu .short-scenarios .era-scene { margin: -16px -18px 14px; width: calc(100% + 36px); }
+.menu .short-scenarios .scenario-card { overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; }
 .menu .short-scenarios .scenario-card > button { margin-top: auto; }
-.menu .daily-card { display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 14px; border: 1px dashed #7fb6c680; border-radius: 12px; padding: 22px; background: radial-gradient(circle at 80% 10%, #2a5a6b, #14303c 65%); }
+.menu .daily-card { display: flex; align-items: center; flex-wrap: wrap; gap: 14px 26px; max-width: 1320px; margin: 24px auto; border: 1px dashed #7fb6c680; border-radius: 12px; padding: 20px 22px; background: radial-gradient(circle at 80% 10%, #2a5a6b, #14303c 65%); }
 .menu .daily-card h2 { margin: 0; font-size: 1.45rem; } .menu .daily-card p { margin: 4px 0; }
+.daily-brief { flex: 1 1 320px; } .daily-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.daily-week { display: flex; flex-wrap: wrap; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.daily-week li { display: grid; justify-items: center; align-content: start; gap: 4px; width: 32px; font-size: .75rem; color: var(--dim); }
+.daily-week i { display: grid; place-items: center; width: 26px; height: 26px; border: 1px dashed #7fb6c680; border-radius: 50%; font-style: normal; color: var(--fg); }
+.daily-week .flown i { border-style: solid; background: #ffffff1a; } .daily-week .today span { color: #ebc588; font-weight: 700; }
+.daily-week .daily-streak { flex-basis: 100%; width: auto; justify-items: start; color: #ebc588; font-size: .85rem; }
 .daily-dial { display: grid; justify-items: center; min-width: 92px; padding: 8px 14px; border-radius: 8px; background: #f7ecd2; color: #17303b; border-top: 8px solid #d87457; }
 .daily-dial strong { font: 700 2.2rem/1 Georgia, 'Times New Roman', serif; } .daily-dial span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
 @media (max-width: 560px) {

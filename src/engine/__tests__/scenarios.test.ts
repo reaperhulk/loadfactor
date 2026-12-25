@@ -6,9 +6,10 @@ import { describe, expect, it } from 'vitest'
 import { typesOnSale } from '../../data/aircraft'
 import { RULES_VERSION } from '../version'
 import { HEDGE_PREMIUM_PER_AIRCRAFT } from '../../data/constants'
+import { distanceKm } from '../../data/cities'
 import { SCENARIOS } from '../../data/scenarios'
 import { runCareer } from '../../harness/simulate'
-import { applyCommand, newGame } from '../index'
+import { applyCommand, endQuarter, newGame } from '../index'
 import { netWorth, objectiveScore } from '../queries'
 
 describe('scenario smoke', () => {
@@ -66,7 +67,7 @@ describe('era objectives (F3)', () => {
 
   it('every scenario names a distinct, scoreable objective', () => {
     const kinds = SCENARIOS.map((s) => s.objective.kind)
-    expect(new Set(kinds).size, 'five eras, five different questions').toBe(SCENARIOS.length)
+    expect(new Set(kinds).size, 'six eras, six different questions').toBe(SCENARIOS.length)
     for (const s of SCENARIOS) {
       expect(s.objective.target, `${s.id}: has a bar`).toBeGreaterThan(0)
       expect(s.objective.blurb.length, `${s.id}: tells the player how to win`).toBeGreaterThan(20)
@@ -94,6 +95,19 @@ describe('era objectives (F3)', () => {
     expect(objectiveScore(a, 'loadFactor')).toBe(3750)
     // Net worth is a balance-sheet reading, not a sum over history.
     expect(objectiveScore(a, 'netWorth')).toBe(netWorth(a))
+  })
+
+  it('counts passenger-kilometres, only where they are the objective', () => {
+    const open = (s: ReturnType<typeof newGame>, to: string) => applyCommand(s, { type: 'open_route', from: s.airlines[0]!.hq, to, aircraftId: s.airlines[0]!.fleet[1]!.id, frequency: 1 }).state
+    const flown = endQuarter(open(newGame('long_way_back', 'pkm'), 'SIN')).state, me = flown.airlines[0]!
+    expect(me.routes[0]!.lastPax).toBeGreaterThan(0)
+    expect(objectiveScore(me, 'distance')).toBe(Math.floor((me.routes[0]!.lastPax * distanceKm('SYD', 'SIN')) / 1_000_000))
+    expect(endQuarter(newGame('jet_age', 'pkm')).state.airlines[0]!.history[0]).not.toHaveProperty('pkmM')
+  })
+
+  it('the Long Way Back opens with the world still grounded', () => {
+    expect(newGame('long_way_back', 'slump').world.events).toEqual([{ id: 'travel_slump', quartersLeft: 4, city: null, region: null }])
+    expect(newGame('lcc_wars', 'slump').world.events).toEqual([])
   })
 
   it('an airline that never flew a seat scores zero load factor rather than dividing by nothing', () => {

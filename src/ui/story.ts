@@ -1,6 +1,6 @@
 // The company history, written from the record. Reads the archive of resolved
 // quarters and the final books; decides nothing and invents nothing.
-import { getAircraftType, isWidebodyAircraft } from '../data/aircraft'
+import { getAircraftType, isSupersonic, isWidebodyAircraft } from '../data/aircraft'
 import { distanceKm, getCity } from '../data/cities'
 import { getProject } from '../data/projects'
 import { getScenario } from '../data/scenarios'
@@ -52,7 +52,7 @@ export function careerStory(state: GameState, archive: readonly StoryQuarter[], 
         // Delivered as the year closes, before anyone else could order it.
         const next = { ...state, turn: turn + 1 }
         if (quarterOf(next) === 1 && getAircraftType(e.aircraftType).availableFrom === yearOf(next) && once('launch')) add(turn, 84, 'good', `First in the world with the ${name}`, 'The launch customer takes delivery')
-        else if (e.aircraftType === 'concorde' && once('concorde')) add(turn, 88, 'good', 'Faster than sound', 'A Concorde joins the fleet')
+        else if (isSupersonic(e.aircraftType) && once('concorde')) add(turn, 88, 'good', 'Faster than sound', `A ${name} joins the fleet`)
         else if (isWidebodyAircraft(e.aircraftType) && once('widebody')) add(turn, 62, 'plain', 'The first widebody', `A ${name} joins the fleet`)
       }
       if (e.type === 'project_opened' && mine(e) && e.stage === 3 && once(e.project)) add(turn, 58, 'good', `The ${getProject(e.project).stages[2]!.name.toLowerCase()} opens`, `The ${getProject(e.project).name.toLowerCase()} is complete`)

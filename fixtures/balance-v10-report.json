@@ -3600,6 +3600,726 @@
     "liveRivals": 3
   },
   {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-0",
+    "bot": "naive",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 13796,
+    "netWorth": 34946,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": -1834,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 53,
+      "proposedActions": 2,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.03333333333333333,
+      "largestQuarter": 1,
+      "actionTypes": 1
+    },
+    "preference": {
+      "business": 9438,
+      "leisure": 9738,
+      "budget": 9738
+    },
+    "score": 6511,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-1",
+    "bot": "naive",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 40495,
+    "netWorth": 61645,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": -1162,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 53,
+      "proposedActions": 2,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.03333333333333333,
+      "largestQuarter": 1,
+      "actionTypes": 1
+    },
+    "preference": {
+      "business": 9480,
+      "leisure": 9780,
+      "budget": 9780
+    },
+    "score": 6557,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-2",
+    "bot": "naive",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 44762,
+    "netWorth": 65912,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": -1341,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 53,
+      "proposedActions": 2,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.03333333333333333,
+      "largestQuarter": 1,
+      "actionTypes": 1
+    },
+    "preference": {
+      "business": 9475,
+      "leisure": 9775,
+      "budget": 9775
+    },
+    "score": 6956,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-3",
+    "bot": "naive",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 22960,
+    "netWorth": 44110,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": 195,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 53,
+      "proposedActions": 2,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.03333333333333333,
+      "largestQuarter": 1,
+      "actionTypes": 1
+    },
+    "preference": {
+      "business": 9411,
+      "leisure": 9711,
+      "budget": 9711
+    },
+    "score": 6590,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-0",
+    "bot": "greedy",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 2615617,
+    "netWorth": 3079697,
+    "routes": 16,
+    "fleet": 17,
+    "quarterlyProfit": 95982,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 319,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 5.316666666666666,
+      "largestQuarter": 15,
+      "actionTypes": 16
+    },
+    "preference": {
+      "business": 9540,
+      "leisure": 9706,
+      "budget": 9647
+    },
+    "score": 94107,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-1",
+    "bot": "greedy",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 3932027,
+    "netWorth": 4427407,
+    "routes": 16,
+    "fleet": 18,
+    "quarterlyProfit": 162247,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 303,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 5.05,
+      "largestQuarter": 16,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9654,
+      "leisure": 9633,
+      "budget": 9307
+    },
+    "score": 105092,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-2",
+    "bot": "greedy",
+    "turn": 60,
+    "phase": "won",
+    "cash": 5200651,
+    "netWorth": 5708451,
+    "routes": 16,
+    "fleet": 18,
+    "quarterlyProfit": 186960,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 261,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.35,
+      "largestQuarter": 11,
+      "actionTypes": 16
+    },
+    "preference": {
+      "business": 9567,
+      "leisure": 9421,
+      "budget": 8831
+    },
+    "score": 128543,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-3",
+    "bot": "greedy",
+    "turn": 60,
+    "phase": "won",
+    "cash": 3809329,
+    "netWorth": 4324329,
+    "routes": 17,
+    "fleet": 18,
+    "quarterlyProfit": 216791,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 311,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 5.183333333333334,
+      "largestQuarter": 18,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9474,
+      "leisure": 9398,
+      "budget": 9017
+    },
+    "score": 113020,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-0",
+    "bot": "cautious",
+    "turn": 60,
+    "phase": "won",
+    "cash": 3488621,
+    "netWorth": 3993391,
+    "routes": 16,
+    "fleet": 17,
+    "quarterlyProfit": 137944,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 292,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4.866666666666666,
+      "largestQuarter": 12,
+      "actionTypes": 16
+    },
+    "preference": {
+      "business": 9522,
+      "leisure": 9516,
+      "budget": 9131
+    },
+    "score": 101515,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-1",
+    "bot": "cautious",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 4160186,
+    "netWorth": 4673626,
+    "routes": 17,
+    "fleet": 17,
+    "quarterlyProfit": 192151,
+    "pacing": {
+      "leadChanges": 4,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 311,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 5.183333333333334,
+      "largestQuarter": 14,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9545,
+      "leisure": 9567,
+      "budget": 9230
+    },
+    "score": 112878,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-2",
+    "bot": "cautious",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 4562165,
+    "netWorth": 5045425,
+    "routes": 16,
+    "fleet": 16,
+    "quarterlyProfit": 189724,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 222,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.7,
+      "largestQuarter": 9,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 9507,
+      "leisure": 9413,
+      "budget": 8878
+    },
+    "score": 115317,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-3",
+    "bot": "cautious",
+    "turn": 60,
+    "phase": "won",
+    "cash": 4222176,
+    "netWorth": 4722926,
+    "routes": 17,
+    "fleet": 17,
+    "quarterlyProfit": 208145,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 248,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.133333333333334,
+      "largestQuarter": 9,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9630,
+      "leisure": 9534,
+      "budget": 9089
+    },
+    "score": 115849,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-0",
+    "bot": "premium",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 1474292,
+    "netWorth": 1863182,
+    "routes": 12,
+    "fleet": 15,
+    "quarterlyProfit": 90306,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 8,
+      "quartersMeasured": 53,
+      "proposedActions": 297,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.95,
+      "largestQuarter": 15,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 10300,
+      "leisure": 9789,
+      "budget": 9191
+    },
+    "score": 48490,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-1",
+    "bot": "premium",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 3054091,
+    "netWorth": 3566631,
+    "routes": 15,
+    "fleet": 19,
+    "quarterlyProfit": 107061,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 26,
+      "quartersMeasured": 53,
+      "proposedActions": 367,
+      "repeatedProposals": 2,
+      "proposalsPerQuarter": 6.116666666666666,
+      "largestQuarter": 15,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9898,
+      "leisure": 9456,
+      "budget": 8773
+    },
+    "score": 74805,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-2",
+    "bot": "premium",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 4305733,
+    "netWorth": 4798953,
+    "routes": 17,
+    "fleet": 17,
+    "quarterlyProfit": 142461,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 42,
+      "quartersMeasured": 53,
+      "proposedActions": 225,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.75,
+      "largestQuarter": 11,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9970,
+      "leisure": 9419,
+      "budget": 8632
+    },
+    "score": 85553,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-3",
+    "bot": "premium",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 3875953,
+    "netWorth": 4397553,
+    "routes": 18,
+    "fleet": 18,
+    "quarterlyProfit": 189405,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 336,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 5.6,
+      "largestQuarter": 13,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9958,
+      "leisure": 9452,
+      "budget": 8724
+    },
+    "score": 87128,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-0",
+    "bot": "budget",
+    "turn": 60,
+    "phase": "won",
+    "cash": 2759356,
+    "netWorth": 3197846,
+    "routes": 11,
+    "fleet": 19,
+    "quarterlyProfit": 103990,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 272,
+      "repeatedProposals": 7,
+      "proposalsPerQuarter": 4.533333333333333,
+      "largestQuarter": 11,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 9756,
+      "leisure": 9837,
+      "budget": 10007
+    },
+    "score": 102599,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-1",
+    "bot": "budget",
+    "turn": 60,
+    "phase": "won",
+    "cash": 5029453,
+    "netWorth": 5565273,
+    "routes": 20,
+    "fleet": 21,
+    "quarterlyProfit": 171544,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 294,
+      "repeatedProposals": 2,
+      "proposalsPerQuarter": 4.9,
+      "largestQuarter": 16,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 9655,
+      "leisure": 9752,
+      "budget": 9665
+    },
+    "score": 147773,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-2",
+    "bot": "budget",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 2236439,
+    "netWorth": 2665779,
+    "routes": 14,
+    "fleet": 16,
+    "quarterlyProfit": 89981,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 281,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.683333333333334,
+      "largestQuarter": 14,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 9640,
+      "leisure": 9752,
+      "budget": 9837
+    },
+    "score": 90370,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-3",
+    "bot": "budget",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 2260990,
+    "netWorth": 2738760,
+    "routes": 14,
+    "fleet": 19,
+    "quarterlyProfit": 159771,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 38,
+      "quartersMeasured": 53,
+      "proposedActions": 285,
+      "repeatedProposals": 6,
+      "proposalsPerQuarter": 4.75,
+      "largestQuarter": 10,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9871,
+      "leisure": 9759,
+      "budget": 9604
+    },
+    "score": 92062,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-0",
+    "bot": "connector",
+    "turn": 60,
+    "phase": "won",
+    "cash": 5143191,
+    "netWorth": 5646791,
+    "routes": 17,
+    "fleet": 18,
+    "quarterlyProfit": 194672,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 265,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.416666666666667,
+      "largestQuarter": 11,
+      "actionTypes": 17
+    },
+    "preference": {
+      "business": 10000,
+      "leisure": 9642,
+      "budget": 8996
+    },
+    "score": 112768,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-1",
+    "bot": "connector",
+    "turn": 60,
+    "phase": "lost",
+    "cash": 4956224,
+    "netWorth": 5458054,
+    "routes": 17,
+    "fleet": 20,
+    "quarterlyProfit": 169693,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 269,
+      "repeatedProposals": 3,
+      "proposalsPerQuarter": 4.483333333333333,
+      "largestQuarter": 11,
+      "actionTypes": 17
+    },
+    "preference": {
+      "business": 10130,
+      "leisure": 9717,
+      "budget": 9011
+    },
+    "score": 110455,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-2",
+    "bot": "connector",
+    "turn": 60,
+    "phase": "won",
+    "cash": 5753589,
+    "netWorth": 6266759,
+    "routes": 18,
+    "fleet": 19,
+    "quarterlyProfit": 235631,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 273,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4.55,
+      "largestQuarter": 14,
+      "actionTypes": 17
+    },
+    "preference": {
+      "business": 10217,
+      "leisure": 9790,
+      "budget": 9028
+    },
+    "score": 125231,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "long_way_back",
+    "seed": "balance-v8-report-3",
+    "bot": "connector",
+    "turn": 60,
+    "phase": "won",
+    "cash": 6138665,
+    "netWorth": 6637585,
+    "routes": 17,
+    "fleet": 18,
+    "quarterlyProfit": 262706,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 53,
+      "quartersMeasured": 53,
+      "proposedActions": 272,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.533333333333333,
+      "largestQuarter": 14,
+      "actionTypes": 17
+    },
+    "preference": {
+      "business": 10109,
+      "leisure": 9664,
+      "budget": 8923
+    },
+    "score": 129457,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
     "scenario": "rescue",
     "seed": "balance-v8-report-0",
     "bot": "naive",
@@ -6476,6 +7196,2886 @@
       "budget": 9523
     },
     "score": 3697256,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-0",
+    "bot": "naive",
+    "turn": 4,
+    "phase": "lost",
+    "cash": -43185,
+    "netWorth": 31435,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -26591,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 0,
+      "proposedActions": 4,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 1,
+      "largestQuarter": 2,
+      "actionTypes": 3
+    },
+    "preference": {
+      "business": 10109,
+      "leisure": 10000,
+      "budget": 10000
+    },
+    "score": -103185,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-1",
+    "bot": "naive",
+    "turn": 4,
+    "phase": "lost",
+    "cash": -60773,
+    "netWorth": 13847,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -49735,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 0,
+      "proposedActions": 4,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 1,
+      "largestQuarter": 2,
+      "actionTypes": 3
+    },
+    "preference": {
+      "business": 10099,
+      "leisure": 10000,
+      "budget": 10000
+    },
+    "score": -120773,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-2",
+    "bot": "naive",
+    "turn": 4,
+    "phase": "lost",
+    "cash": -39209,
+    "netWorth": 35411,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -26726,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 0,
+      "proposedActions": 4,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 1,
+      "largestQuarter": 2,
+      "actionTypes": 3
+    },
+    "preference": {
+      "business": 10105,
+      "leisure": 10000,
+      "budget": 10000
+    },
+    "score": -99209,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-3",
+    "bot": "naive",
+    "turn": 4,
+    "phase": "lost",
+    "cash": -32352,
+    "netWorth": 42268,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -25158,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 0,
+      "proposedActions": 4,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 1,
+      "largestQuarter": 2,
+      "actionTypes": 3
+    },
+    "preference": {
+      "business": 10099,
+      "leisure": 10000,
+      "budget": 10000
+    },
+    "score": -92352,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-0",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "won",
+    "cash": 98745,
+    "netWorth": 144618,
+    "routes": 5,
+    "fleet": 7,
+    "quarterlyProfit": 1453,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 4,
+      "quartersMeasured": 13,
+      "proposedActions": 88,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.4,
+      "largestQuarter": 7,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 10513,
+      "leisure": 9787,
+      "budget": 9043
+    },
+    "score": 166479,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-1",
+    "bot": "greedy",
+    "turn": 6,
+    "phase": "lost",
+    "cash": -6567,
+    "netWorth": -28582,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": -33967,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 0,
+      "proposedActions": 25,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.166666666666667,
+      "largestQuarter": 5,
+      "actionTypes": 10
+    },
+    "preference": {
+      "business": 10249,
+      "leisure": 9935,
+      "budget": 9721
+    },
+    "score": -131826,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-2",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "won",
+    "cash": 155524,
+    "netWorth": 274631,
+    "routes": 5,
+    "fleet": 7,
+    "quarterlyProfit": 26676,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 4,
+      "quartersMeasured": 13,
+      "proposedActions": 76,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.8,
+      "largestQuarter": 8,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10346,
+      "leisure": 9757,
+      "budget": 9143
+    },
+    "score": 213511,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-3",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 30363,
+    "netWorth": 50904,
+    "routes": 5,
+    "fleet": 4,
+    "quarterlyProfit": 9614,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 13,
+      "proposedActions": 89,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.45,
+      "largestQuarter": 7,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 10316,
+      "leisure": 9744,
+      "budget": 8977
+    },
+    "score": 1477,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-0",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "lost",
+    "cash": -5588,
+    "netWorth": 28048,
+    "routes": 3,
+    "fleet": 4,
+    "quarterlyProfit": -21216,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 13,
+      "proposedActions": 76,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.8,
+      "largestQuarter": 5,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10259,
+      "leisure": 9647,
+      "budget": 9028
+    },
+    "score": -53831,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-1",
+    "bot": "cautious",
+    "turn": 6,
+    "phase": "lost",
+    "cash": -3758,
+    "netWorth": -25725,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": -33864,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 0,
+      "proposedActions": 24,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4,
+      "largestQuarter": 5,
+      "actionTypes": 10
+    },
+    "preference": {
+      "business": 10249,
+      "leisure": 9935,
+      "budget": 9721
+    },
+    "score": -131519,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-2",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "won",
+    "cash": 137905,
+    "netWorth": 258311,
+    "routes": 4,
+    "fleet": 6,
+    "quarterlyProfit": 24406,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 3,
+      "quartersMeasured": 13,
+      "proposedActions": 66,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.3,
+      "largestQuarter": 8,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10350,
+      "leisure": 9765,
+      "budget": 9155
+    },
+    "score": 189266,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-3",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "won",
+    "cash": 94441,
+    "netWorth": 222522,
+    "routes": 4,
+    "fleet": 5,
+    "quarterlyProfit": 2327,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 5,
+      "quartersMeasured": 13,
+      "proposedActions": 55,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 2.75,
+      "largestQuarter": 6,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 10174,
+      "leisure": 9622,
+      "budget": 8833
+    },
+    "score": 157723,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-0",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "won",
+    "cash": 43762,
+    "netWorth": 159681,
+    "routes": 8,
+    "fleet": 8,
+    "quarterlyProfit": -9329,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 1,
+      "quartersMeasured": 13,
+      "proposedActions": 69,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.45,
+      "largestQuarter": 6,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 10569,
+      "leisure": 9800,
+      "budget": 8979
+    },
+    "score": 127935,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-1",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "won",
+    "cash": 94417,
+    "netWorth": 129436,
+    "routes": 5,
+    "fleet": 5,
+    "quarterlyProfit": 39083,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 13,
+      "proposedActions": 69,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.45,
+      "largestQuarter": 6,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10226,
+      "leisure": 9734,
+      "budget": 9215
+    },
+    "score": 112436,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-2",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "won",
+    "cash": 181597,
+    "netWorth": 248804,
+    "routes": 5,
+    "fleet": 6,
+    "quarterlyProfit": 40480,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 4,
+      "quartersMeasured": 13,
+      "proposedActions": 66,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.3,
+      "largestQuarter": 6,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10497,
+      "leisure": 9864,
+      "budget": 9298
+    },
+    "score": 242781,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-3",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 44634,
+    "netWorth": 96124,
+    "routes": 5,
+    "fleet": 5,
+    "quarterlyProfit": 6717,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 13,
+      "proposedActions": 79,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.95,
+      "largestQuarter": 7,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 10471,
+      "leisure": 9727,
+      "budget": 8925
+    },
+    "score": 56969,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-0",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "won",
+    "cash": 110992,
+    "netWorth": 206325,
+    "routes": 5,
+    "fleet": 5,
+    "quarterlyProfit": 25663,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 4,
+      "quartersMeasured": 13,
+      "proposedActions": 69,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.45,
+      "largestQuarter": 7,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 9884,
+      "leisure": 9756,
+      "budget": 9561
+    },
+    "score": 217005,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-1",
+    "bot": "budget",
+    "turn": 6,
+    "phase": "lost",
+    "cash": -16352,
+    "netWorth": -32260,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -38459,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 0,
+      "proposedActions": 30,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 5,
+      "largestQuarter": 6,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 10024,
+      "leisure": 9988,
+      "budget": 10077
+    },
+    "score": -148261,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-2",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 23868,
+    "netWorth": 17507,
+    "routes": 3,
+    "fleet": 4,
+    "quarterlyProfit": 6831,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 13,
+      "proposedActions": 75,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.75,
+      "largestQuarter": 7,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 10023,
+      "leisure": 9910,
+      "budget": 10115
+    },
+    "score": -73784,
+    "qualified": false,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-3",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "won",
+    "cash": 60736,
+    "netWorth": 173106,
+    "routes": 6,
+    "fleet": 7,
+    "quarterlyProfit": 2943,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 6,
+      "quartersMeasured": 13,
+      "proposedActions": 72,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.6,
+      "largestQuarter": 7,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9908,
+      "leisure": 9720,
+      "budget": 9505
+    },
+    "score": 169827,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-0",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 41382,
+    "netWorth": 124150,
+    "routes": 5,
+    "fleet": 8,
+    "quarterlyProfit": 3828,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 13,
+      "proposedActions": 83,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4.15,
+      "largestQuarter": 7,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10340,
+      "leisure": 9829,
+      "budget": 9454
+    },
+    "score": 58898,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-1",
+    "bot": "connector",
+    "turn": 6,
+    "phase": "lost",
+    "cash": -6567,
+    "netWorth": -28582,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": -33967,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 0,
+      "proposedActions": 25,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.166666666666667,
+      "largestQuarter": 5,
+      "actionTypes": 10
+    },
+    "preference": {
+      "business": 10249,
+      "leisure": 9935,
+      "budget": 9721
+    },
+    "score": -131826,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-2",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "won",
+    "cash": 99742,
+    "netWorth": 201509,
+    "routes": 6,
+    "fleet": 7,
+    "quarterlyProfit": 38726,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 13,
+      "proposedActions": 95,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.75,
+      "largestQuarter": 10,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 10296,
+      "leisure": 9721,
+      "budget": 9106
+    },
+    "score": 197354,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "supersonic",
+    "seed": "balance-v8-report-3",
+    "bot": "connector",
+    "turn": 9,
+    "phase": "lost",
+    "cash": -15539,
+    "netWorth": -13469,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -17981,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 2,
+      "proposedActions": 40,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.444444444444445,
+      "largestQuarter": 5,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 10296,
+      "leisure": 9847,
+      "budget": 9465
+    },
+    "score": -122615,
+    "qualified": true,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-0",
+    "bot": "naive",
+    "turn": 13,
+    "phase": "lost",
+    "cash": -3136,
+    "netWorth": 16385,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -2871,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 6,
+      "proposedActions": 4,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.3076923076923077,
+      "largestQuarter": 3,
+      "actionTypes": 3
+    },
+    "preference": {
+      "business": 9759,
+      "leisure": 9983,
+      "budget": 9983
+    },
+    "score": 154528,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-1",
+    "bot": "naive",
+    "turn": 13,
+    "phase": "lost",
+    "cash": -3188,
+    "netWorth": 16333,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -2713,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 6,
+      "proposedActions": 4,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.3076923076923077,
+      "largestQuarter": 3,
+      "actionTypes": 3
+    },
+    "preference": {
+      "business": 9732,
+      "leisure": 9958,
+      "budget": 9958
+    },
+    "score": 146683,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-2",
+    "bot": "naive",
+    "turn": 14,
+    "phase": "lost",
+    "cash": -4936,
+    "netWorth": 14159,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -2792,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 7,
+      "proposedActions": 4,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.2857142857142857,
+      "largestQuarter": 3,
+      "actionTypes": 3
+    },
+    "preference": {
+      "business": 9753,
+      "leisure": 9982,
+      "budget": 9982
+    },
+    "score": 175842,
+    "qualified": false,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-3",
+    "bot": "naive",
+    "turn": 14,
+    "phase": "lost",
+    "cash": -5522,
+    "netWorth": 13573,
+    "routes": 2,
+    "fleet": 3,
+    "quarterlyProfit": -2971,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 7,
+      "proposedActions": 4,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.2857142857142857,
+      "largestQuarter": 3,
+      "actionTypes": 3
+    },
+    "preference": {
+      "business": 9760,
+      "leisure": 9982,
+      "budget": 9982
+    },
+    "score": 176616,
+    "qualified": false,
+    "liveRivals": 2
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-0",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 21563,
+    "netWorth": 65155,
+    "routes": 5,
+    "fleet": 8,
+    "quarterlyProfit": 2462,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 96,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4.8,
+      "largestQuarter": 9,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 9981,
+      "leisure": 9759,
+      "budget": 9651
+    },
+    "score": 2201131,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-1",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "won",
+    "cash": 61152,
+    "netWorth": 159429,
+    "routes": 8,
+    "fleet": 9,
+    "quarterlyProfit": 31875,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 96,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4.8,
+      "largestQuarter": 8,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 9974,
+      "leisure": 9773,
+      "budget": 9617
+    },
+    "score": 2482781,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-2",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "won",
+    "cash": 92564,
+    "netWorth": 184834,
+    "routes": 7,
+    "fleet": 9,
+    "quarterlyProfit": 27542,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 83,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.15,
+      "largestQuarter": 7,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 9796,
+      "leisure": 9699,
+      "budget": 9595
+    },
+    "score": 3051512,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-3",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 27062,
+    "netWorth": 50694,
+    "routes": 5,
+    "fleet": 6,
+    "quarterlyProfit": 4208,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 80,
+      "repeatedProposals": 2,
+      "proposalsPerQuarter": 4,
+      "largestQuarter": 9,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9936,
+      "leisure": 9737,
+      "budget": 9690
+    },
+    "score": 2275305,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-0",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 52575,
+    "netWorth": 97087,
+    "routes": 4,
+    "fleet": 5,
+    "quarterlyProfit": 3379,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 65,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 3.25,
+      "largestQuarter": 7,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10050,
+      "leisure": 9769,
+      "budget": 9560
+    },
+    "score": 1704247,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-1",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 54361,
+    "netWorth": 140194,
+    "routes": 5,
+    "fleet": 7,
+    "quarterlyProfit": 17375,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 75,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 3.75,
+      "largestQuarter": 7,
+      "actionTypes": 15
+    },
+    "preference": {
+      "business": 10053,
+      "leisure": 9780,
+      "budget": 9578
+    },
+    "score": 1899057,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-2",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 80927,
+    "netWorth": 177297,
+    "routes": 5,
+    "fleet": 7,
+    "quarterlyProfit": 14748,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 62,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.1,
+      "largestQuarter": 7,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 9684,
+      "leisure": 9686,
+      "budget": 9686
+    },
+    "score": 2559262,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-3",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 51165,
+    "netWorth": 70085,
+    "routes": 3,
+    "fleet": 4,
+    "quarterlyProfit": 7699,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 57,
+      "repeatedProposals": 2,
+      "proposalsPerQuarter": 2.85,
+      "largestQuarter": 9,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 9935,
+      "leisure": 9690,
+      "budget": 9612
+    },
+    "score": 1641682,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-0",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 29135,
+    "netWorth": 109655,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 1605,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 76,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.8,
+      "largestQuarter": 9,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10353,
+      "leisure": 9817,
+      "budget": 9292
+    },
+    "score": 1541350,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-1",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 55091,
+    "netWorth": 126111,
+    "routes": 6,
+    "fleet": 7,
+    "quarterlyProfit": 14624,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 70,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.5,
+      "largestQuarter": 8,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10309,
+      "leisure": 9781,
+      "budget": 9169
+    },
+    "score": 1560654,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-2",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 109970,
+    "netWorth": 214537,
+    "routes": 5,
+    "fleet": 8,
+    "quarterlyProfit": 18394,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 73,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.65,
+      "largestQuarter": 8,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10405,
+      "leisure": 9799,
+      "budget": 9178
+    },
+    "score": 1755240,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-3",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "won",
+    "cash": 17380,
+    "netWorth": 49848,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 3559,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 97,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4.85,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10271,
+      "leisure": 9700,
+      "budget": 9151
+    },
+    "score": 1938647,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-0",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 29119,
+    "netWorth": 78758,
+    "routes": 5,
+    "fleet": 7,
+    "quarterlyProfit": 3665,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 88,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4.4,
+      "largestQuarter": 8,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 9918,
+      "leisure": 9742,
+      "budget": 9649
+    },
+    "score": 2197265,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-1",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "won",
+    "cash": 165084,
+    "netWorth": 258831,
+    "routes": 8,
+    "fleet": 9,
+    "quarterlyProfit": 44859,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 97,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4.85,
+      "largestQuarter": 8,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10034,
+      "leisure": 9791,
+      "budget": 9602
+    },
+    "score": 2760024,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-2",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "won",
+    "cash": 97627,
+    "netWorth": 189897,
+    "routes": 7,
+    "fleet": 9,
+    "quarterlyProfit": 26866,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 82,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.1,
+      "largestQuarter": 7,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 9797,
+      "leisure": 9699,
+      "budget": 9595
+    },
+    "score": 3045695,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-3",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "won",
+    "cash": 18414,
+    "netWorth": 26029,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 1036,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 83,
+      "repeatedProposals": 2,
+      "proposalsPerQuarter": 4.15,
+      "largestQuarter": 9,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9873,
+      "leisure": 9718,
+      "budget": 9700
+    },
+    "score": 2357690,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-0",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "won",
+    "cash": 49541,
+    "netWorth": 135851,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 12582,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 78,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.9,
+      "largestQuarter": 7,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10093,
+      "leisure": 9726,
+      "budget": 9305
+    },
+    "score": 2053556,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-1",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 95982,
+    "netWorth": 167392,
+    "routes": 4,
+    "fleet": 7,
+    "quarterlyProfit": 14757,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 64,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.2,
+      "largestQuarter": 7,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10120,
+      "leisure": 9706,
+      "budget": 9257
+    },
+    "score": 2027647,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-2",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "won",
+    "cash": 111197,
+    "netWorth": 221330,
+    "routes": 9,
+    "fleet": 11,
+    "quarterlyProfit": 31863,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 104,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 5.2,
+      "largestQuarter": 7,
+      "actionTypes": 16
+    },
+    "preference": {
+      "business": 10147,
+      "leisure": 9747,
+      "budget": 9277
+    },
+    "score": 3105322,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "island_time",
+    "seed": "balance-v8-report-3",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 29044,
+    "netWorth": 66104,
+    "routes": 4,
+    "fleet": 6,
+    "quarterlyProfit": 6052,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 55,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 2.75,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9947,
+      "leisure": 9548,
+      "budget": 9003
+    },
+    "score": 1829694,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-0",
+    "bot": "naive",
+    "turn": 14,
+    "phase": "lost",
+    "cash": -5674,
+    "netWorth": 15096,
+    "routes": 0,
+    "fleet": 2,
+    "quarterlyProfit": -3342,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 7,
+      "proposedActions": 0,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0,
+      "largestQuarter": 0,
+      "actionTypes": 0
+    },
+    "preference": {
+      "business": 10000,
+      "leisure": 10000,
+      "budget": 10000
+    },
+    "score": 0,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-1",
+    "bot": "naive",
+    "turn": 14,
+    "phase": "lost",
+    "cash": -5674,
+    "netWorth": 15096,
+    "routes": 0,
+    "fleet": 2,
+    "quarterlyProfit": -3342,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 7,
+      "proposedActions": 0,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0,
+      "largestQuarter": 0,
+      "actionTypes": 0
+    },
+    "preference": {
+      "business": 10000,
+      "leisure": 10000,
+      "budget": 10000
+    },
+    "score": 0,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-2",
+    "bot": "naive",
+    "turn": 14,
+    "phase": "lost",
+    "cash": -5674,
+    "netWorth": 15096,
+    "routes": 0,
+    "fleet": 2,
+    "quarterlyProfit": -3342,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 7,
+      "proposedActions": 0,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0,
+      "largestQuarter": 0,
+      "actionTypes": 0
+    },
+    "preference": {
+      "business": 10000,
+      "leisure": 10000,
+      "budget": 10000
+    },
+    "score": 0,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-3",
+    "bot": "naive",
+    "turn": 14,
+    "phase": "lost",
+    "cash": -5674,
+    "netWorth": 15096,
+    "routes": 0,
+    "fleet": 2,
+    "quarterlyProfit": -3342,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 0,
+      "quartersMeasured": 7,
+      "proposedActions": 0,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0,
+      "largestQuarter": 0,
+      "actionTypes": 0
+    },
+    "preference": {
+      "business": 10000,
+      "leisure": 10000,
+      "budget": 10000
+    },
+    "score": 0,
+    "qualified": false,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-0",
+    "bot": "greedy",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 53708,
+    "netWorth": 125808,
+    "routes": 4,
+    "fleet": 7,
+    "quarterlyProfit": 21298,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 62,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.875,
+      "largestQuarter": 9,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9952,
+      "leisure": 9873,
+      "budget": 9892
+    },
+    "score": 7748,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-1",
+    "bot": "greedy",
+    "turn": 16,
+    "phase": "won",
+    "cash": 76115,
+    "netWorth": 182735,
+    "routes": 5,
+    "fleet": 8,
+    "quarterlyProfit": 25567,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 59,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 3.6875,
+      "largestQuarter": 7,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9976,
+      "leisure": 9801,
+      "budget": 9669
+    },
+    "score": 8494,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-2",
+    "bot": "greedy",
+    "turn": 16,
+    "phase": "won",
+    "cash": 94490,
+    "netWorth": 225326,
+    "routes": 5,
+    "fleet": 8,
+    "quarterlyProfit": 28072,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 57,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.5625,
+      "largestQuarter": 9,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9983,
+      "leisure": 9860,
+      "budget": 9827
+    },
+    "score": 8113,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-3",
+    "bot": "greedy",
+    "turn": 16,
+    "phase": "won",
+    "cash": 47496,
+    "netWorth": 174242,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 12174,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 59,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.6875,
+      "largestQuarter": 9,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9965,
+      "leisure": 9897,
+      "budget": 9927
+    },
+    "score": 8097,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-0",
+    "bot": "cautious",
+    "turn": 16,
+    "phase": "won",
+    "cash": 39539,
+    "netWorth": 144933,
+    "routes": 5,
+    "fleet": 6,
+    "quarterlyProfit": 25975,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 56,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.5,
+      "largestQuarter": 7,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9925,
+      "leisure": 9875,
+      "budget": 9902
+    },
+    "score": 8391,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-1",
+    "bot": "cautious",
+    "turn": 16,
+    "phase": "won",
+    "cash": 42329,
+    "netWorth": 125547,
+    "routes": 4,
+    "fleet": 6,
+    "quarterlyProfit": 23734,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 49,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 3.0625,
+      "largestQuarter": 7,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9937,
+      "leisure": 9772,
+      "budget": 9589
+    },
+    "score": 8563,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-2",
+    "bot": "cautious",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 110622,
+    "netWorth": 194546,
+    "routes": 4,
+    "fleet": 6,
+    "quarterlyProfit": 20624,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 50,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.125,
+      "largestQuarter": 7,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 10024,
+      "leisure": 9854,
+      "budget": 9782
+    },
+    "score": 7759,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-3",
+    "bot": "cautious",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 47964,
+    "netWorth": 145398,
+    "routes": 4,
+    "fleet": 6,
+    "quarterlyProfit": 9884,
+    "pacing": {
+      "leadChanges": 3,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 52,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.25,
+      "largestQuarter": 8,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 10003,
+      "leisure": 9866,
+      "budget": 9821
+    },
+    "score": 7876,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-0",
+    "bot": "premium",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 51328,
+    "netWorth": 151334,
+    "routes": 4,
+    "fleet": 10,
+    "quarterlyProfit": 15873,
+    "pacing": {
+      "leadChanges": 3,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 62,
+      "repeatedProposals": 4,
+      "proposalsPerQuarter": 3.875,
+      "largestQuarter": 8,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 10685,
+      "leisure": 9943,
+      "budget": 9396
+    },
+    "score": 7563,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-1",
+    "bot": "premium",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 43375,
+    "netWorth": 130312,
+    "routes": 5,
+    "fleet": 7,
+    "quarterlyProfit": 23853,
+    "pacing": {
+      "leadChanges": 3,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 51,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.1875,
+      "largestQuarter": 6,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 10485,
+      "leisure": 9843,
+      "budget": 9155
+    },
+    "score": 7798,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-2",
+    "bot": "premium",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 73692,
+    "netWorth": 199718,
+    "routes": 5,
+    "fleet": 9,
+    "quarterlyProfit": 24489,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 59,
+      "repeatedProposals": 2,
+      "proposalsPerQuarter": 3.6875,
+      "largestQuarter": 7,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 10627,
+      "leisure": 9913,
+      "budget": 9346
+    },
+    "score": 7816,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-3",
+    "bot": "premium",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 30032,
+    "netWorth": 157353,
+    "routes": 4,
+    "fleet": 9,
+    "quarterlyProfit": -1109,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 60,
+      "repeatedProposals": 2,
+      "proposalsPerQuarter": 3.75,
+      "largestQuarter": 9,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 10675,
+      "leisure": 9948,
+      "budget": 9422
+    },
+    "score": 7123,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-0",
+    "bot": "budget",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 57086,
+    "netWorth": 130766,
+    "routes": 4,
+    "fleet": 7,
+    "quarterlyProfit": 21766,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 61,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.8125,
+      "largestQuarter": 9,
+      "actionTypes": 10
+    },
+    "preference": {
+      "business": 9950,
+      "leisure": 9873,
+      "budget": 9891
+    },
+    "score": 7758,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-1",
+    "bot": "budget",
+    "turn": 16,
+    "phase": "won",
+    "cash": 66865,
+    "netWorth": 150995,
+    "routes": 5,
+    "fleet": 7,
+    "quarterlyProfit": 28376,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 58,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 3.625,
+      "largestQuarter": 7,
+      "actionTypes": 10
+    },
+    "preference": {
+      "business": 9976,
+      "leisure": 9801,
+      "budget": 9669
+    },
+    "score": 8494,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-2",
+    "bot": "budget",
+    "turn": 16,
+    "phase": "won",
+    "cash": 100755,
+    "netWorth": 231591,
+    "routes": 5,
+    "fleet": 8,
+    "quarterlyProfit": 28704,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 56,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.5,
+      "largestQuarter": 9,
+      "actionTypes": 10
+    },
+    "preference": {
+      "business": 9983,
+      "leisure": 9860,
+      "budget": 9827
+    },
+    "score": 8113,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-3",
+    "bot": "budget",
+    "turn": 16,
+    "phase": "won",
+    "cash": 49278,
+    "netWorth": 179424,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 12772,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 58,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.625,
+      "largestQuarter": 9,
+      "actionTypes": 10
+    },
+    "preference": {
+      "business": 9966,
+      "leisure": 9896,
+      "budget": 9925
+    },
+    "score": 8090,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-0",
+    "bot": "connector",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 51767,
+    "netWorth": 153590,
+    "routes": 4,
+    "fleet": 8,
+    "quarterlyProfit": 15884,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 57,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.5625,
+      "largestQuarter": 7,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10305,
+      "leisure": 9845,
+      "budget": 9322
+    },
+    "score": 7780,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-1",
+    "bot": "connector",
+    "turn": 16,
+    "phase": "won",
+    "cash": 88319,
+    "netWorth": 183668,
+    "routes": 5,
+    "fleet": 7,
+    "quarterlyProfit": 38418,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 62,
+      "repeatedProposals": 3,
+      "proposalsPerQuarter": 3.875,
+      "largestQuarter": 9,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10342,
+      "leisure": 9817,
+      "budget": 9288
+    },
+    "score": 8067,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-2",
+    "bot": "connector",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 33703,
+    "netWorth": 130515,
+    "routes": 4,
+    "fleet": 8,
+    "quarterlyProfit": 13404,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 64,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4,
+      "largestQuarter": 9,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10321,
+      "leisure": 9811,
+      "budget": 9284
+    },
+    "score": 7629,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "full_house",
+    "seed": "balance-v8-report-3",
+    "bot": "connector",
+    "turn": 16,
+    "phase": "lost",
+    "cash": 35705,
+    "netWorth": 117870,
+    "routes": 4,
+    "fleet": 7,
+    "quarterlyProfit": 1960,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 9,
+      "quartersMeasured": 9,
+      "proposedActions": 63,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 3.9375,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10307,
+      "leisure": 9847,
+      "budget": 9374
+    },
+    "score": 7500,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-0",
+    "bot": "naive",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 225790,
+    "netWorth": 264190,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": 4235,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 2,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.1,
+      "largestQuarter": 1,
+      "actionTypes": 1
+    },
+    "preference": {
+      "business": 9394,
+      "leisure": 9599,
+      "budget": 9599
+    },
+    "score": 8165,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-1",
+    "bot": "naive",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 276791,
+    "netWorth": 315191,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": 12307,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 7,
+      "quartersMeasured": 13,
+      "proposedActions": 2,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.1,
+      "largestQuarter": 1,
+      "actionTypes": 1
+    },
+    "preference": {
+      "business": 9530,
+      "leisure": 9735,
+      "budget": 9735
+    },
+    "score": 7478,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-2",
+    "bot": "naive",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 308185,
+    "netWorth": 346585,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": 14925,
+    "pacing": {
+      "leadChanges": 2,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 2,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.1,
+      "largestQuarter": 1,
+      "actionTypes": 1
+    },
+    "preference": {
+      "business": 9457,
+      "leisure": 9650,
+      "budget": 9650
+    },
+    "score": 9067,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-3",
+    "bot": "naive",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 247009,
+    "netWorth": 285409,
+    "routes": 2,
+    "fleet": 2,
+    "quarterlyProfit": 9793,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 10,
+      "quartersMeasured": 13,
+      "proposedActions": 2,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 0.1,
+      "largestQuarter": 1,
+      "actionTypes": 1
+    },
+    "preference": {
+      "business": 9566,
+      "leisure": 9771,
+      "budget": 9771
+    },
+    "score": 7498,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-0",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 409015,
+    "netWorth": 634302,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 73441,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 80,
+      "repeatedProposals": 1,
+      "proposalsPerQuarter": 4,
+      "largestQuarter": 9,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 9808,
+      "leisure": 9658,
+      "budget": 9383
+    },
+    "score": 16235,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-1",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 471500,
+    "netWorth": 729655,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 75227,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 75,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.75,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9921,
+      "leisure": 9709,
+      "budget": 9356
+    },
+    "score": 18329,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-2",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 406218,
+    "netWorth": 665273,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 64566,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 79,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.95,
+      "largestQuarter": 9,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 9964,
+      "leisure": 9752,
+      "budget": 9459
+    },
+    "score": 17910,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-3",
+    "bot": "greedy",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 444735,
+    "netWorth": 662690,
+    "routes": 6,
+    "fleet": 7,
+    "quarterlyProfit": 65866,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 62,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.1,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9754,
+      "leisure": 9592,
+      "budget": 9271
+    },
+    "score": 16664,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-0",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "won",
+    "cash": 509718,
+    "netWorth": 790775,
+    "routes": 7,
+    "fleet": 7,
+    "quarterlyProfit": 95476,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 73,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.65,
+      "largestQuarter": 7,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9843,
+      "leisure": 9711,
+      "budget": 9384
+    },
+    "score": 20733,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-1",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 386424,
+    "netWorth": 639501,
+    "routes": 6,
+    "fleet": 7,
+    "quarterlyProfit": 64558,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 66,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.3,
+      "largestQuarter": 7,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9921,
+      "leisure": 9764,
+      "budget": 9555
+    },
+    "score": 17233,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-2",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "won",
+    "cash": 577896,
+    "netWorth": 847818,
+    "routes": 7,
+    "fleet": 7,
+    "quarterlyProfit": 92187,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 78,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.9,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9571,
+      "leisure": 9516,
+      "budget": 9117
+    },
+    "score": 21296,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-3",
+    "bot": "cautious",
+    "turn": 20,
+    "phase": "won",
+    "cash": 693283,
+    "netWorth": 974340,
+    "routes": 7,
+    "fleet": 7,
+    "quarterlyProfit": 87958,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 61,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.05,
+      "largestQuarter": 6,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9770,
+      "leisure": 9639,
+      "budget": 9204
+    },
+    "score": 23694,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-0",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 451059,
+    "netWorth": 729404,
+    "routes": 7,
+    "fleet": 8,
+    "quarterlyProfit": 79616,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 91,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.55,
+      "largestQuarter": 9,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 10313,
+      "leisure": 9700,
+      "budget": 8909
+    },
+    "score": 12218,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-1",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 398188,
+    "netWorth": 614913,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 77253,
+    "pacing": {
+      "leadChanges": 1,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 82,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.1,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10359,
+      "leisure": 9862,
+      "budget": 9418
+    },
+    "score": 11736,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-2",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 559622,
+    "netWorth": 802647,
+    "routes": 6,
+    "fleet": 7,
+    "quarterlyProfit": 82454,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 74,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.7,
+      "largestQuarter": 8,
+      "actionTypes": 13
+    },
+    "preference": {
+      "business": 10244,
+      "leisure": 9664,
+      "budget": 8939
+    },
+    "score": 12849,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-3",
+    "bot": "premium",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 432428,
+    "netWorth": 684297,
+    "routes": 6,
+    "fleet": 7,
+    "quarterlyProfit": 59287,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 65,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.25,
+      "largestQuarter": 9,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10386,
+      "leisure": 9760,
+      "budget": 9115
+    },
+    "score": 12841,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-0",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "won",
+    "cash": 536844,
+    "netWorth": 822076,
+    "routes": 8,
+    "fleet": 8,
+    "quarterlyProfit": 93563,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 72,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.6,
+      "largestQuarter": 7,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9851,
+      "leisure": 9926,
+      "budget": 9986
+    },
+    "score": 23915,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-1",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "won",
+    "cash": 406640,
+    "netWorth": 654500,
+    "routes": 7,
+    "fleet": 9,
+    "quarterlyProfit": 85295,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 83,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.15,
+      "largestQuarter": 8,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9989,
+      "leisure": 9892,
+      "budget": 9876
+    },
+    "score": 19447,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-2",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 197317,
+    "netWorth": 413142,
+    "routes": 6,
+    "fleet": 8,
+    "quarterlyProfit": 46440,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 73,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.65,
+      "largestQuarter": 9,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 9624,
+      "leisure": 9807,
+      "budget": 10081
+    },
+    "score": 17037,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-3",
+    "bot": "budget",
+    "turn": 20,
+    "phase": "won",
+    "cash": 471861,
+    "netWorth": 731816,
+    "routes": 7,
+    "fleet": 8,
+    "quarterlyProfit": 73140,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 74,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.7,
+      "largestQuarter": 8,
+      "actionTypes": 11
+    },
+    "preference": {
+      "business": 9779,
+      "leisure": 9821,
+      "budget": 9859
+    },
+    "score": 21814,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-0",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "lost",
+    "cash": 614887,
+    "netWorth": 873042,
+    "routes": 7,
+    "fleet": 8,
+    "quarterlyProfit": 81249,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 90,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.5,
+      "largestQuarter": 8,
+      "actionTypes": 14
+    },
+    "preference": {
+      "business": 10181,
+      "leisure": 9741,
+      "budget": 9209
+    },
+    "score": 18210,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-1",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "won",
+    "cash": 1088992,
+    "netWorth": 1382861,
+    "routes": 8,
+    "fleet": 8,
+    "quarterlyProfit": 129792,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 82,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 4.1,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10346,
+      "leisure": 9780,
+      "budget": 8963
+    },
+    "score": 23239,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-2",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "won",
+    "cash": 1050381,
+    "netWorth": 1344250,
+    "routes": 8,
+    "fleet": 8,
+    "quarterlyProfit": 113493,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 79,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.95,
+      "largestQuarter": 8,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10298,
+      "leisure": 9731,
+      "budget": 8860
+    },
+    "score": 22526,
+    "qualified": true,
+    "liveRivals": 3
+  },
+  {
+    "scenario": "queen_of_the_skies",
+    "seed": "balance-v8-report-3",
+    "bot": "connector",
+    "turn": 20,
+    "phase": "won",
+    "cash": 1024603,
+    "netWorth": 1318472,
+    "routes": 8,
+    "fleet": 8,
+    "quarterlyProfit": 114590,
+    "pacing": {
+      "leadChanges": 0,
+      "competitiveQuarters": 13,
+      "quartersMeasured": 13,
+      "proposedActions": 66,
+      "repeatedProposals": 0,
+      "proposalsPerQuarter": 3.3,
+      "largestQuarter": 7,
+      "actionTypes": 12
+    },
+    "preference": {
+      "business": 10319,
+      "leisure": 9755,
+      "budget": 8928
+    },
+    "score": 23628,
     "qualified": true,
     "liveRivals": 3
   }

@@ -50,7 +50,7 @@ npm run dev     # http://localhost:5173
   slots are rented, with a queue and published expansion programmes. Coordinated
   arrival banks improve connections but add costs and depend on reliability.
 - **Fly the new types first.** The catalog runs from the Convair 240 to the
-  A320neo, with something new every few years in every era. A year before each
+  Boom Overture, with something new every few years in every era. A year before each
   type enters service its maker looks for a launch customer: pay now, 10% under
   list, to be first in the world with it, and accept that one programme in
   three runs late.
@@ -135,13 +135,14 @@ npm run dev     # http://localhost:5173
   debt payments. Forecasts hold current world conditions and rival schedules fixed;
   future deliveries, disruptions and competitor moves can change the outcome.
 
-Five long careers follow the Jet Age, Oil Crisis, Deregulation, Open Skies and
-Low-Cost Wars. Their objectives are net worth, cumulative profit, passenger
-boardings, connecting boardings and lifetime load factor respectively. Load-factor
+Six long careers follow the Jet Age, Oil Crisis, Deregulation, Open Skies,
+Low-Cost Wars and The Long Way Back. Their objectives are net worth, cumulative
+profit, passenger boardings, connecting boardings, lifetime load factor and
+distance flown (in passenger-kilometres) respectively. Load-factor
 careers also require 1.5 million boardings and three active routes to qualify;
 from rules 6 they also need at least half the seats of the median competitor.
 
-Four shorter mandates use the full simulation. Under rules 5 a mandate is won
+Eight shorter mandates use the full simulation. Under rules 5 a mandate is won
 on its own bar; the long eras are races against the field. Rules 7 raised the
 bars (a bot that only parked aircraft could clear the Turnaround):
 
@@ -151,6 +152,14 @@ bars (a bot that only parked aircraft could clear the Turnaround):
 | Atlantic Crossing | 20 quarters | Build a long-haul operation from London |
 | Sixteen Quarters of Oil | 16 quarters | Earn profits with fuel starting at 160% |
 | Fortress Hub | 24 quarters | Grow connecting traffic through an established hub |
+| Faster Than the Sun | 20 quarters | Make two Concordes pay from Paris |
+| Island Time | 20 quarters | Tie the islands together from Manila |
+| Full House | 16 quarters | Sell 80% of every seat against three discounters |
+| Queen of the Skies | 20 quarters | Fly two retired jumbos as far as they will go |
+
+The daily challenge is one of these a day, on a seed everyone shares. The start
+screen keeps your best flight of each day and a week's log in your browser, and
+copies a one-line result to share.
 
 Concise quiet-quarter reports are optional in Display settings. The first three
 quarters, decisions, disruptions, losses and large swings still show the full
@@ -227,7 +236,7 @@ The rules-10 release matrix is in
 [rules 9](fixtures/balance-v9-report.json),
 [rules 8](fixtures/balance-v8-report.json),
 [rules 7](fixtures/balance-v7-report.json),
-[rules 6](fixtures/balance-v6-report.json)): nine
+[rules 6](fixtures/balance-v6-report.json)): fourteen
 scenarios, four held-out seeds and six policies. Independent CI seeds guard
 survival, winnability, runaway growth and the doctrine race: the reference bot
 wins most Jet Age and Oil Crisis seeds and every mainstream doctrine wins some.

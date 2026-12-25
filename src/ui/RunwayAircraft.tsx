@@ -1,11 +1,11 @@
 import { useId } from 'react'
-import { isWidebodyAircraft } from '../data/aircraft'
+import { isSupersonic, isWidebodyAircraft } from '../data/aircraft'
 
 // End-on portraits for the runway's depth axis. The fleet/catalog portraits
 // are side elevations and cannot be used for a head-on approach or departure.
 export function RunwayAircraft({ type, approaching }: { type: string; approaching: boolean }) {
   const id = useId(), wide = isWidebodyAircraft(type), prop = type === 'cv240'
-  const delta = type === 'concorde', rearEngines = type === 'caravelle' || type === 'b727'
+  const delta = isSupersonic(type), rearEngines = type === 'caravelle' || type === 'b727'
   const four = type.startsWith('b747') || ['b707', 'dc8_62', 'a340', 'a380'].includes(type) || delta
   const trijet = ['b727', 'dc10_30', 'md11'].includes(type)
   const engines = rearEngines ? [128,172] : four ? [68,106,194,232] : [101,199]

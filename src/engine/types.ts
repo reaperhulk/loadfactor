@@ -185,6 +185,7 @@ export interface QuarterStats {
   capacity?: number // seats flown (cost-per-seat objectives)
   netWorth: number
   projectIncome?: number // rules 8: freight and booking income inside revenue
+  pkmM?: number // millions of passenger-kilometres, in the era scored on them
   breakdown: CostBreakdown
 }
 

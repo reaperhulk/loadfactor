@@ -9,6 +9,8 @@ import { RULES_VERSION, rulesOf } from '../engine/version'
 import { ACHIEVEMENTS, loadAchievements } from './achievements'
 import { AircraftArt } from './AircraftArt'
 import { BuildStamp, SaveWarning } from './Chrome'
+import { DailyCard } from './DailyCard'
+import { dailySeed } from './daily'
 import { ConfirmButton } from './ConfirmButton'
 import { EraScene } from './EraScene'
 import { copyText, objectiveValue } from './format'
@@ -292,7 +294,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
           A custom HQ starts you with slots there plus footholds at the strongest nearby cities.
         </p>
       </div>
-      <div className="menu-heading"><h2>The campaign</h2><p className="dim">Five eras, each won on a different measure. Win one to open the next.</p></div>
+      <div className="menu-heading"><h2>The campaign</h2><p className="dim">Six eras, each won on a different measure. Win one to open the next.</p></div>
       <section className="era-scenarios" aria-label="Full careers">
       {SCENARIOS.map((s, si) => {
         // The unlock chain: each era opens when the previous one is WON —
@@ -372,29 +374,11 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         </div>
         )
       })}
-      <div className="scenario-card daily-card">
-        <div className="daily-dial" aria-hidden="true"><strong>{new Date().getUTCDate()}</strong><span>{new Date().toLocaleString('en-US', { month: 'long', timeZone: 'UTC' })}</span></div>
-        <div><h2>Daily challenge</h2>
-        <p className="dim">Everyone flies the same seed today. Compare final net worth with your friends.</p></div>
-        {overwrites !== null ? (
-          <ConfirmButton
-            data-testid="start-daily"
-            label="▶ Fly today’s seed"
-            confirmLabel="all slots full — overwrite your oldest save?"
-            onConfirm={() => startGame('jet_age', `daily-${new Date().toISOString().slice(0, 10)}`, custom())}
-          />
-        ) : (
-          <button
-            data-testid="start-daily"
-            onClick={() => startGame('jet_age', `daily-${new Date().toISOString().slice(0, 10)}`, custom())}
-          >
-            ▶ Fly today’s seed
-          </button>
-        )}
-      </div>
       </section>
+      <DailyCard full={overwrites !== null} onFly={(scenario, day) => startGame(scenario, dailySeed(day), custom())} />
       <section className="short-scenarios"><h2>Short-haul sessions</h2><p className="dim">Focused challenges in 16–24 quarters. Every mandate uses the full simulation.</p>
         {SHORT_SCENARIOS.map((s) => <article className="scenario-card" key={s.id} data-testid={`scenario-${s.id}`}>
+          <EraScene year={s.startYear} />
           <h3>{s.name}{medals[s.id] && <MedalArt medal={medals[s.id]!} size={26} title={`${medals[s.id]} medal won`} />}</h3><p>{s.description}</p><p>{objectiveOf(s.id, RULES_VERSION).blurb}</p><MedalMarks scenario={s.id} unit={s.objective.unit} />
           <ConfirmButton label={`Start · ${s.quarters} quarters`} confirmLabel={overwrites ? 'Replace oldest save and start?' : 'Take the mandate?'} onConfirm={() => startGame(s.id, seedOrRandom(), custom(), undefined, players)} />
         </article>)}

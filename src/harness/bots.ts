@@ -73,6 +73,10 @@ export function dialsFor(scenarioId: string): { dials: PolicyDials; cabin: numbe
         dials: { ...GREEDY_DIALS, fareLevel: -1, serviceLevel: 1, fareFloor: -2, expandMinDemand: 180 },
         cabin: 1,
       }
+    case 'distance':
+      // Kilometres are bodies times miles: dense seats, but a fare that still
+      // pays for the long sectors.
+      return { dials: { ...GREEDY_DIALS, serviceLevel: 1, expandMinDemand: 180 }, cabin: 1 }
     case 'transfer':
       // Connecting traffic rides spare seats over a dense hub: expand
       // aggressively and keep the product attractive enough to win the

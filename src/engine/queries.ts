@@ -245,6 +245,11 @@ export function objectiveScore(airline: Airline, kind: ObjectiveKind): number {
       for (const h of airline.history) total += h.transferPax ?? 0
       return total
     }
+    case 'distance': {
+      let total = 0
+      for (const h of airline.history) total += h.pkmM ?? 0
+      return total
+    }
     case 'loadFactor': {
       let pax = 0
       let seats = 0
@@ -258,6 +263,13 @@ export function objectiveScore(airline: Airline, kind: ObjectiveKind): number {
       return Math.floor((pax * 10000) / seats) // basis points
     }
   }
+}
+
+// Millions of passenger-kilometres over a set of routes, as last flown.
+export function passengerKmM(routes: readonly Pick<Route, 'from' | 'to' | 'lastPax'>[]): number {
+  let km = 0
+  for (const r of routes) km += r.lastPax * distanceKm(r.from, r.to)
+  return Math.floor(km / 1_000_000)
 }
 
 // The same score computed over only the first `quarters` recorded quarters —

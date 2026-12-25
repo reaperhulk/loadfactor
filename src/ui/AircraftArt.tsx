@@ -1,9 +1,9 @@
 import { memo, use, useId } from 'react'
-import { aircraftFamily, getAircraftType, isWidebodyAircraft } from '../data/aircraft'
+import { aircraftFamily, getAircraftType, isSupersonic, isWidebodyAircraft } from '../data/aircraft'
 import { EMBLEMS, LiveryContext } from './livery'
 // Nose points along +x, matching SVG animateMotion's automatic rotation.
 export function aircraftGlyph(type: string): string {
-  if (type === 'concorde') return 'M-12,-1 L-2,-2 L5,-10 L7,-10 L5,-2 L14,0 L5,2 L7,10 L5,10 L-2,2 L-12,1 L-14,5 L-16,5 L-14,0 L-16,-5 L-14,-5Z'
+  if (isSupersonic(type)) return 'M-12,-1 L-2,-2 L5,-10 L7,-10 L5,-2 L14,0 L5,2 L7,10 L5,10 L-2,2 L-12,1 L-14,5 L-16,5 L-14,0 L-16,-5 L-14,-5Z'
   if (isWidebodyAircraft(type)) return 'M-11,-2 L-2,-2 L-5,-12 L-1,-12 L5,-3 L13,-1 L15,0 L13,1 L5,3 L-1,12 L-5,12 L-2,2 L-11,2 L-14,6 L-16,6 L-14,0 L-16,-6 L-14,-6Z'
   if (type === 'cv240') return 'M-10,-1 L-2,-1 L-2,-10 L1,-10 L3,-2 L12,-1 L14,0 L12,1 L3,2 L1,10 L-2,10 L-2,1 L-10,1 L-12,5 L-14,5 L-12,0 L-14,-5 L-12,-5Z'
   return 'M-10,-1 L-2,-1 L-5,-10 L-2,-10 L4,-2 L12,-1 L14,0 L12,1 L4,2 L-2,10 L-5,10 L-2,1 L-10,1 L-13,5 L-15,5 L-13,0 L-15,-5 L-13,-5Z'
@@ -13,17 +13,18 @@ export function aircraftGlyph(type: string): string {
 const LENGTHS: Record<string, number> = { cv240: 154, caravelle: 185, b727: 215,
   b737_200: 180, dc8_62: 232, b747_100: 246, b747_200: 246, dc10_30: 229,
   b767: 216, concorde: 251, b757: 225, a320: 192, md11: 239, a340: 245, b777: 246,
-  b707: 226, b747_400: 248, a330: 238, b737_800: 194, b777_300: 256, e190: 172, a380: 244, b787: 236, a350: 247, a320neo: 193 }
+  b707: 226, b747_400: 248, a330: 238, b737_800: 194, b777_300: 256, e190: 172, a380: 244, b787: 236, a350: 247, a320neo: 193,
+  a321xlr: 212, b777_9: 258, overture: 244 }
 
 export const AircraftArt = memo(function AircraftArt({ type, build = 0 }: { type: string; build?: 0 | 1 | 2 | 3 | 4 }) {
   const t = getAircraftType(type), id = useId()
   const paint = use(LiveryContext), primer = build === 2 || build === 3, shell = build === 2
   const { emblem, trim } = paint, scheme = primer ? 'full' : paint.scheme, mark = EMBLEMS.find((e) => e.id === emblem)!.path
-  const wide = isWidebodyAircraft(type), supersonic = type === 'concorde', prop = type === 'cv240'
+  const wide = isWidebodyAircraft(type), supersonic = isSupersonic(type), prop = type === 'cv240'
   const jumbo = type.startsWith('b747'), superjumbo = type === 'a380', trijet = ['dc10_30', 'md11'].includes(type)
   const rear = type === 'caravelle' || type === 'b727', tTail = type === 'b727'
   const four = jumbo || superjumbo || ['b707', 'dc8_62', 'a340'].includes(type)
-  const winglet = ['a320', 'a340', 'md11', 'b747_400', 'a330', 'b737_800', 'e190', 'a380', 'a350', 'a320neo'].includes(type)
+  const winglet = ['a320', 'a340', 'md11', 'b747_400', 'a330', 'b737_800', 'e190', 'a380', 'a350', 'a320neo', 'a321xlr', 'b777_9'].includes(type)
   const x = 262 - LENGTHS[type]!, h = supersonic ? 7 : wide ? 18 : 12
   const top = 54-h/2, bottom = 54+h/2, wing = x+(262-x)*.55
   const body = superjumbo

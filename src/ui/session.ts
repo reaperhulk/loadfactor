@@ -1,3 +1,4 @@
+import { recordDaily } from './daily'
 import { MEDALS, medalFor, type Medal } from '../data/medals'
 import { readLivery, type Livery } from './livery'
 import { collectPostcards, type Racks } from './postcards'
@@ -484,6 +485,7 @@ function recordFame(state: GameState): void {
   try {
     localStorage.setItem(FAME_KEY, JSON.stringify([entry, ...loadFame()].slice(0, 10)))
     localStorage.setItem(MEDALS_KEY, JSON.stringify(loadMedals()))
+    recordDaily(entry.scenario, entry.seed, { score: entry.score!, won: entry.won })
   } catch {
     // no storage, no fame
   }

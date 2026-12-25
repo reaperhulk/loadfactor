@@ -1194,3 +1194,26 @@ A bot that signs every launch offer finished ahead in 11 of 16 careers and
 behind in 5. The full matrix is `fixtures/balance-v10-report.json`.
 
 Tests: `rulesV10.test.ts`; `e2e/launch.spec.ts` covers signing and the bases page.
+
+### A sixth era, eight mandates and a daily worth flying
+
+Content and presentation on top of rules 10; no earlier career changes.
+
+- **The Long Way Back** (2021 to 2036, Sydney) is scored on a sixth objective,
+  `distance`: passenger-kilometres, in millions. `history.pkmM` records it, and
+  only in scenarios that ask for it, so other careers hash as before. It opens
+  mid-slump (`startingEvents`). Rivals start with less cash than the player
+  because their home markets are much larger than Sydney.
+- Three types carry the catalog past 2021: A321XLR (2024), 777-9 (2027) and
+  Overture (2031). No other career runs long enough to buy one.
+- Four mandates join: Faster Than the Sun, Island Time, Full House and Queen of
+  the Skies. Two Concordes are meant to be a gamble: signing off a quarter with
+  both parked costs about $25M.
+- The daily challenge rotates through the mandates (`src/ui/daily.ts`). An
+  80-quarter career was never going to be flown daily; 16 to 24 quarters can be.
+  Adding a mandate changes which one past dates pointed to, so medals in the
+  week's log can shift for up to seven days after a release.
+- Balance: the new era is won by 9 of 24 reference careers, the new mandates by
+  8 to 12 of 24. Rows are appended to `fixtures/balance-v10-report.json`.
+
+Tests: `scenarios.test.ts`, `daily.test.ts`, `balanceV2.test.ts` (every scenario).
