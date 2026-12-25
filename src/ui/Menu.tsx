@@ -1,4 +1,5 @@
 // The start screen: pick up a saved career, or found an airline.
+import { NewsCard } from './NewsCard'
 import { MEDALS, marksOf } from '../data/medals'
 import { MedalArt } from './MedalArt'
 import { useEffect, useReducer, useRef, useState } from 'react'
@@ -130,6 +131,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
           <button className="primary-action" data-testid="hero-continue" disabled={opening} onClick={() => resume(latest.slot, latest.save!)}>{opening ? 'Opening the books…' : <>Continue flying <span aria-hidden="true">→</span></>}</button>
         </section>
       )}
+      <NewsCard returning={savedRows.length > 0 || fame.length > 0} />
       <section className="first-career" aria-labelledby="first-career-heading">
         <div><span className="eyebrow">New here? Start with The Jet Age</span>
           <h2 id="first-career-heading">Build your first airline</h2>

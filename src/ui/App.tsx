@@ -57,7 +57,7 @@ import {
   CabinLegend,
   HedgeLegend,
   HubLegend,
-  BasesLegend, PactsLegend, TeamLegend, ProjectsLegend,
+  BasesLegend, PactsLegend, TeamLegend, ChartersLegend, TitlesLegend, DilemmasLegend, ProjectsLegend,
   MarketingLegend,
   SeasonLegend,
   ReliabilityLegend,
@@ -674,6 +674,9 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               {(state.rulesVersion ?? 1) >= 9 && <PactsLegend />}
               {(state.rulesVersion ?? 1) >= 10 && <BasesLegend />}
               {(state.rulesVersion ?? 1) >= 12 && <TeamLegend />}
+              {(state.rulesVersion ?? 1) >= 14 && <ChartersLegend />}
+              {(state.rulesVersion ?? 1) >= 15 && <TitlesLegend />}
+              {(state.rulesVersion ?? 1) >= 16 && <DilemmasLegend />}
               <HedgeLegend modern={(state.rulesVersion ?? 1) >= 6} />
               <ReliabilityLegend />
               <RivalryLegend />

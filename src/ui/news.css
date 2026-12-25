@@ -1,0 +1,12 @@
+.menu .news-card { width: 100%; max-width: 960px; box-sizing: border-box; margin: 22px auto; padding: 18px 20px; border: 1px solid var(--rule, #35505b); border-radius: 12px; background: #10242cd9; text-align: left; }
+.menu .news-card header { border: 0; padding: 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.menu .news-card h2 { margin: 0; font-size: 1.15rem; }
+.news-card ul { list-style: none; margin: 14px 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 270px), 1fr)); gap: 14px 22px; }
+.news-card li { display: grid; gap: 2px; align-content: start; line-height: 1.4; }
+.news-card span { color: #b4c6cc; font-size: .9rem; } .news-card small { color: #ebc588; font-size: .84rem; }
+.menu .news-card p { margin: 14px 0 0; color: #b4c6cc; font-size: .9rem; }
+.news-card button { min-height: 44px; }
+@media (max-width: 700px) {
+  .news-card ul { display: flex; overflow-x: auto; scroll-snap-type: x proximity; margin-right: -20px; padding: 0 20px 4px 0; }
+  .news-card li { flex: 0 0 74%; scroll-snap-align: start; }
+}

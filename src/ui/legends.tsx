@@ -4,6 +4,7 @@
 // easily-confused cabin/service tiers. Every number is read from the live
 // tuning constants — a legend can never drift from the engine.
 
+import { TITLE_FARES_BP } from '../data/titles'
 import {
   CABIN_REFIT_COST_BP,
   CABIN_SEATS_BP,
@@ -83,6 +84,46 @@ export function TeamLegend() {
         planner a year of openings. {EXEC_ROLES.length} jobs compete for {EXEC_SEATS} seats, and {EXEC_CANDIDATES} new people look for work each year. Pay is
         set by your size on the day, so hiring before you grow is cheaper. Every {EXEC_REVIEW_QUARTERS / 4} years a member improves and pay
         is agreed again, and after {EXEC_TERM_QUARTERS / 4} years they retire. Letting someone go costs {EXEC_SEVERANCE_QUARTERS} quarters’ pay.
+      </p>
+    </details>
+  )
+}
+
+export function ChartersLegend() {
+  return (
+    <details className="game-legend" data-testid="charters-legend">
+      <summary className="dim">When should I take a charter?</summary>
+      <p className="dim">
+        When an aircraft would earn less where it is. The fee is yours to keep, since the customer buys the fuel, but the
+        aircraft must come off its route first and flies nothing else until the job ends. A bigger aircraft than the job
+        asks for earns no more. The board under Fleet, Charters changes every half year.
+      </p>
+    </details>
+  )
+}
+
+export function TitlesLegend() {
+  return (
+    <details className="game-legend" data-testid="titles-legend">
+      <summary className="dim">How do I win a title?</summary>
+      <p className="dim">
+        Fly the longest route, serve the most cities, carry the most passengers, run the busiest route or keep the youngest
+        fleet. Each belongs to one airline, which charges {(TITLE_FARES_BP / 100).toFixed(1)}% more for every ticket until somebody
+        beats it. Company, Rivals shows who holds what and exactly what it takes. The youngest fleet and the longest route are
+        within reach of a small airline.
+      </p>
+    </details>
+  )
+}
+
+export function DilemmasLegend() {
+  return (
+    <details className="game-legend" data-testid="dilemmas-legend">
+      <summary className="dim">Who is that at my desk?</summary>
+      <p className="dim">
+        About once a year somebody brings a question. What you say changes how business, leisure or budget travellers think of
+        you, which wins or loses share wherever a rival flies too, and wears off over a year or two. The card shows what each
+        answer does, with the odds if it is a gamble. You can always say nothing.
       </p>
     </details>
   )
