@@ -9,7 +9,7 @@ through fuel shocks, recessions and changing aviation eras.
 The simulation is deterministic and runs without a browser. A career records its
 scenario, seed, rules/content versions and commands. Saves, replays, multiplayer
 turn links, bot playtesting and golden tests all use that same record. Existing
-unversioned careers keep their original rules; new careers use rules 9. Rules 1 to 8 retain their original deterministic behavior. Rules-2 solo careers can opt into improved operations in Fleet policy.
+unversioned careers keep their original rules; new careers use rules 17. Rules 1 to 16 retain their original deterministic behavior. Rules-2 solo careers can opt into improved operations in Fleet policy.
 
 ## Playing
 

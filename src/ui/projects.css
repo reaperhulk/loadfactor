@@ -6,6 +6,12 @@
 @keyframes campus-hoist { to { transform: translateY(20px); } }
 .campus-beacon { animation: campus-blink 2.4s steps(1) infinite; }
 @keyframes campus-blink { 50% { opacity: .15; } }
+/* December: the lights take turns, and one late departure crosses the sky. */
+.campus-bulb { animation: campus-twinkle 2.7s ease-in-out infinite; } .campus-bulb.b1 { animation-delay: -.9s; } .campus-bulb.b2 { animation-delay: -1.8s; }
+@keyframes campus-twinkle { 50% { opacity: .3; } }
+.campus-sleigh { animation: campus-sleigh 48s linear infinite; }
+@keyframes campus-sleigh { 0%, 10% { transform: translate(-280px, 26px); } 40% { transform: translate(400px, -6px); } 70%, 100% { transform: translate(1080px, 20px); } }
+[data-motion=reduced] :is(.campus-bulb, .campus-sleigh) { animation: none; } [data-motion=reduced] .campus-sleigh { transform: translate(560px, 0); }
 [data-motion=reduced] :is(.campus-jet, .campus-load, .campus-beacon) { animation: none; }
 [data-motion=reduced] .campus-jet { transform: translate(150px, 214px); }
 .workspace-page[hidden] .campus * { animation: none; }

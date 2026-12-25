@@ -69,6 +69,29 @@ function Crane({ x, w }: { x: number; w: number }) {
 function Jet({ livery }: { livery: string }) {
   return <><path d="M0 0l-5-15h8l11 13h46q10 1 13 5-4 3-14 3H6z" fill="#fff6df" /><path d="M34 3L14 21H6l12-18z" fill="#e2dcc9" /><path d="M0 0l-5-15h8l7 9z" fill={livery} /></>
 }
+// The last quarter of the year: a tree by the front door and lights on the roof.
+const BULBS = ['#f2c14e', '#e4604e', '#7fd1b9', '#fff3d0']
+function Festive({ top }: { top: number }) {
+  const wire = (x: number, y: number) => <circle key={`${x},${y}`} className={`campus-bulb b${(x + y) % 3}`} cx={x} cy={y} r="1.7" fill={BULBS[(x * 7 + y) % 4]} />
+  return <g data-testid="festive">
+    <path d={`M343 ${G}v-6h4v6z`} fill="#6b4a33" /><path d={`M332 ${G - 5}h26l-8-11h4l-7-9h3l-5-9-5 9h3l-7 9h4z`} fill="#1f6b4c" />
+    {[[338, 8], [346, 9], [353, 8], [341, 17], [349, 18], [344, 26]].map(([x, up]) => wire(x!, G - up!))}
+    <path d={`M345 ${G - 41}l1.6 3.4 3.7.4-2.7 2.5.8 3.7-3.4-1.9-3.4 1.9.8-3.7-2.7-2.5 3.7-.4z`} fill="#f7d774" />
+    <path d={`M270 ${top + 11}q8 6 16 0t16 0 16 0 16 0`} fill="none" stroke="#2c3b45" strokeWidth=".8" />
+    {[274, 278, 282, 290, 294, 298, 306, 310, 314, 322, 326, 330].map((x, i) => wire(x, top + (i % 3 === 1 ? 14 : 13)))}
+  </g>
+}
+
+// Somebody else is flying tonight, on the player's own calendar.
+export const sleighNight = (now: Date): boolean => now.getMonth() === 11 && now.getDate() >= 24 && now.getDate() <= 26
+function Sleigh() {
+  return <g className="campus-sleigh"><g fill="#f3dfae" transform="translate(0 84)">
+    <path d="M0 0h15l3-6h3l-2 9q-1 3-5 3H3q-4 0-4-4zM2 0q0-7 5-7t5 7z" /><path d="M-2 9h22q4 0 4-3" fill="none" stroke="#f3dfae" strokeWidth="1.2" /><path d="M20 0l62-3" stroke="#f3dfae" strokeWidth=".6" />
+    {[34, 52, 70].map((x) => <path key={x} d={`M${x} 0q6-3 11-1l3-6 5 1-1 3-3 1-2 5-1 6h-1l0-5-7 0-3 5h-1l1-5-1-3zM${x + 15}-7l-1-4M${x + 17}-7l2-4`} stroke="#f3dfae" strokeWidth=".6" />)}
+    <circle cx="89" cy="-4" r="1.5" fill="#ff5a4a" />
+  </g></g>
+}
+
 // Where the rest of the fleet stands, out past the buildings.
 const STANDS = [832, -148, 900, -78, 868, -112] as const
 
@@ -86,6 +109,7 @@ export function CampusScene({ projects, livery, quarter, year, wide = false, fle
         <path d={`M-300 ${G}v-18l110-20 90 14 100-12 90-0 110 10 120-18 100 16 130-14 110 12 140-10 90 12 100-16 110 12v32z`} fill={sky[0]} opacity=".45" />
         <path d={`M-300 ${G}H1100V240H-300z`} fill="#31454a" /><path d={`M-300 ${G}H1100v4H-300z`} fill="#6f8a72" />
         <path d="M-300 226h1400" stroke="#e8e0c8" strokeWidth="2.5" strokeDasharray="26 22" opacity=".6" />
+        {quarter === 4 && wide && sleighNight(new Date()) && <Sleigh />}
         {/* Headquarters: always there, taller with the decades. */}
         <path d={`M276 ${G}V${top}h52V${G}z`} fill={WALL} /><path d={`M316 ${G}V${top}h12V${G}z`} fill={SHADE} />
         <Windows x={281} y={top + 18} cols={4} rows={5 + Math.floor((era * 14) / 10)} lit={lit} dy={10} dx={9} w={5} h={5} />
@@ -99,6 +123,7 @@ export function CampusScene({ projects, livery, quarter, year, wide = false, fle
           </g>
         })}
         {wide && STANDS.slice(0, Math.min(STANDS.length, Math.floor(fleet / 6))).map((x, i) => <g key={x} transform={`translate(${x} ${G - 3 - (i > 3 ? 7 : 0)}) scale(${i > 3 ? 0.55 : 0.72})`}><Jet livery={livery} /></g>).reverse()}
+        {quarter === 4 && <Festive top={top} />}
         <g className="campus-jet"><Jet livery={livery} /></g>
       </svg>
     </div>
