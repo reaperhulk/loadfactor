@@ -242,6 +242,26 @@ export function wordOfTheQuarter(state: GameState, events: readonly GameEvent[],
   return null
 }
 
+// The last word of a career, from the best of the rivals: gracious or not.
+const ENDINGS: Record<'beaten' | 'winner', Record<string, readonly string[]>> = {
+  beaten: {
+    balanced: ['We ran the numbers three times. You won. Congratulations.'],
+    price_war: ['You beat us, and you charged more. I will never understand it.'],
+    premium: ['Well played. I am sending a case of something good. Do let it breathe.'],
+    fortress: ['Our walls held. You simply built a bigger city outside them.'],
+  },
+  winner: {
+    balanced: ['A good race. We kept better books, that is all.'],
+    price_war: ['Told you. A full plane at half price. Come and work for me.'],
+    premium: ['You were a worthy opponent. Your coffee was not.'],
+    fortress: ['We never left home, and home turned out to be enough.'],
+  },
+}
+export function endingWord(state: Pick<GameState, 'seed'>, airline: Pick<Airline, 'id' | 'name' | 'personality'>, won: boolean): BossWord {
+  const lines = ENDINGS[won ? 'beaten' : 'winner']
+  return { airline: airline.id, text: pick(lines[airline.personality] ?? lines['balanced']!, fnv1a(`${state.seed}|ending|${airline.name}`)), mood: won ? 'cross' : 'smug' }
+}
+
 // What a rival's boss would tell you if you rang today — the standing line on
 // their card, read from their current public campaign.
 export function standingWord(state: GameState, airline: Airline, seat: number): BossWord | null {

@@ -1,7 +1,5 @@
 import { ScenarioSelect } from './Menu'
-import { BossPortrait } from './BossPortrait'
-import { bossOf, campaignTitle } from './bosses'
-import { rivalColor } from './mapStyle'
+import { campaignTitle } from './bosses'
 import { BuildStamp, SaveWarning } from './Chrome'
 import { needsFullReport } from './quarterPacing'
 import { DepartureBoard, boardRows } from './DepartureBoard'
@@ -18,12 +16,12 @@ import { DisplaySettings } from './DisplaySettings'
 import { Dialog } from './Dialog'
 import { AudioSettings } from './AudioSettings'
 import { ManagementBrief } from './ManagementBrief'
-import { rulesOf, identityOf } from '../engine/version'
+import { identityOf } from '../engine/version'
 import { lazy, memo, Suspense, useMemo, useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { AIRCRAFT, getAircraftType } from '../data/aircraft'
 import { getEventDef } from '../data/events'
-import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
-import { netWorth, networkCities, objectiveQualified, objectiveScore, quarterOf, yearOf } from '../engine/queries'
+import { getScenario, objectiveOf } from '../data/scenarios'
+import { netWorth, networkCities, objectiveScore, quarterOf, yearOf } from '../engine/queries'
 import { nextExpansion } from '../engine/slots'
 // Inspectors and the launch dialog are lazy like the report surfaces: they
 // open on a click, never on the first paint, and the eager shell has a
@@ -40,15 +38,12 @@ import { AircraftDossier } from './AircraftDossier'
 import { AirportsPanel, FleetPanel, RoutesPanel } from './panels'
 const loadRivalsPanel = () => import('./RivalsPanel').then(m=>({default:m.RivalsPanel}))
 const RivalsPanel = lazy(loadRivalsPanel)
-import { ACHIEVEMENTS } from './achievements'
 import { canEndQuarter, getLastSentLink, mpStatus, passSeat, receiveTurn, seatOrder, sendSitting, viewSeat,
   canUndo,
   dispatch,
   getChallengeTarget,
   getPlayerColor,
-  getReplay,
   getSession,
-  reset,
   undoLastAction,
 } from './session'
 import { subscribe } from './session'
@@ -67,7 +62,7 @@ import {
   TakeoverLegend,
 } from './legends'
 import { EVENT_ICONS, EVENT_NAMES, ToastStack } from './toasts'
-import type { GameEvent, GameState, Replay, Route } from '../engine'
+import type { GameEvent, Replay, Route } from '../engine'
 import { copyText, inQuarters, money, objectiveValue, tone, signed } from './format'
 import { Icon } from './Icon'
 
@@ -86,6 +81,7 @@ const loadOperationsBoard = () => import('./OperationsBoard').then(m=>({default:
 const OperationsBoard = lazy(loadOperationsBoard)
 const loadCapitalOutlook = () => import('./CapitalOutlook').then(m=>({default:m.CapitalOutlook}))
 const CapitalOutlook = lazy(loadCapitalOutlook)
+const CareerEnding = lazy(() => import('./CareerEnding').then((m) => ({ default: m.CareerEnding })))
 const loadProjectsPanel = () => import('./ProjectsPanel').then(m=>({default:m.ProjectsPanel}))
 const ProjectsPanel = lazy(loadProjectsPanel)
 // Navigation keeps the desk and route editor mounted. Their subscriptions
@@ -115,129 +111,6 @@ function MuteToggle() {
 }
 
 // Final standings, ranked — the scenario is a race, show the podium.
-function GameOverOverlay({
-  state,
-  earned,
-  onWatchReplay,
-}: {
-  state: GameState
-  earned: string[] // achievement ids unlocked during this career
-  onWatchReplay: (r: Replay) => void
-}) {
-  // The final table ranks on the ERA's objective — the thing that actually
-  // decided the career — with net worth alongside for context.
-  const obj = objectiveOf(state.scenario, state.rulesVersion)
-  const score = (a: (typeof state.airlines)[number]): number => objectiveScore(a, obj.kind)
-  const qualifies = (a: (typeof state.airlines)[number]): boolean => !a.bankrupt && objectiveQualified(state, a)
-  const ranked = [...state.airlines].sort((a, b) =>
-    Number(qualifies(b)) - Number(qualifies(a)) || (obj.higherIsBetter ? score(b) - score(a) : score(a) - score(b)),
-  )
-  // The career in numbers — what those decades added up to.
-  const me = state.airlines[viewSeat()]!
-  const totalPax = me.history.reduce((s, h) => s + h.pax, 0)
-  const totalProfit = me.history.reduce((s, h) => s + h.profit, 0)
-  const peakWorth = me.history.reduce((s, h) => Math.max(s, h.netWorth), 0)
-  const won = state.winnerSeat === undefined ? state.phase === 'won' : state.winnerSeat === viewSeat()
-  return (
-    <Dialog label="Career results" className="gameover-overlay" testId="gameover-overlay" onClose={() => {}}>
-      {won && (
-        <div className="confetti" aria-hidden="true" data-testid="confetti">
-          {/* Deterministic scatter — index drives position, drift, and delay. */}
-          {Array.from({ length: 28 }, (_, i) => (
-            <span
-              key={i}
-              style={{
-                left: `${(i * 37) % 100}%`,
-                background: ['#ffd166', '#4fae62', '#4fa3ff', '#d0636e', '#9d7bd8'][i % 5],
-                animationDelay: `${(i % 7) * 0.35}s`,
-                animationDuration: `${2.6 + (i % 5) * 0.5}s`,
-              }}
-            />
-          ))}
-        </div>
-      )}
-      <div className="gameover-card">
-        <h2 className={won ? 'pos' : 'neg'}>
-          {won ? '🏆 VICTORY' : 'DEFEAT'}
-        </h2>
-        {(() => {
-          // The duel verdict: a career started from a challenge link is
-          // scored against the challenger's number, win or lose the race.
-          const duel = getChallengeTarget()
-          if (!duel) return null
-          const mine = objectiveScore(me, duel.kind ?? 'netWorth')
-          const duelValue = (n: number) => objectiveValue(n, duel.kind ? obj.unit : 'money')
-          const beat = mine > duel.worth
-          return (
-            <p className={beat ? 'pos' : 'neg'} data-testid="duel-verdict">
-              {beat
-                ? `⚔ Duel won — you beat ${duel.by ?? 'the challenger'}'s ${duelValue(duel.worth)} with ${duelValue(mine)}`
-                : `⚔ Duel lost — ${duel.by ?? 'the challenger'}'s ${duelValue(duel.worth)} stood against your ${duelValue(mine)}`}
-            </p>
-          )
-        })()}
-        {won &&
-          (() => {
-            const idx = SCENARIOS.findIndex((s) => s.id === state.scenario)
-            const next = idx >= 0 ? SCENARIOS[idx + 1] : undefined
-            if (!next) return null
-            return (
-              <p className="pos" data-testid="era-unlocked">
-                🔓 {next.name} unlocked — the next era awaits
-              </p>
-            )
-          })()}
-        <p className="dim" data-testid="objective-name">
-          Scored on {obj.label} — target {objectiveValue(obj.target, obj.unit)}
-        </p>
-        <p className="dim">{obj.blurb}{rulesOf(state) >= 2 && obj.kind === 'loadFactor' ? ' Qualification requires 1.5M total boardings and three active routes.' : ''}</p>
-        <ol data-testid="final-standings">
-          {ranked.map((a) => (
-            <li key={a.id} className={a.id === viewSeat() ? 'me' : ''}>
-              {a.controller === 'rival' && <BossPortrait look={bossOf(state, a).look} ring={rivalColor(a.id)} mood={a.bankrupt || won ? 'cross' : 'smug'} size={34} />}
-              {a.name} —{' '}
-              {a.bankrupt ? (
-                'bankrupt'
-              ) : (
-                <>
-                  <strong>{objectiveValue(score(a), obj.unit)}</strong>
-                  {!qualifies(a) && <span className="neg"> · qualification not met</span>}
-                  {obj.kind !== 'netWorth' && <span className="dim"> · {money(netWorth(a))} net worth</span>}
-                </>
-              )}
-            </li>
-          ))}
-        </ol>
-        <p className="dim" data-testid="career-summary">
-          {Math.floor(state.turn / 4)} years · {totalPax.toLocaleString('en-US')} passengers flown · lifetime
-          P&L {money(totalProfit)} · peak worth {money(peakWorth)}
-        </p>
-        {earned.length > 0 && (
-          <p className="achievement-row" data-testid="career-achievements">
-            {ACHIEVEMENTS.filter((a) => earned.includes(a.id)).map((a) => (
-              <span key={a.id} className="event-chip" title={a.desc}>
-                {a.icon} {a.name}
-              </span>
-            ))}
-          </p>
-        )}
-        <button
-          data-testid="watch-replay"
-          onClick={() => {
-            const replay = getReplay()
-            if (replay) onWatchReplay(replay)
-          }}
-        >
-          Watch replay
-        </button>{' '}
-        <button data-testid="new-game" onClick={() => reset()}>
-          New game
-        </button>
-      </div>
-    </Dialog>
-  )
-}
-
 // The objective as a bar, not just two numbers: how far along the era's own
 // scoring you are, read in one glance from the HUD.
 function ObjectiveBar({ value, target }: { value: number; target: number }) {
@@ -710,7 +583,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
     {flying === null && state.phase === 'planning' && showReport && !celebration.milestones.length && session.reportEvents.length > 0 && <Suspense fallback={<Dialog label="Quarterly report" className="gameover-overlay" onClose={() => setShowReport(false)}><p role="status">Loading quarterly report…</p></Dialog>}><ReportCard state={state} events={session.reportEvents} onClose={() => setShowReport(false)} onInspect={(id) => { setShowReport(false); setTab('routes'); inspectRoute(id) }} /></Suspense>}
     {pendingRoute !== null && <RouteSetupDialog state={state} from={pendingRoute.from} to={pendingRoute.to}
         preset={pendingRoute.preset} onClose={() => setPendingRoute(null)} />}
-    {flying === null && state.phase !== 'planning' && <GameOverOverlay state={state} earned={session.careerUnlocks} onWatchReplay={onWatchReplay} />}
+    {flying === null && state.phase !== 'planning' && <Suspense fallback={<Dialog label="Career results" className="gameover-overlay" onClose={() => {}}><p role="status">Writing the company history…</p></Dialog>}><CareerEnding state={state} earned={session.careerUnlocks} onWatchReplay={onWatchReplay} /></Suspense>}
     {showSettings && <Dialog label="Settings" className="gameover-overlay" testId="settings-dialog" onClose={() => setShowSettings(false)}><div className="settings-card"><div className="dialog-heading"><h2>Settings</h2><button onClick={() => setShowSettings(false)} aria-label="Close settings">×</button></div><div className="settings-scroll">
         <button
           data-testid="share-challenge"

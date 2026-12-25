@@ -224,7 +224,7 @@ export function RaceChart({
                 x={xFor(i)}
                 y={height - 5}
                 className="chart-axis-label"
-                textAnchor={i === 0 ? 'start' : i === count - 1 ? 'end' : 'middle'}
+                textAnchor={i === count - 1 ? 'end' : 'middle'}
               >
                 {xLabel(i)}
               </text>

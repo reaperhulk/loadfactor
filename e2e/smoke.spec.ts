@@ -1101,7 +1101,7 @@ test('game over shows the ranked overlay and resets to the menu', async ({ page 
     }
   })
   await expect(page.getByTestId('gameover-overlay')).toBeVisible()
-  await expect(page.getByTestId('gameover-overlay')).toContainText('DEFEAT')
+  await expect(page.getByTestId('gameover-overlay')).toContainText('Meridian Air runs out of money')
   await expect(page.getByTestId('gameover-overlay')).toContainText('Meridian Air')
   await page.getByTestId('new-game').click()
   await expect(page.getByTestId('start-jet_age')).toBeVisible()
