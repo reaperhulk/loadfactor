@@ -1,7 +1,7 @@
 // The start screen: pick up a saved career, or found an airline.
 import { MEDALS, marksOf } from '../data/medals'
 import { MedalArt } from './MedalArt'
-import { useReducer, useState } from 'react'
+import { useEffect, useReducer, useRef, useState } from 'react'
 import { CITIES } from '../data/cities'
 import { SCENARIOS, SHORT_SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
 import type { Replay } from '../engine'
@@ -91,6 +91,15 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
       return null
     }
   })()
+  // On a phone the campaign is a rail: open it at the era to play next.
+  const campaignRail = useRef<HTMLElement>(null)
+  useEffect(() => {
+    const rail = campaignRail.current, won = new Set([...loadFame().filter((f) => f.won).map((f) => f.scenario), ...Object.keys(medals)])
+    const next = SCENARIOS.findIndex((s) => !won.has(s.id)), card = rail?.children[next] as HTMLElement | undefined
+    if (rail && card && next > 0) rail.scrollLeft = card.offsetLeft - (rail.children[0] as HTMLElement).offsetLeft
+    // Only where it opens; winning an era comes back through a fresh menu.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   return (
     <main className="menu">
       <SaveWarning />
@@ -295,7 +304,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         </p>
       </div>
       <div className="menu-heading"><h2>The campaign</h2><p className="dim">Six eras, each won on a different measure. Win one to open the next.</p></div>
-      <section className="era-scenarios" aria-label="Full careers">
+      <section className="era-scenarios" aria-label="Full careers" ref={campaignRail}>
       {SCENARIOS.map((s, si) => {
         // The unlock chain: each era opens when the previous one is WON —
         // but it's an invitation, not a wall (start anyway, twice).
@@ -377,11 +386,13 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
       </section>
       <DailyCard full={overwrites !== null} onFly={(scenario, day) => startGame(scenario, dailySeed(day), custom())} />
       <section className="short-scenarios"><h2>Short-haul sessions</h2><p className="dim">Focused challenges in 16–24 quarters. Every mandate uses the full simulation.</p>
+        <div className="short-rail">
         {SHORT_SCENARIOS.map((s) => <article className="scenario-card" key={s.id} data-testid={`scenario-${s.id}`}>
           <EraScene year={s.startYear} />
           <h3>{s.name}{medals[s.id] && <MedalArt medal={medals[s.id]!} size={26} title={`${medals[s.id]} medal won`} />}</h3><p>{s.description}</p><p>{objectiveOf(s.id, RULES_VERSION).blurb}</p><MedalMarks scenario={s.id} unit={s.objective.unit} />
           <ConfirmButton label={`Start · ${s.quarters} quarters`} confirmLabel={overwrites ? 'Replace oldest save and start?' : 'Take the mandate?'} onConfirm={() => startGame(s.id, seedOrRandom(), custom(), undefined, players)} />
         </article>)}
+        </div>
       </section>
       {(() => {
         if (fame.length === 0) return null

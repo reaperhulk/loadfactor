@@ -213,3 +213,18 @@ test('phone 390x844: chrome leaves the workspace most of the screen', async ({ p
     expect(box.height, `${id} keeps a 44px target`).toBeGreaterThanOrEqual(44)
   }
 })
+
+test('the start screen on a phone is a few swipes, and opens at the next era', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  await page.evaluate(() => localStorage.setItem('loadfactor:medals:v1', JSON.stringify({ jet_age: 'silver', oil_crisis: 'bronze' })))
+  await page.reload()
+  await expect(page.getByTestId('scenario-deregulation')).toBeVisible()
+  await expect.poll(async () => Math.round((await page.getByTestId('scenario-deregulation').boundingBox())!.x)).toBeLessThan(40)
+  const size = await page.evaluate(() => ({ w: document.documentElement.scrollWidth, h: document.documentElement.scrollHeight }))
+  expect(size.w).toBeLessThanOrEqual(390)
+  expect(size.h).toBeLessThan(844 * 5)
+  // Every mandate is still one tap away.
+  await page.getByTestId('scenario-queen_of_the_skies').getByRole('button').click()
+  await expect(page.getByTestId('scenario-queen_of_the_skies').getByRole('button')).toContainText('Take the mandate?')
+})

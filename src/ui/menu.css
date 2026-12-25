@@ -24,10 +24,9 @@
 .menu .livery-row .livery-label { flex-basis: auto; font-size: .8rem; color: #b4c6cc; }
 .menu .airline-setup > p { margin: 10px 0 0; font-size: .82rem; }
 @media (min-width: 900px) { .menu .airline-setup { padding-left: 290px; } .menu .paint-preview { left: 1%; width: 270px; } }
-@media (max-width: 420px) { .airline-fields { grid-template-columns: minmax(0, 1fr); } }
 
 /* Campaign posters. */
-.menu .era-scenarios { margin-top: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); align-items: stretch; }
+.menu .era-scenarios { margin-top: 14px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); align-items: stretch; }
 .menu .scenario-era { display: flex; flex-direction: column; padding: 0 22px 20px; border-top-width: 1px; border-radius: 12px; }
 .menu .scenario-era > p { margin: 6px 0; }
 .menu .scenario-era > h2 { font-size: 1.45rem; margin: 14px 0 0; }
@@ -53,6 +52,16 @@
 .daily-week .daily-streak { flex-basis: 100%; width: auto; justify-items: start; color: #ebc588; font-size: .85rem; }
 .daily-dial { display: grid; justify-items: center; min-width: 92px; padding: 8px 14px; border-radius: 8px; background: #f7ecd2; color: #17303b; border-top: 8px solid #d87457; }
 .daily-dial strong { font: 700 2.2rem/1 Georgia, 'Times New Roman', serif; } .daily-dial span { font-size: .72rem; letter-spacing: .08em; text-transform: uppercase; }
+/* Phones swipe through the posters instead of scrolling past fourteen of them. */
+.short-rail { display: contents; }
+@media (max-width: 700px) {
+  .menu .short-scenarios { display: block; }
+  .menu .era-scenarios, .menu .short-rail { display: flex; align-items: stretch; gap: 12px; margin-inline: -12px; padding: 2px 12px 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; overscroll-behavior-x: contain; }
+  .menu .short-rail { margin-top: 12px; }
+  .menu :is(.era-scenarios, .short-rail) > .scenario-card { flex: 0 0 min(84%, 340px); box-sizing: border-box; margin: 0; scroll-snap-align: start; }
+  .menu .short-rail > .scenario-card > p { margin: 4px 0; } .menu .short-rail > .scenario-card > h3 { margin: 0 0 4px; }
+  .menu .airline-fields { gap: 10px 12px; } .menu .airline-setup .paint-preview { display: none; }
+}
 @media (max-width: 560px) {
   .menu .livery-row { gap: 6px; }
   .menu .livery-row .livery-label { flex-basis: 100%; }
@@ -70,3 +79,4 @@
 .medal-marks { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0 0 8px; font-size: .82rem; color: var(--dim); font-variant-numeric: tabular-nums; } .medal-marks i { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 50%; vertical-align: -1px; }
 .mark-bronze { background: #b87443; } .mark-silver { background: #c3ced5; } .mark-gold { background: #e9bb46; }
 .scenario-card .medal { vertical-align: -9px; margin-left: 10px; }
+.menu .short-scenarios .scenario-card > h3 { margin: 0 0 4px; } .menu .short-scenarios .scenario-card > p { margin: 4px 0 6px; }
