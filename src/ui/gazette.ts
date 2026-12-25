@@ -1,0 +1,91 @@
+// The front page: the quarter as a newspaper would tell it. Reads the
+// resolved quarter's events and the books; the words are picked by a stateless
+// hash, so a reload prints the same paper.
+import { aircraftFamily, getAircraftType } from '../data/aircraft'
+import { getCity, pairKey } from '../data/cities'
+import { getProject } from '../data/projects'
+import { getScenario } from '../data/scenarios'
+import type { GameEvent, GameState } from '../engine'
+import { objectiveScoreAt, quarterOf, yearOf } from '../engine/queries'
+import { fnv1a } from '../engine/rng'
+import { count, money } from './format'
+
+export interface Story { key: string; weight: number; headline: string; deck: string; city?: string; aircraft?: string }
+export interface FrontPage { masthead: string; date: string; price: string; lead: Story; also: Story[] }
+
+const MASTHEADS = ['The Aviation Courier', 'The Evening Altimeter', 'The Transport Gazette', 'The Daily Windsock']
+
+const WORLD: Record<string, readonly [string, string]> = {
+  recession: ['World economy stalls', 'Travellers count their money, and airlines count their seats'],
+  boom: ['Good times take off', 'Order books fill from factory gate to first class'],
+  oil_shock: ['Oil price soars', 'Pump prices climb, and airlines feel it first'],
+  olympics: ['{city} welcomes the Games', 'Every bed taken, every flight full'],
+  expo: ['World’s Fair opens in {city}', 'Pavilions, monorails, and a queue round the block'],
+  conflict: ['Conflict closes skies over {region}', 'Travellers stay at home as routes empty'],
+  tourism_wave: ['Everyone is going to {region}', 'Travel agents run out of brochures'],
+  travel_slump: ['Travellers stay away from {region}', 'Hotels cut rates, airlines cut losses'],
+  alliance_boom: ['Business travel surges', 'Briefcases outnumber beach bags at the gate'],
+  airport_works: ['Runway dug up at {city}', 'Fewer movements while the concrete sets'],
+  currency_crisis: ['Currencies tumble', 'Holidays abroad suddenly cost a great deal more'],
+}
+const REGIONS: Record<string, string> = { na: 'North America', sa: 'South America', eu: 'Europe', af: 'Africa', me: 'the Middle East', as: 'Asia', oc: 'Oceania' }
+
+export function frontPage(state: GameState, events: readonly GameEvent[], seat: number): FrontPage | null {
+  const me = state.airlines[seat]!, now = me.history.at(-1), prev = me.history.at(-2)
+  if (!now) return null
+  const at = { ...state, turn: now.turn }, year = yearOf(at)
+  const roll = (key: string, n: number) => fnv1a(`${state.seed}|gazette|${now.turn}|${key}`) % n
+  const pick = (key: string, lines: readonly string[]) => lines[roll(key, lines.length)]!
+  const name = (id: number) => state.airlines[id]?.name ?? 'A rival'
+  const stories: Story[] = []
+  const add = (key: string, weight: number, headline: string, deck: string, art: Pick<Story, 'city' | 'aircraft'> = {}) => stories.push({ key, weight, headline, deck, ...art })
+  const pairs = new Set(me.routes.map((r) => pairKey(r.from, r.to)))
+
+  for (const e of events) {
+    if (e.type === 'airline_bankrupt') add('bankrupt', e.airline === seat ? 100 : 90, `${name(e.airline)} is no more`, 'Aircraft impounded, crews paid off, last orders at the staff bar')
+    else if (e.type === 'world_event_started') {
+      const words = WORLD[e.eventId]
+      if (words) add(`world-${e.eventId}`, 80, words[0].replace('{city}', e.city ? getCity(e.city).name : 'the airport').replace('{region}', e.region ? REGIONS[e.region] ?? 'the region' : 'the region'), words[1], e.city ? { city: e.city } : {})
+    } else if (e.type === 'cartel_fined' && e.airline === seat) add('cartel', 95, 'Airlines fixed fares, inquiry finds', `${me.name} and ${name(e.rival)} fined. Neither can recall the meeting`)
+    else if (e.type === 'rival_acquired') add('merger', 85, `${name(e.airline)} swallows ${name(e.target)}`, `${money(e.price)}, and the lawyers got most of it`)
+    else if (e.type === 'project_opened') add(`project-${e.airline}`, e.airline === seat ? 58 : 34, `${name(e.airline)} opens its ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()}`, pick('project', ['Ribbon cut at the second attempt', 'The mayor spoke for forty minutes', 'Band plays on despite the drizzle']))
+    else if (e.type === 'route_opened' && e.airline !== seat && pairs.has(pairKey(e.from, e.to))) add('incursion', 66, `${name(e.airline)} takes on ${me.name}`, `A second name on the board between ${getCity(e.from).name} and ${getCity(e.to).name}`, { city: e.to })
+    else if (e.type === 'aircraft_introduced') add('type', 74, `The ${e.name} is here`, `${count(getAircraftType(e.aircraftType).seats)} seats, and every airline wants to be seen in one`, { aircraft: e.aircraftType })
+    else if (e.type === 'aircraft_delivered' && e.airline === seat && me.fleet.filter((a) => a.type === e.aircraftType).length === 1) add('delivery', 52, `${me.name} shows off its first ${aircraftFamily(e.aircraftType)}`, 'Crowds at the fence, and one small boy who knew every number', { aircraft: e.aircraftType })
+  }
+
+  // The race, on the era's own measure, before and after this quarter.
+  const kind = getScenario(state.scenario).objective.kind, live = state.airlines.filter((a) => !a.bankrupt && a.history.length > 0)
+  const leader = (back: number) => {
+    const field = live.filter((a) => a.history.length > back)
+    return field.length > 1 ? field.reduce((a, b) => objectiveScoreAt(b, kind, b.history.length - back) > objectiveScoreAt(a, kind, a.history.length - back) ? b : a) : null
+  }
+  const first = leader(0), before = leader(1)
+  if (first && before && first.id !== before.id && me.history.length > 4) add('lead', first.id === seat || before.id === seat ? 82 : 45, `${first.name} goes in front`, `${before.name} is left looking at its tail lights`)
+
+  // The company's own quarter.
+  const older = me.history.slice(0, -1), load = now.capacity ? now.pax / now.capacity : 0
+  if (now.pax > 0 && older.every((h) => h.pax === 0)) {
+    const r = me.routes.find((x) => x.lastPax > 0)
+    add('first', 92, `${me.name} takes to the air`, r ? `First passengers fly between ${getCity(r.from).name} and ${getCity(r.to).name}` : 'The first passengers are aboard', r ? { city: r.to } : {})
+  } else if (now.profit < 0) add('loss', prev && prev.profit >= 0 ? 78 : 48, `${me.name} loses ${money(-now.profit)}`, pick('loss', ['The chairman calls it “an investment in the future”', 'Management blames the weather', 'The board meets, and the sandwiches are smaller']))
+  else if (prev && prev.profit < 0 && now.profit > 0) add('black', 76, `${me.name} back in the black`, `${money(now.profit)} profit, and a sigh of relief on the top floor`)
+  else if (older.length >= 4 && now.profit > Math.max(...older.map((h) => h.profit)) && now.profit * 100 > (prev?.profit ?? 0) * 110) add('record', 56, `Record quarter for ${me.name}`, `${money(now.profit)} profit, the best in its history`)
+  else if (older.length >= 4 && now.pax > Math.max(...older.map((h) => h.pax)) && roll('pax', 3) === 0) add('pax', 42, `${count(now.pax)} fly with ${me.name}`, 'More passengers than in any quarter before')
+  const best = [...me.routes].filter((r) => r.lastPax > 0).sort((a, b) => (b.lastRevenue - b.lastCost) - (a.lastRevenue - a.lastCost) || a.id - b.id)
+  const feature = best.length ? best[roll('feature', Math.min(best.length, 6))]! : null
+  if (feature) {
+    const town = getCity(feature.to).name
+    add('feature', 20, pick('head', [`${town} within reach`, `A weekend in ${town}`, `Letter from ${town}`, `The road to ${town} is in the sky`, `${town}, by breakfast`]),
+      load > 0.9 ? pick('deck', ['Not a seat to be had, our correspondent reports', 'Standing room only at the check-in desk']) : pick('deck', ['Our correspondent recommends the window seat', 'Our correspondent finds the coffee improving', 'Our correspondent packs too much, again']), { city: feature.to })
+  }
+  if (!stories.length) add('quiet', 1, 'Quiet skies this quarter', 'Little to report, and the paper is thinner for it')
+  const seen = new Set<string>()
+  const ranked = stories.sort((a, b) => b.weight - a.weight).filter((s) => !seen.has(s.key) && !!seen.add(s.key))
+  // A front page wants a picture: a story without its own borrows the feature's.
+  const lead = ranked[0]!, picture = lead.city || lead.aircraft ? lead : { ...lead, city: feature?.to }
+  return {
+    masthead: MASTHEADS[fnv1a(`${state.seed}|masthead`) % MASTHEADS.length]!, date: `${['Spring', 'Summer', 'Autumn', 'Winter'][quarterOf(at) - 1]} ${year}`,
+    price: year < 1970 ? '5¢' : year < 1980 ? '15¢' : year < 1990 ? '30¢' : year < 2000 ? '50¢' : '$1', lead: picture, also: ranked.slice(1, 3),
+  }
+}

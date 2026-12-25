@@ -12,7 +12,9 @@ import { pairKey } from '../data/cities'
 import { getEventDef } from '../data/events'
 import type { GameEvent, GameState } from '../engine'
 import { objectiveScoreAt, quarterOf, yearOf } from '../engine/queries'
-import { COST_LABELS, money, pct, tone } from './format'
+import { COST_LABELS, count, money, pct, plural, tone } from './format'
+import { Gazette } from './Gazette'
+import { frontPage } from './gazette'
 import { YearAwards } from './Awards'
 import { NewPostcards } from './PostcardsPanel'
 import { newPostcards } from './postcards'
@@ -29,6 +31,10 @@ function delta(now: number, prev: number | undefined): string {
   return d > 0 ? `▲ ${money(d)}` : `▼ ${money(-d)}`
 }
 
+function deltaCount(now: number, prev: number): string {
+  return now === prev ? '±0' : `${now > prev ? '▲' : '▼'} ${count(Math.abs(now - prev))}`
+}
+
 interface ReportCardProps {
   state: GameState
   events: GameEvent[]
@@ -42,6 +48,7 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
   const prev = player.history[player.history.length - 2]
   if (!now) return null
 
+  const paper = frontPage(state, events, viewSeat())
   const routeResults = events.filter(
     (e): e is Extract<GameEvent, { type: 'route_result' }> => e.type === 'route_result' && e.airline === viewSeat(),
   )
@@ -88,6 +95,7 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
       <div className="gameover-card report-card review-layout" onClick={(e) => e.stopPropagation()}>
         <div className="dialog-heading"><h2>Quarterly report</h2><button aria-label="Close quarterly report" onClick={onClose}>×</button></div>
         <div className="dialog-scroll">
+        {paper && <Gazette page={paper} />}
         {/* The quarter's headline, not its ledger. A profit figure the size of
             a poster, its direction, and the margin behind it — the table below
             is the supporting detail, which is the order a reader wants it in. */}
@@ -121,110 +129,6 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
         <NewPostcards cities={newPostcards(getSession()?.postcards[viewSeat()] ?? {}, now.turn, player.hq)} airline={player.name} />
         <YearAwards state={state} seat={viewSeat()} />
         <PlanReview plan={approvedPlan(now.turn)} actual={now} events={events} onInspect={onInspect} />
-        <p className="profit-bridge" data-testid="profit-bridge">
-          Route contribution {money(now.revenue - now.breakdown.fuel - now.breakdown.fees - now.breakdown.flightPay - now.breakdown.service)}
-          {' '}− fleet, airport and company costs {money(now.costs - now.breakdown.fuel - now.breakdown.fees - now.breakdown.flightPay - now.breakdown.service)}
-          {' '}= airline net profit {money(now.profit)}.
-        </p>
-        {now.operations && <OperationsSummary summary={now.operations} routes={player.routes} />}
-        <table className="report-lines">
-          <tbody>
-            <tr>
-              <td>Revenue</td>
-              <td>{money(now.revenue)}</td>
-              <td className="dim">{delta(now.revenue, prev?.revenue)}</td>
-            </tr>
-            <tr>
-              <td>Costs</td>
-              <td>{money(now.costs)}</td>
-              <td className="dim">{delta(now.costs, prev?.costs)}</td>
-            </tr>
-            <tr>
-              <td>Profit</td>
-              <td className={tone(now.profit)}>{money(now.profit)}</td>
-              <td className="dim">{delta(now.profit, prev?.profit)}</td>
-            </tr>
-            {now.revenue > 0 && (
-              <tr>
-                <td className="dim">margin</td>
-                <td className={tone(now.profit)}>
-                  {pct(Math.round((now.profit * 10000) / now.revenue), 1)}
-                </td>
-                <td />
-              </tr>
-            )}
-            {(now.debtPayment ?? 0) > 0 && (
-              <tr data-testid="report-debt-payment">
-                <td className="dim" title="principal amortized this quarter — cash out, not a cost">
-                  debt paid down
-                </td>
-                <td>{money(now.debtPayment!)}</td>
-                <td />
-              </tr>
-            )}
-            {(() => {
-              // Position in the race, and whether this quarter moved it.
-              const rankAt = (pick: (a: (typeof state.airlines)[number]) => number): number => {
-                const alive = state.airlines.filter((a) => !a.bankrupt)
-                alive.sort((a, b) => pick(b) - pick(a))
-                return alive.findIndex((a) => a.id === viewSeat()) + 1
-              }
-              const rankNow = rankAt((a) => objectiveScoreAt(a, getScenario(state.scenario).objective.kind, a.history.length))
-              const rankPrev = prev ? rankAt((a) => objectiveScoreAt(a, getScenario(state.scenario).objective.kind, Math.max(0, a.history.length - 1))) : rankNow
-              if (rankNow === 0) return null
-              return (
-                <tr>
-                  <td>Position</td>
-                  <td className={rankNow === 1 ? 'pos' : ''}>#{rankNow}</td>
-                  <td className={rankNow < rankPrev ? 'pos' : rankNow > rankPrev ? 'neg' : 'dim'}>
-                    {rankNow < rankPrev ? `▲ from #${rankPrev}` : rankNow > rankPrev ? `▼ from #${rankPrev}` : '±0'}
-                  </td>
-                </tr>
-              )
-            })()}
-            <tr>
-              <td>Passengers</td>
-              <td>{now.pax.toLocaleString('en-US')}</td>
-              <td className="dim">{prev ? delta(now.pax, prev.pax).replace('$', '').replace('M', 'M') : ''}</td>
-            </tr>
-            {transferPax > 0 && (
-              <tr>
-                <td className="dim">of which connecting</td>
-                <td className="dim">{transferPax.toLocaleString('en-US')}</td>
-                <td />
-              </tr>
-            )}
-            <tr>
-              <td>Net worth</td>
-              <td>{money(now.netWorth)}</td>
-              <td className="dim">{delta(now.netWorth, prev?.netWorth)}</td>
-            </tr>
-          </tbody>
-        </table>
-
-        {(() => {
-          // The quarter's biggest cost move, from the exact engine breakdown.
-          if (!prev) return null
-          let bigKey: keyof typeof now.breakdown | null = null
-          let bigDelta = 0
-          for (const key of Object.keys(now.breakdown) as (keyof typeof now.breakdown)[]) {
-            const d = now.breakdown[key] - prev.breakdown[key]
-            if (Math.abs(d) > Math.abs(bigDelta)) {
-              bigDelta = d
-              bigKey = key
-            }
-          }
-          if (bigKey === null || Math.abs(bigDelta) < 500) return null
-          return (
-            <p className="dim" data-testid="cost-mover">
-              Biggest cost move: {COST_LABELS[bigKey]}{' '}
-              <span className={bigDelta > 0 ? 'neg' : 'pos'}>
-                {bigDelta > 0 ? '▲' : '▼'} {money(Math.abs(bigDelta))}
-              </span>
-            </p>
-          )
-        })()}
-
         {(() => {
           // Records are reward moments: call them out the quarter they land.
           if (player.history.length < 5) return null
@@ -243,7 +147,7 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
 
         {best && (
           <p>
-            Best route: <strong>{routeName(best.routeId)}</strong>{' '}
+            🥇 Best route: <strong>{routeName(best.routeId)}</strong>{' '}
             <span className="pos">{money(best.revenue - best.cost)}</span>
             {worst && worst.routeId !== best.routeId && (
               <>
@@ -258,11 +162,18 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
 
         {(deliveries.length > 0 || slotWins.length > 0 || expansions.length > 0) && (
           <p>
+            📦{' '}
             {[
               ...deliveries.map((d) => `${getAircraftType(d.aircraftType).name} delivered`),
               ...slotWins.map((s) => `${s.slots} slots at ${s.city}`),
               ...expansions.map((e) => `${e.city} built +${e.slots} slots`),
             ].join(' · ')}
+          </p>
+        )}
+
+        {(now.operations?.cancelledTrips ?? 0) > 0 && (
+          <p className="neg" data-testid="report-cancelled">
+            🔧 {plural(now.operations!.cancelledTrips, 'round trip')} cancelled for want of an aircraft{now.operations!.affectedPassengers > 0 && `, ${count(now.operations!.affectedPassengers)} passengers let down`}
           </p>
         )}
 
@@ -344,6 +255,111 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
             </p>
           )}
 
+        <details className="report-books" data-testid="report-books">
+          <summary>The full books</summary>
+        <p className="profit-bridge" data-testid="profit-bridge">
+          Route contribution {money(now.revenue - now.breakdown.fuel - now.breakdown.fees - now.breakdown.flightPay - now.breakdown.service)}
+          {' '}− fleet, airport and company costs {money(now.costs - now.breakdown.fuel - now.breakdown.fees - now.breakdown.flightPay - now.breakdown.service)}
+          {' '}= airline net profit {money(now.profit)}.
+        </p>
+        {now.operations && <OperationsSummary summary={now.operations} routes={player.routes} />}
+        <table className="report-lines">
+          <tbody>
+            <tr>
+              <td>Revenue</td>
+              <td>{money(now.revenue)}</td>
+              <td className="dim">{delta(now.revenue, prev?.revenue)}</td>
+            </tr>
+            <tr>
+              <td>Costs</td>
+              <td>{money(now.costs)}</td>
+              <td className="dim">{delta(now.costs, prev?.costs)}</td>
+            </tr>
+            <tr>
+              <td>Profit</td>
+              <td className={tone(now.profit)}>{money(now.profit)}</td>
+              <td className="dim">{delta(now.profit, prev?.profit)}</td>
+            </tr>
+            {now.revenue > 0 && (
+              <tr>
+                <td className="dim">margin</td>
+                <td className={tone(now.profit)}>
+                  {pct(Math.round((now.profit * 10000) / now.revenue), 1)}
+                </td>
+                <td />
+              </tr>
+            )}
+            {(now.debtPayment ?? 0) > 0 && (
+              <tr data-testid="report-debt-payment">
+                <td className="dim" title="principal amortized this quarter — cash out, not a cost">
+                  debt paid down
+                </td>
+                <td>{money(now.debtPayment!)}</td>
+                <td />
+              </tr>
+            )}
+            {(() => {
+              // Position in the race, and whether this quarter moved it.
+              const rankAt = (pick: (a: (typeof state.airlines)[number]) => number): number => {
+                const alive = state.airlines.filter((a) => !a.bankrupt)
+                alive.sort((a, b) => pick(b) - pick(a))
+                return alive.findIndex((a) => a.id === viewSeat()) + 1
+              }
+              const rankNow = rankAt((a) => objectiveScoreAt(a, getScenario(state.scenario).objective.kind, a.history.length))
+              const rankPrev = prev ? rankAt((a) => objectiveScoreAt(a, getScenario(state.scenario).objective.kind, Math.max(0, a.history.length - 1))) : rankNow
+              if (rankNow === 0) return null
+              return (
+                <tr>
+                  <td>Position</td>
+                  <td className={rankNow === 1 ? 'pos' : ''}>#{rankNow}</td>
+                  <td className={rankNow < rankPrev ? 'pos' : rankNow > rankPrev ? 'neg' : 'dim'}>
+                    {rankNow < rankPrev ? `▲ from #${rankPrev}` : rankNow > rankPrev ? `▼ from #${rankPrev}` : '±0'}
+                  </td>
+                </tr>
+              )
+            })()}
+            <tr>
+              <td>Passengers</td>
+              <td>{now.pax.toLocaleString('en-US')}</td>
+              <td className="dim">{prev ? deltaCount(now.pax, prev.pax) : ''}</td>
+            </tr>
+            {transferPax > 0 && (
+              <tr>
+                <td className="dim">of which connecting</td>
+                <td className="dim">{transferPax.toLocaleString('en-US')}</td>
+                <td />
+              </tr>
+            )}
+            <tr>
+              <td>Net worth</td>
+              <td>{money(now.netWorth)}</td>
+              <td className="dim">{delta(now.netWorth, prev?.netWorth)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        {(() => {
+          // The quarter's biggest cost move, from the exact engine breakdown.
+          if (!prev) return null
+          let bigKey: keyof typeof now.breakdown | null = null
+          let bigDelta = 0
+          for (const key of Object.keys(now.breakdown) as (keyof typeof now.breakdown)[]) {
+            const d = now.breakdown[key] - prev.breakdown[key]
+            if (Math.abs(d) > Math.abs(bigDelta)) {
+              bigDelta = d
+              bigKey = key
+            }
+          }
+          if (bigKey === null || Math.abs(bigDelta) < 500) return null
+          return (
+            <p className="dim" data-testid="cost-mover">
+              Biggest cost move: {COST_LABELS[bigKey]}{' '}
+              <span className={bigDelta > 0 ? 'neg' : 'pos'}>
+                {bigDelta > 0 ? '▲' : '▼'} {money(Math.abs(bigDelta))}
+              </span>
+            </p>
+          )
+        })()}
         {(() => {
           // The macro backdrop: how the economy and fuel indices moved this
           // quarter — the two lines most margin stories trace back to.
@@ -392,7 +408,7 @@ export function ReportCard({ state, events, onClose, onInspect }: ReportCardProp
               .join(' · ')}
           </p>
         )}
-
+        </details>
         </div>
         <div className="dialog-actions"><button data-testid="report-card-close" onClick={onClose}>
           Continue (space)

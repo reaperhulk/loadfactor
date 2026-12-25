@@ -16,6 +16,6 @@ export function PlanReview({ plan, actual, events, onInspect }: { plan?: Approve
     </dl>
     {top.length > 0 ? <><p className="eyebrow">What changed profit</p><ul className="decision-movements">{[...top, ...(other ? [{ key: 'other', delta: other }] : [])].map(row => <li key={row.key}><span>{row.key === 'revenue' ? 'Passenger revenue' : row.key === 'other' ? 'Other costs combined' : COST_LABELS[row.key as keyof typeof COST_LABELS]}</span><strong className={tone(row.delta)}>{signedMoney(row.delta)}</strong></li>)}</ul></> : <p>The quarter matched the planned profit.</p>}
     {comparison.routes.some(r => r.delta !== 0) && <details><summary>Routes with the largest differences</summary><ul className="decision-movements">{comparison.routes.filter(r => r.delta !== 0).slice(0, 3).map(r => <li key={r.id}><span>{onInspect ? <button className="link-btn" onClick={() => onInspect(r.id)}>{r.name} →</button> : r.name}<small>{signedCount(r.paxDelta)} boardings vs plan</small></span><strong className={tone(r.delta)}>{signedMoney(r.delta)}</strong></li>)}</ul></details>}
-    <p className="hint">Positive amounts improve profit. Cost differences include changes in prices and flying. The forecast held fuel, demand and rival plans fixed; deliveries and disruptions can also change the result.</p>
+    <p className="hint">The forecast held fuel, demand and rival plans still. The world did not.</p>
   </section>
 }

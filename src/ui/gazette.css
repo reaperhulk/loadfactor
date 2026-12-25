@@ -1,0 +1,14 @@
+/* The quarter's front page. */
+.gazette { margin: 0 0 16px; padding: 12px 18px 14px; background: #efe8d8; color: #26231d; font-family: Georgia, 'Times New Roman', serif; text-align: center; box-shadow: 0 2px 10px #0005; }
+.gazette header { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: baseline; gap: 10px; padding-bottom: 6px; border-bottom: 3px double #26231d; font-size: .7rem; }
+.gazette header strong { font-size: 1.05rem; letter-spacing: .01em; } .game-shell .gazette header span { color: #4c463a; text-align: left; } .game-shell .gazette header span:last-child { text-align: right; }
+.game .report-card .gazette h3 { margin: 12px 0 4px; color: #1a1813; font: 700 1.65rem/1.15 Georgia, 'Times New Roman', serif; text-wrap: balance; letter-spacing: -.01em; }
+.game-shell .gazette-deck { margin: 0 0 10px; color: #4c463a; font-size: .92rem; font-style: italic; line-height: 1.35; text-wrap: balance; }
+.gazette-art { height: 116px; overflow: hidden; filter: grayscale(1) sepia(.35) contrast(1.15); } .gazette-art .poster-band { height: 100%; margin: 0; border-radius: 0; }
+.game-shell .gazette-art .aircraft-art { width: 100%; max-height: none; margin: -22px 0 0; } .game-shell .gazette-art .aircraft-art svg { height: auto; border-radius: 0; } .gazette-art :is(figcaption, text, .aircraft-datum) { display: none; }
+.gazette ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; margin: 12px 0 0; padding: 10px 0 0; border-top: 1px solid #26231d66; list-style: none; text-align: left; font-size: .78rem; line-height: 1.4; }
+.gazette li { padding: 0 12px; } .gazette li:first-child { padding-left: 0; } .gazette li:last-child { padding-right: 0; } .gazette li + li { border-left: 1px solid #26231d66; } .gazette li strong { display: block; font-size: .88rem; line-height: 1.25; }
+@media (prefers-reduced-motion: no-preference) { .gazette { animation: gazette-in .45s cubic-bezier(.2, .9, .3, 1); } @keyframes gazette-in { from { opacity: 0; transform: rotate(-5deg) scale(.88); } } }
+:root[data-motion=reduced] .gazette { animation: none; }
+.game-shell .report-books { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); } .report-books > summary { cursor: pointer; font-weight: 600; }
+.report-card .plan-review .decision-metrics { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
