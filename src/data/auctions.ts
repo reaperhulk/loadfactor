@@ -33,3 +33,5 @@ export const LOTS: readonly LotDef[] = [
   { id: 'chef', name: 'The three-star chef', blurb: 'She will cook for one airline only, and people will pay to sit where she is served.', effect: 'fares', bp: 150, quarters: 8, likes: 'premium' },
 ]
 export const getLot = (id: LotId): LotDef => LOTS.find((l) => l.id === id)!
+// The same name in the middle of a sentence: “won the mail contract”.
+export const lotInText = (id: LotId): string => getLot(id).name.replace(/^(The|A) /, (w) => w.toLowerCase())

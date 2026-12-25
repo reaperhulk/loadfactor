@@ -5,6 +5,8 @@ import { forecastQuarter } from '../engine/forecast'
 import { forecastRange } from './forecastRange'
 import { isGrounded, quarterOf, yearOf } from '../engine/queries'
 import { usePlanningDraftCount } from './planningDrafts'
+import { getLot, lotInText } from '../data/auctions'
+import { execPerson } from './bosses'
 import { Dialog } from './Dialog'
 import { money, tone } from './format'
 import { viewSeat } from './session'
@@ -18,6 +20,8 @@ export function QuarterReview({ state, forecast, onClose, onConfirm, onFlyOn }: 
   const idle = airline.fleet.filter((a) => a.routeId === null && !a.reserve && !isGrounded(a, state.turn)).length
   const grounded = airline.routes.length === 0
   const losing = forecast.routes.filter((r) => r.lastRevenue < r.lastCost).length
+  // What closes with the quarter and has had no answer yet.
+  const wanted = airline.team?.find((e) => e.bid), lot = state.auction && getLot(state.auction.lot)
   const range = useMemo(() => forecastRange(state, viewSeat(), forecast), [state, forecast])
   return <Dialog label="Review quarter" className="gameover-overlay" testId="quarter-review" onClose={onClose}>
     <div className="report-card quarter-review review-layout">
@@ -35,8 +39,10 @@ export function QuarterReview({ state, forecast, onClose, onConfirm, onFlyOn }: 
         <div className="bridge-total"><dt>Planned ending cash</dt><dd className={forecast.cashAfter < 0 ? 'neg' : ''}>{money(forecast.cashAfter)}</dd></div>
       </dl>
       {grounded && <section className="review-attention" data-testid="review-grounded"><h3>Nothing is flying yet</h3><p>You have {airline.fleet.length ? 'aircraft on the ramp and no routes' : 'no aircraft and no routes'}, so this quarter only costs money. Open a route first.</p></section>}
-      {!grounded && (idle > 0 || losing > 0 || forecast.cashAfter < 0) && <section className="review-attention"><h3>Before you fly</h3>
+      {!grounded && (idle > 0 || losing > 0 || forecast.cashAfter < 0 || wanted || lot) && <section className="review-attention"><h3>Before you fly</h3>
         {forecast.cashAfter < 0 && <p className="neg">This plan ends with negative cash. Review borrowing and costs.</p>}
+        {wanted && <p data-testid="review-wanted"><strong>{execPerson(state, wanted.id).name}</strong> leaves for {state.airlines[wanted.bid!.rival]!.name} when this quarter ends, unless you answer at your desk.</p>}
+        {lot && <p data-testid="review-auction">{airline.sealedBidK ? <>Your bid of <strong>{money(airline.sealedBidK)}</strong> for {lotInText(lot.id)} is paid only if it wins. It is not in the numbers above.</> : <><strong>{lot.name}</strong> is sold when this quarter ends, and you have not bid.</>}</p>}
         {idle > 0 && <p><strong>{idle}</strong> unassigned aircraft still incur crew and ownership costs.</p>}
         {losing > 0 && <p><strong>{losing}</strong> route{losing === 1 ? '' : 's'} forecast a loss before fixed company costs.</p>}
       </section>}

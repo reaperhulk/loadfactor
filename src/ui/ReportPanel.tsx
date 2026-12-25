@@ -1,5 +1,5 @@
 import { getCity } from '../data/cities'
-import { getLot } from '../data/auctions'
+import { getLot, lotInText } from '../data/auctions'
 import { getDilemma } from '../data/dilemmas'
 import { dilemmaWords } from './dilemmaText'
 import { getTitle } from '../data/titles'
@@ -86,7 +86,7 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
     case 'lot_posted':
       return `Up for auction: ${getLot(e.lot).name}`
     case 'lot_sold':
-      return e.winner === null ? `Nobody bid for ${getLot(e.lot).name}` : `${name(e.winner)} won ${getLot(e.lot).name} for ${money(e.bids[0]!.amountK)}${e.bids[1] ? `; the next bid was ${money(e.bids[1].amountK)}` : ', the only bid'}`
+      return e.winner === null ? `Nobody bid for ${lotInText(e.lot)}` : `${name(e.winner)} won ${lotInText(e.lot)} for ${money(e.bids[0]!.amountK)}${e.bids[1] ? `; the next bid was ${money(e.bids[1].amountK)}` : ', the only bid'}`
     case 'lot_over':
       return e.airline === viewSeat() ? `${getLot(e.lot).name} is no longer yours: the term is up` : null
     case 'exec_bid':
