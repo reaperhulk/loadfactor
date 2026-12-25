@@ -1,3 +1,4 @@
+import { clonePlain } from './clone'
 import { updateCustomerIdentity } from './customerIdentity'
 import { summarizeFlows } from './flows'
 import type { MarketTrace } from './itineraries'
@@ -272,7 +273,7 @@ export function projectQuarter(prev: GameState): EngineResult {
 
 function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   if (prev.phase !== 'planning') return { state: prev, events: [] }
-  const state = structuredClone(prev)
+  const state = clonePlain(prev)
   const events: GameEvent[] = []
 
   // 1. Rival AI turns, ascending index, through the same command validator.

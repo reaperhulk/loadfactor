@@ -1,9 +1,10 @@
+import { clonePlain } from './clone'
 import { resolveMarket } from './market'
 import type { MarketTrace } from './itineraries'
 import type { GameState } from './types'
 
 export function passengerFlows(previous: GameState, seat: number) {
-  const state = structuredClone(previous), markets: MarketTrace[] = []
+  const state = clonePlain(previous), markets: MarketTrace[] = []
   resolveMarket(state, [], undefined, 'forecast', markets)
   return summarizeFlows(state, seat, markets)
 }

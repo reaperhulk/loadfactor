@@ -1,3 +1,4 @@
+import { clonePlain } from './clone'
 import { createItineraryPlanner } from './itineraries'
 import { aircraftOperations, modernOperations, resolveOperations, type OperationsResult } from './operations'
 // A planning forecast holds today's world and rival schedules fixed. It uses
@@ -161,7 +162,7 @@ export function forecastDirectRoute(previous: GameState, seat: number, variant: 
 
 export function forecastReplacement(state: GameState, seat: number, aircraftId: number, type: string, leased: boolean, financed = false) {
   const before = forecastQuarter(state, seat)
-  const variant = structuredClone(state)
+  const variant = clonePlain(state)
   const ac = variant.airlines[seat]!.fleet.find((a) => a.id === aircraftId)
   if (!ac) throw new Error('Unknown aircraft')
   const old = { ...ac }

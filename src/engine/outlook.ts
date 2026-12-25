@@ -1,3 +1,4 @@
+import { clonePlain } from './clone'
 import { applyCommandBatchFor } from './index'
 import { projectQuarter } from './turn'
 import { getScenario } from '../data/scenarios'
@@ -7,7 +8,7 @@ export function capitalOutlook(previous: GameState, seat: number, commands: read
   if (commands.some(c=>c.type === 'end_quarter')) throw new Error('Outlooks accept planning actions only')
   const applied = applyCommandBatchFor(previous, commands.map(command=>({seat,command})))
   const errors = applied.events.filter(e=>e.type === 'command_rejected')
-  let state = structuredClone(applied.state)
+  let state = clonePlain(applied.state)
   if (adverse) { state.world.fuelBp = Math.floor(state.world.fuelBp*12000/10000); state.world.economyBp = Math.floor(state.world.economyBp*9000/10000) }
   const rows: { stats: QuarterStats; deliveries: number; slots: number; commitments: number; endedContracts: number; hedgeExpires: boolean; fleet: number }[] = []
   let minCash = state.airlines[seat]!.cash, minTurn = state.turn

@@ -1,3 +1,4 @@
+import { clonePlain } from './clone'
 import { rulesOf, type RulesIdentity } from './version'
 // The engine's public surface. Three entry points (PLAN.md §3.1):
 //   newGame(scenarioId, seed) → GameState
@@ -27,7 +28,7 @@ export function applyCommand(prev: GameState, command: Command): EngineResult {
 // phase transition, and who may trigger it is the session's protocol rule.
 export function applyCommandFor(prev: GameState, seat: number, command: Command): EngineResult {
   if (command.type === 'end_quarter') return endQuarter(prev)
-  const state = structuredClone(prev)
+  const state = clonePlain(prev)
   const { events } = applyPlanningCommand(state, seat, command)
   return { state, events }
 }
@@ -51,7 +52,7 @@ export function applyCommandBatchFor(prev: GameState, entries: readonly SeatComm
     }
 
     if (!planningStateIsMutable) {
-      state = structuredClone(state)
+      state = clonePlain(state)
       planningStateIsMutable = true
     }
     events.push(...applyPlanningCommand(state, seat, command).events)

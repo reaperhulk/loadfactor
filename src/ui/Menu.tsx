@@ -65,6 +65,14 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
   const { overwrites } = nextFreeSlot()
   // The career to offer first: the most recently played one still in the air.
   const latest = savedRows.filter((r) => !r.save!.finished).sort((a, b) => (b.save!.savedAt ?? 0) - (a.save!.savedAt ?? 0))[0]
+  // Opening a career flies it again from the first quarter. A long one takes a
+  // slow phone a few seconds, so say so and let the words reach the screen.
+  const [opening, setOpening] = useState(false)
+  const resume = (slot: number, save: AnySave) => {
+    if (quartersFlown(save) < 24) { resumeSave(slot); return }
+    setOpening(true)
+    setTimeout(() => { if (!resumeSave(slot)) setOpening(false) }, 60)
+  }
   const fame = loadFame(), medals = loadMedals(), fierce = loadFierce()
   const seedOrRandom = () => seed.trim() || randomSeed()
   const custom = () => ({
@@ -119,7 +127,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
             <h2>{saveName(latest.save!)}</h2>
             <p>{getScenario(latest.save!.scenario).name} · {saveDate(latest.save!)}</p>
           </div>
-          <button className="primary-action" data-testid="hero-continue" onClick={() => resumeSave(latest.slot)}>Continue flying <span aria-hidden="true">→</span></button>
+          <button className="primary-action" data-testid="hero-continue" disabled={opening} onClick={() => resume(latest.slot, latest.save!)}>{opening ? 'Opening the books…' : <>Continue flying <span aria-hidden="true">→</span></>}</button>
         </section>
       )}
       <section className="first-career" aria-labelledby="first-career-heading">
@@ -191,8 +199,8 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
                   {quartersFlown(save!)} quarters{save!.version === 2 ? ' · hot-seat' : ''}
                 </span>
               </span>{' '}
-              <button data-testid={i === 0 ? 'continue-save' : `continue-save-${slot}`} onClick={() => resumeSave(slot)}>
-                Continue
+              <button data-testid={i === 0 ? 'continue-save' : `continue-save-${slot}`} disabled={opening} onClick={() => resume(slot, save!)}>
+                {opening ? 'Opening…' : 'Continue'}
               </button>{' '}
               {(
                 <button
