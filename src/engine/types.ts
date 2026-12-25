@@ -1,4 +1,5 @@
 import type { Region } from '../data/cities'
+import type { ProjectId } from '../data/projects'
 import type { Rng } from './rng'
 
 // GameState is the entire simulation. It must stay plain JSON data: no classes,
@@ -179,6 +180,7 @@ export interface QuarterStats {
   transferPax?: number // connecting passengers carried (hub objectives)
   capacity?: number // seats flown (cost-per-seat objectives)
   netWorth: number
+  projectIncome?: number // rules 8: freight and booking income inside revenue
   breakdown: CostBreakdown
 }
 
@@ -195,7 +197,13 @@ export interface RivalCampaign {
   // the player can read the threat on the map before the first flight.
   pair?: string; target?: number
 }
+// Rules 8 company projects: finished stages, and the one being built.
+export interface CompanyProjects {
+  built: Partial<Record<ProjectId, number>>
+  building?: { id: ProjectId; stage: number; opensTurn: number; cost: number }
+}
 export interface Airline {
+  projects?: CompanyProjects
   customerPreference?: { business: number; leisure: number; budget: number }
   passengerHistory?: PassengerHistory
   operationsPolicy?: OperationsPolicy
@@ -386,6 +394,7 @@ export type Command =
   | { type: 'decline_offer'; offerId: number }
   | { type: 'request_slots'; city: string }
   | { type: 'fund_terminal'; city: string }
+  | { type: 'start_project'; project: ProjectId }
   | { type: 'cancel_slot_request'; city: string }
   | { type: 'release_slots'; city: string; count: number }
   | { type: 'take_loan'; amount: number }
@@ -416,6 +425,8 @@ export type GameEvent =
   | { type: 'slot_requested'; airline: number; city: string; fee: number; queuePosition: number }
   | { type: 'airport_expanded'; city: string; slots: number }
   | { type: 'terminal_funded'; airline: number; city: string; cost: number; slots: number; opensTurn: number }
+  | { type: 'project_started'; airline: number; project: ProjectId; stage: number; cost: number; opensTurn: number }
+  | { type: 'project_opened'; airline: number; project: ProjectId; stage: number }
   | { type: 'rival_acquired'; airline: number; target: number; price: number; aircraft: number; routes: number }
   | { type: 'slot_request_cancelled'; airline: number; city: string; refund: number }
   | { type: 'slots_released'; airline: number; city: string; slots: number }

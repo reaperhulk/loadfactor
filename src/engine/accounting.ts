@@ -21,6 +21,7 @@ import { inflationBp } from './market'
 import { routeWeeklyCapacity } from './queries'
 import { slotRentTotal } from './slots'
 import { dealIncome, dealUpkeep } from './offers'
+import { projectIncome, projectSaving } from './projects'
 import type { Airline, GameState, OperationsSummary } from './types'
 
 function fieldedSeats(airline: Airline): number {
@@ -34,7 +35,7 @@ export function fleetCommonalityBp(state: GameState, airline: Airline): number {
 }
 
 export function recurringFinancials(state: GameState, airline: Airline, t: {
-  operations?: OperationsSummary; revenue: number; cost: number; fuel: number; fees: number; flightPay: number; service: number
+  operations?: OperationsSummary; revenue: number; cost: number; fuel: number; fees: number; flightPay: number; service: number; capacity?: number
 }) {
   // Overhead, maintenance, admin, and salaries inflate with the era
   // (market.ts inflates the per-route operating costs); ownership and
@@ -62,6 +63,8 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
   const commonalityBp = fleetCommonalityBp(state, airline)
   maintenance = Math.floor(maintenance * commonalityBp / 10000)
   maintenance += (t.operations?.repairCost ?? 0) + (t.operations?.checkCost ?? 0)
+  maintenance -= projectSaving(airline, 'maintenance', maintenance)
+  salaries -= projectSaving(airline, 'salaries', salaries)
   const recovery = t.operations?.recoveryCost ?? 0
   admin = Math.floor(admin * commonalityBp / 10000)
   const routeOverhead = Math.floor(
@@ -137,9 +140,10 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
     interest,
   }
   // Rules 6: airlift contracts pay a fixed charter fee on top of ticket sales.
-  const revenue = t.revenue + ((state.rulesVersion ?? 1) >= 6 ? dealIncome(state, airline) : 0)
+  const projects = projectIncome(state, airline, t.revenue, t.capacity ?? 0)
+  const revenue = t.revenue + ((state.rulesVersion ?? 1) >= 6 ? dealIncome(state, airline) : 0) + projects
   const costs =
     t.cost + recovery + salaries + ownership + maintenance + admin + slotRent + overhead + marketing + interest
   const profit = revenue - costs
-  return { revenue, costs, profit, debtPayment, breakdown }
+  return { revenue, costs, profit, debtPayment, breakdown, projectIncome: projects }
 }

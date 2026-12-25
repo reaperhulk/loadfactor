@@ -9,7 +9,7 @@ through fuel shocks, recessions and changing aviation eras.
 The simulation is deterministic and runs without a browser. A career records its
 scenario, seed, rules/content versions and commands. Saves, replays, multiplayer
 turn links, bot playtesting and golden tests all use that same record. Existing
-unversioned careers keep their original rules; new careers use rules 7. Rules 1 to 6 retain their original deterministic behavior. Rules-2 solo careers can opt into improved operations in Fleet policy.
+unversioned careers keep their original rules; new careers use rules 8. Rules 1 to 7 retain their original deterministic behavior. Rules-2 solo careers can opt into improved operations in Fleet policy.
 
 ## Playing
 
@@ -95,6 +95,11 @@ npm run dev     # http://localhost:5173
   and loses the business and leisure travellers who notice; a premium fit wins
   them and, under rules 7, their fares. Dense pays on budget routes, premium on
   business routes.
+- **Build the company.** Six projects of three stages each (an engineering
+  base, a crew academy, a home terminal, a cargo division, a reservations
+  computer, a flyers' club) turn idle cash into lower bills, more travellers or
+  new income. One is under construction at a time, each opens for good, and the
+  home airfield on the Projects page grows with them. Rivals build as well.
 - **See the world at once.** Thirty major cities are labeled at world view, and
   the map's "Unserved demand" lens draws the richest markets nobody flies from
   your network, thicker where more demand goes unmet.
@@ -192,9 +197,10 @@ npx vite-node tools/profile-decisions.ts
 npx vite-node tools/balance-report.ts experiment 6 /tmp/balance.json
 ```
 
-The rules-7 release matrix is in
-[fixtures/balance-v7-report.json](fixtures/balance-v7-report.json) (rules 6:
-[balance-v6-report.json](fixtures/balance-v6-report.json)): nine
+The rules-8 release matrix is in
+[fixtures/balance-v8-report.json](fixtures/balance-v8-report.json) (earlier:
+[rules 7](fixtures/balance-v7-report.json),
+[rules 6](fixtures/balance-v6-report.json)): nine
 scenarios, four held-out seeds and six policies. Independent CI seeds guard
 survival, winnability, runaway growth and the doctrine race: the reference bot
 wins most Jet Age and Oil Crisis seeds and every mainstream doctrine wins some.

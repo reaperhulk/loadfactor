@@ -3,6 +3,7 @@
 // enough to run after every step in the harness too.
 
 import { isAircraftType } from '../data/aircraft'
+import { getProject, isProject } from '../data/projects'
 import { isCity } from '../data/cities'
 import { slotsHeld, slotsUsed } from './queries'
 import type { GameState } from './types'
@@ -20,6 +21,11 @@ export function checkInvariants(state: GameState): void {
     assertInv(Number.isSafeInteger(airline.cash), `airline ${airline.id} cash is an integer`)
     if (airline.operationsPolicy) {
       assertInv([0,500,1000,1500].includes(airline.operationsPolicy.reserveBp) && typeof airline.operationsPolicy.recovery === 'boolean', 'valid operations policy')
+    }
+    if (airline.projects) {
+      for (const [id, stage] of Object.entries(airline.projects.built)) assertInv(isProject(id) && Number.isInteger(stage) && stage >= 1 && stage <= getProject(id).stages.length, 'project stage in range')
+      const b = airline.projects.building
+      assertInv(!b || (isProject(b.id) && b.stage === (airline.projects.built[b.id] ?? 0) + 1 && b.opensTurn > state.turn), 'project under construction is the next stage')
     }
     const routeIds = new Set(airline.routes.map((r) => r.id))
     assertInv(routeIds.size === airline.routes.length, `airline ${airline.id} route ids unique`)

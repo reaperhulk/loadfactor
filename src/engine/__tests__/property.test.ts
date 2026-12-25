@@ -72,6 +72,7 @@ const commandArb: fc.Arbitrary<Command> = fc.oneof(
   fc.record({ type: fc.constant('request_slots' as const), city: cityArb }),
   fc.record({ type: fc.constant('cancel_slot_request' as const), city: cityArb }),
   fc.record({ type: fc.constant('fund_terminal' as const), city: cityArb }),
+  fc.record({ type: fc.constant('start_project' as const), project: fc.constantFrom('engineering', 'academy', 'terminal', 'cargo', 'reservations', 'club', 'moonbase' as never) }),
   fc.record({
     type: fc.constant('release_slots' as const),
     city: cityArb,

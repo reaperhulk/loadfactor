@@ -42,6 +42,7 @@ import {
   HEDGE_PREMIUM_BP_OF_FUEL_V6,
 } from '../data/constants'
 
+import { PROJECTS } from '../data/projects'
 import { LENS_COLORS, LENS_DASH, LENS_LABELS, type LensBucket, type MapLens } from './mapStyle'
 
 const pctFrom = (bp: number): string => {
@@ -51,6 +52,21 @@ const pctFrom = (bp: number): string => {
 
 const CABIN_NAMES = ['Dense', 'Standard', 'Premium']
 const SERVICE_NAMES = ['Basic', 'Standard', 'Premium']
+
+export function ProjectsLegend() {
+  return (
+    <details className="game-legend" data-testid="projects-legend">
+      <summary className="dim">What are company projects?</summary>
+      <p className="dim">
+        Things worth building besides routes: an engineering base, a crew academy, a home terminal, a
+        cargo division, a reservations computer and a flyers’ club. Each has {PROJECTS[0]!.stages.length} stages.
+        You pay for a stage up front, it opens a few quarters later, and it works for the rest of the
+        career. The builders take one job at a time, so order matters: savings pay best on a big fleet,
+        and nothing pays back if the career ends first. Rivals build too.
+      </p>
+    </details>
+  )
+}
 
 export function CabinLegend({ modern = false }: { modern?: boolean }) {
   return (

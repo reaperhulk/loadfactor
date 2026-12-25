@@ -2,6 +2,7 @@
 // from GameEvents in the session (the engine stays presentation-free) and
 // auto-dismiss; animations respect prefers-reduced-motion via CSS.
 
+import { getProject } from '../data/projects'
 import { useEffect, useRef, useState } from 'react'
 import { AIRCRAFT, getAircraftType } from '../data/aircraft'
 import { pairKey } from '../data/cities'
@@ -166,6 +167,12 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
         break
       case 'terminal_funded':
         if (e.airline === viewSeat()) out.push({ kind: 'slots', icon: '🏗️', text: `${e.city} programme funded — ${e.slots} slots open next quarter, the first ones yours` })
+        break
+      case 'project_started':
+        if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🏗️', text: `Work begins on the ${getProject(e.project).stages[e.stage - 1]!.name}` })
+        break
+      case 'project_opened':
+        if (e.airline === viewSeat()) out.push({ kind: 'victory', icon: '🎀', text: `${getProject(e.project).stages[e.stage - 1]!.name} is open` })
         break
       case 'airlift_flown':
         if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🛩️', text: `Airlift from ${e.city}: ${e.trips} round trips flown for the government` })

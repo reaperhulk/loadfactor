@@ -12,10 +12,13 @@ import { cabinSeats, isGrounded, roundTripsPerWeek, slotsFree } from '../engine/
 import { viewSeat } from './session'
 import { money, tone } from './format'
 import { campaignTitle } from './bosses'
+import { getProject } from '../data/projects'
+import { projectCommands } from '../engine/policy'
+import { projectCost, projectStage } from '../engine/projects'
 import { getEventDef } from '../data/events'
 import { eventImpact } from './toasts'
 
-type BriefTab = 'routes' | 'fleet' | 'finance' | 'rivals' | 'airports'
+type BriefTab = 'routes' | 'fleet' | 'finance' | 'rivals' | 'airports' | 'projects'
 
 // A campaign's remaining run in words: never "0 quarters remaining".
 export function campaignLeft(quarters: number): string {
@@ -92,6 +95,11 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
     const asked = state.world.offers.some((o) => (o.airline ?? 0) === seat && o.eventId === news.id)
     items.push({ priority: fuel ? 85 : 65, title: `${def.name}${where} lands next quarter`, detail: `${eventImpact(news.id)}. ${fuel ? fuelAdvice(airline.fuelHedge) : `The plan above already includes it. Move capacity or reprice${asked ? ', and answer the offer it put on your desk' : ''}.`}`,
       action: fuel ? (hedgeCovers(airline.fuelHedge) ? 'Review finances' : 'Review fuel protection') : 'Plan route changes', run: () => onTab(fuel ? 'finance' : 'routes') })
+  }
+  const [build] = airline.projects?.building ? [] : projectCommands(state, seat)
+  if (build?.type === 'start_project') {
+    const next = getProject(build.project).stages[projectStage(airline, build.project)]!
+    items.push({ priority: 45, title: 'Your builders are free', detail: `The treasury can spare ${money(projectCost(state, build.project, projectStage(airline, build.project) + 1))} for the ${next.name.toLowerCase()}, open in ${next.quarters} quarters. It would earn its price back well before the career ends.`, action: 'Compare projects', run: () => onTab('projects') })
   }
   if (!items.length) items.push({ priority: 0, title: 'Choose your next move', detail: 'Compare an expansion with improving the network you already have. Retain enough cash for a difficult quarter.', action: 'Plan route changes', run: () => onTab('routes') })
   return <section className="management-brief" data-testid="management-brief">

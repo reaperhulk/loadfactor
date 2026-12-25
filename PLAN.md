@@ -1087,3 +1087,35 @@ fixed here and gated on `rulesVersion >= 7`.
 The full matrix is `fixtures/balance-v7-report.json`.
 
 Tests: `rulesV7.test.ts` checks each item against rules 6.
+
+### Rules 8: company projects (December 2026)
+
+Rules 7 is frozen (`fixtures/legacy-v7-goldens.json`), and new careers use
+rules 8. By the middle of a long career the reference bot under rules 7 held
+three to five quarters of revenue in cash with nothing to spend it on. Rules 8
+adds something to build that is neither an aircraft nor a route.
+
+- Six projects, three stages each (`src/data/projects.ts`). `start_project`
+  pays the inflated price at once; the stage opens two to four quarters later
+  (`openProjects`, last step of the turn) and lasts for the career.
+- One project is under construction at a time, so the order is the decision.
+  The reference bot finishes about ten of the eighteen stages in 80 quarters.
+- Effects stay where they can be read: maintenance and crew salaries fall in
+  their own cost buckets (`projectSaving`); freight and booking income join
+  revenue and are recorded as `QuarterStats.projectIncome`; the home terminal
+  and the club create travellers on the pairs they touch (`projectDemandBp`,
+  the best seller's draw, not the sum). Extra *appeal* was tried first and was
+  worth nothing on the many pairs with a single carrier.
+- Rivals and bots choose by payback (`projectCommands`). The player's page
+  shows the real forecast of the same network with the stage open
+  (`forecastProject`).
+- Restructuring stops work under way and keeps what is open; a takeover does
+  not transfer projects.
+- Not permitted if the stage would open after the career is scored.
+
+**Balance.** On the contract seeds, wins out of 8 went from greedy 5,
+premium 5, budget 2, connector 2 to greedy 7, premium 7, connector 6,
+budget 3, and final net worth rose by a fifth to two fifths for the whole
+field. The full matrix is `fixtures/balance-v8-report.json`.
+
+Tests: `rulesV8.test.ts`; `e2e/projects.spec.ts` covers the page.

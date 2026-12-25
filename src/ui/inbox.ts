@@ -15,19 +15,24 @@ function read(): Seen {
   return {}
 }
 
+// One entry per thing the Desk would raise, not one per aircraft or route: a
+// badge that says eighteen every quarter says nothing. The members are part of
+// the entry, so a new loss or another idle jet still counts as news.
 export function inboxItems(state: GameState, seat: number, cashAfter: number): string[] {
   const a = state.airlines[seat]!
+  const group = (kind: string, ids: (number | string)[]) => (ids.length ? [`${kind}-${ids.join(',')}`] : [])
   return [
-    ...a.fleet.filter((f) => f.routeId === null && !f.reserve && !isGrounded(f, state.turn)).map((f) => `idle-${f.id}`),
-    ...a.fleet.filter((f) => isGrounded(f, state.turn)).map((f) => `grounded-${f.id}`),
-    ...a.routes.filter((r) => r.lastCapacity > 0 && r.lastRevenue < r.lastCost).map((r) => `loss-${r.id}`),
+    ...group('idle', a.fleet.filter((f) => f.routeId === null && !f.reserve && !isGrounded(f, state.turn)).map((f) => f.id)),
+    ...group('grounded', a.fleet.filter((f) => isGrounded(f, state.turn)).map((f) => f.id)),
+    ...group('loss', a.routes.filter((r) => r.lastCapacity > 0 && r.lastRevenue < r.lastCost).map((r) => r.id)),
     ...state.world.offers.filter((o) => (o.airline ?? 0) === seat).map((o) => `offer-${o.id}`),
-    ...a.fleet.filter(f => a.operationsPolicy && checkDueIn(a, f, state.turn) === 0 && f.operations?.checkStart === undefined).map(f => `check-due-${f.id}`),
+    ...group('check-due', a.fleet.filter((f) => a.operationsPolicy && checkDueIn(a, f, state.turn) === 0 && f.operations?.checkStart === undefined).map((f) => f.id)),
     ...((a.history.at(-1)?.operations?.affectedPassengers ?? 0) > 0 ? ['service-disruption'] : []),
     ...(cashAfter < 0 ? ['cash'] : []),
     ...(idleSlotRent(a) > 0 ? ['unused-slots'] : []),
     ...(a.fuelHedge?.quartersLeft === 1 ? ['hedge-expiry'] : []),
-    ...state.airlines.filter((r) => r.id !== seat && r.campaign).map((r) => `campaign-${r.id}-${r.campaign!.untilTurn}`),
+    // A rival's plan is news in the quarter it is announced.
+    ...state.airlines.filter((r) => r.id !== seat && !r.bankrupt && r.campaign?.fromTurn === state.turn).map((r) => `campaign-${r.id}-${r.campaign!.untilTurn}`),
   ].map((id) => `${state.turn}:${id}`)
 }
 

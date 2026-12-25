@@ -1,5 +1,6 @@
 import type { GameState } from '../engine'
 import { getAircraftType } from '../data/aircraft'
+import { getProject } from '../data/projects'
 import { nextExpansion } from '../engine/slots'
 import { yearOf, quarterOf } from '../engine/queries'
 import { viewSeat } from './session'
@@ -10,6 +11,7 @@ export function DeskTimeline({ state, onTab }: { state: GameState; onTab:(page:W
   const a=state.airlines[viewSeat()]!
   const entries:{key:string;in:number;title:string;detail:string;page:WorkspacePage}[]=[]
   for(const o of a.orders) entries.push({key:`order-${o.id}`,in:o.quartersLeft,title:`${getAircraftType(o.type).name} delivery`,detail:o.replacesAircraftId ? `Replaces aircraft #${o.replacesAircraftId}` : 'New capacity arriving',page:'orders'})
+  if(a.projects?.building) { const b=a.projects.building;entries.push({key:'project',in:b.opensTurn-state.turn,title:`${getProject(b.id).stages[b.stage-1]!.name} opens`,detail:getProject(b.id).name,page:'projects'}) }
   if(a.fuelHedge) entries.push({key:'hedge',in:a.fuelHedge.quartersLeft,title:'Fuel protection ends',detail:'Review exposure before expiry',page:'finance'})
   for(const d of a.deals ?? []) entries.push({key:`deal-${d.offerId}`,in:Math.max(0,d.untilTurn-state.turn),title:d.city ? `${d.city} commitment ends` : 'Fuel contract ends',detail:'Accepted board commitment',page:'desk'})
   for(const city of new Set([...Object.keys(a.slots),...a.slotRequests.map((r)=>r.city)])) { const e=nextExpansion(state,city);if(e.quartersAway<=8) entries.push({key:`airport-${city}`,in:e.quartersAway,title:`${city} adds ${plural(e.slots, 'slot')}`,detail:'Airport capacity programme',page:'airports'}) }

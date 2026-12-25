@@ -9,6 +9,8 @@
 // Every function is pure: (state, airlineIdx, dials) → Command[] computed
 // against the given snapshot. Callers decide when to apply and in what order.
 
+import { PROJECTS, type ProjectId } from '../data/projects'
+import { projectBlocked, projectCost, projectStage, projectWorth } from './projects'
 import { getAircraftType, typesOnSale } from '../data/aircraft'
 import { CITIES, distanceKm, getCity, pairKey } from '../data/cities'
 import {
@@ -691,6 +693,31 @@ export function terminalCommands(
   if (city === null || airline.cash < terminalCost(state, city) + cashBufferFor(airline) * 4) return []
   return [{ type: 'fund_terminal', city }]
 }
+
+// Rules 8: put idle cash to work. The best payback first, paid only out of
+// money well clear of the working buffer, and only when the stage earns its
+// price back with time to spare before the career is scored.
+export function projectCommands(state: GameState, idx: number, bufferMult = 2): Command[] {
+  if ((state.rulesVersion ?? 1) < 8) return []
+  const airline = state.airlines[idx]!
+  if (airline.projects?.building || airline.history.length < 4) return []
+  const spare = airline.cash - cashBufferFor(airline) * bufferMult
+  const left = getScenario(state.scenario).quarters - state.turn
+  let best: ProjectId | null = null
+  let bestPayback = Infinity
+  for (const def of PROJECTS) {
+    if (projectBlocked(state, airline, def.id)) continue
+    const stage = projectStage(airline, def.id) + 1
+    const cost = projectCost(state, def.id, stage)
+    const worth = projectWorth(airline, def, state.turn)
+    if (cost > spare || worth <= 0) continue
+    const payback = Math.ceil(cost / worth)
+    if (payback > PROJECT_MAX_PAYBACK || payback * 5 > (left - def.stages[stage - 1]!.quarters) * 4) continue
+    if (payback < bestPayback) { best = def.id; bestPayback = payback }
+  }
+  return best === null ? [] : [{ type: 'start_project', project: best }]
+}
+const PROJECT_MAX_PAYBACK = 24
 
 // Rent discipline: hand back capacity that is not carrying anything. Slots
 // bill every quarter, so a position at a city no route touches is a standing

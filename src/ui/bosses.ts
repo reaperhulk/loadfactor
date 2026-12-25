@@ -5,6 +5,7 @@
 // people without the engine knowing they exist.
 
 import { getCity, pairKey, type Region } from '../data/cities'
+import { getProject } from '../data/projects'
 import { getScenario } from '../data/scenarios'
 import type { Airline, GameEvent, GameState } from '../engine'
 import type { RivalCampaign } from '../engine/types'
@@ -104,7 +105,7 @@ export function bossOf(state: Pick<GameState, 'seed'>, airline: Pick<Airline, 'n
 
 export interface BossWord { airline: number; text: string; mood: Mood }
 
-type Topic = 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover'
+type Topic = 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built'
 
 const LINES: Record<Topic, Record<string, readonly string[]>> = {
   raid: {
@@ -161,6 +162,12 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     premium: ['Keep the china. It was never yours to break.'],
     fortress: ['You bought the walls. I hope you like the draught.'],
   },
+  built: {
+    balanced: ['We opened our {pair} today, on budget. Do come and see how it is done.'],
+    price_war: ['Our {pair} is open. It paid for itself in cheaper seats, or it will.'],
+    premium: ['Our {pair} opened this morning. There was a string quartet.'],
+    fortress: ['Our {pair} is finished. One more reason not to try us at home.'],
+  },
   recover: {
     balanced: ['We are tightening belts. It will not last.'],
     price_war: ['Fine. Perhaps some of those fares were a little low.'],
@@ -168,7 +175,7 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     fortress: ['Drawbridge up. We will wait this out.'],
   },
 }
-const MOODS: Record<Topic, Mood> = { raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross' }
+const MOODS: Record<Topic, Mood> = { raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug' }
 
 export function bossLine(state: Pick<GameState, 'seed' | 'turn'>, airline: Pick<Airline, 'id' | 'name' | 'personality'>, topic: Topic, pair = ''): BossWord {
   const lines = LINES[topic][airline.personality] ?? LINES[topic]['balanced']!
@@ -226,6 +233,11 @@ export function wordOfTheQuarter(state: GameState, events: readonly GameEvent[],
       const word = say(a.id, 'recover')
       if (word) return word
     }
+  }
+  // An overhaul shop is worth a phone call; a first shed is not.
+  for (const e of events) if (e.type === 'project_opened' && e.stage > 1) {
+    const word = say(e.airline, 'built', getProject(e.project).stages[e.stage - 1]!.name.toLowerCase())
+    if (word) return word
   }
   return null
 }

@@ -24,6 +24,7 @@ import {
   surplusCommands,
   takeoverCommands,
   terminalCommands,
+  projectCommands,
   serviceCommands,
   treasuryCommands,
   yieldCommands,
@@ -213,6 +214,7 @@ export function runRivalTurn(state: GameState, idx: number, events: GameEvent[])
   const announced = airline.slotInterest ?? null
   if (!recovering) applyAll(state, idx, slotRequestCommands(state, idx, personality, announced), events)
   if (!recovering) applyAll(state, idx, terminalCommands(state, idx, personality), events)
+  if (!recovering) applyAll(state, idx, projectCommands(state, idx, 3), events)
   // A campaign runs until it lands. Re-picking the richest target every
   // quarter looks smarter and is much worse: the authority you queued at last
   // quarter is abandoned the moment a marginally better one appears, and the

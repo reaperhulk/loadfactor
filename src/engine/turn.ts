@@ -43,6 +43,7 @@ import { expansionEvents, openFundedTerminals, resolveSlotRequests, slotsRemaini
 import { isGrounded, netWorth, objectiveQualified, objectiveBeats, objectiveMet, objectiveScore, objectiveScoreAt, yearOf } from './queries'
 import { eventOffers, expireOffersAndDeals, maybeOfferDeal } from './offers'
 import { deriveFootholds } from './newGame'
+import { openProjects } from './projects'
 import { runRivalTurn } from './rivals'
 import type { Airline, EngineResult, GameEvent, GameState, OwnedAircraft } from './types'
 import { updateWorld } from './worldEvents'
@@ -73,6 +74,7 @@ function liquidate(airline: Airline): void {
   delete airline.slotInterest
   airline.loans = []
   airline.slots = {}
+  delete airline.projects
   airline.cash = 0
 }
 
@@ -112,6 +114,8 @@ function restructure(airline: Airline, turn: number, rescueK = 0): GameEvent {
   airline.insolventQuarters = 0
   airline.restructures = (airline.restructures ?? 0) + 1
   airline.fuelHedge = null
+  // Creditors stop the cranes; what is already open stays open.
+  if (airline.projects?.building) airline.projects = { built: airline.projects.built }
   return { type: 'airline_restructured', airline: airline.id, routesClosed, fleetSold, debtWiped }
 }
 
@@ -363,7 +367,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       continue
     }
     const t = totals[airline.id]!
-    const { revenue, costs, profit, debtPayment, breakdown } = recurringFinancials(state, airline, t)
+    const { revenue, costs, profit, debtPayment, breakdown, projectIncome } = recurringFinancials(state, airline, t)
     for (const loan of airline.loans) {
       loan.principal -= Math.min(loan.principal, Math.max(100, Math.floor((loan.principal * LOAN_AMORT_BP) / 10000)))
     }
@@ -433,6 +437,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
       capacity: t.capacity,
       netWorth: netWorth(airline),
       breakdown,
+      ...(projectIncome > 0 ? { projectIncome } : {}),
       ...(t.operations ? { operations: t.operations } : {}),
     })
 
@@ -557,6 +562,7 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   // the report line for airports the player actually has a stake in.
   events.push(...expansionEvents(state, state.turn + 1))
   if ((state.rulesVersion ?? 1) >= 6) openFundedTerminals(state, state.turn + 1, events)
+  openProjects(state, state.turn + 1, events)
   state.turn++
 
   return { state, events }

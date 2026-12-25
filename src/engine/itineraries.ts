@@ -6,6 +6,7 @@ import { BUSINESS_PRICE_DAMPING, CONNECT_DETOUR_MAX_BP, CONNECT_FARE_DISCOUNT_BP
 import { getScenario } from '../data/scenarios'
 import { fareFor, inflationBp, pairWeeklyDemand, routeSpoolBp, segmentServiceYieldBp, serviceYieldBp, type RouteAcc } from './market'
 import { reputationAppealBp } from './queries'
+import { projectDemandBp } from './projects'
 import { dealAppealBp, promotionDemandBp } from './offers'
 import type { GameState } from './types'
 
@@ -82,6 +83,7 @@ export function resolveItineraries(state: GameState, legs: RouteAcc[], periodWee
   const fares=legs.map(leg=>Math.floor(ticket(leg)*leg.yieldBp/10000))
   const v6 = (state.rulesVersion ?? 1) >= 6
   const v7 = (state.rulesVersion ?? 1) >= 7
+  const v8 = (state.rulesVersion ?? 1) >= 8
   const spool=legs.map(leg=>routeSpoolBp(state.airlines[leg.airlineIdx]!,leg.route,state.turn))
   for(const leg of legs) {leg.segments={business:0,leisure:0,budget:0};leg.transferRevenue=0}
   const audit: MarketAudit[] = []
@@ -100,7 +102,8 @@ export function resolveItineraries(state: GameState, legs: RouteAcc[], periodWee
     }
     if(!choices.length) continue
     const journeys = trace ? Array<number>(choices.length).fill(0) : undefined
-    const demand = Math.floor(pairWeeklyDemand(state, from, to) * promotionDemandBp(state, from, to) / 10000) * periodWeeks
+    const drawBp = v8 ? projectDemandBp(state, choices.map(it => it.airline), from, to) : 10000
+    const demand = Math.floor(Math.floor(pairWeeklyDemand(state, from, to) * promotionDemandBp(state, from, to) / 10000) * drawBp / 10000) * periodWeeks
     const directFare = fareFor(directKm, 0)
     // Segment-independent attributes are evaluated once per itinerary.
     const attributes = choices.map((it,index) => {

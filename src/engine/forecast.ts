@@ -7,6 +7,8 @@ import { applyPlanningCommand } from './commands'
 import { recurringFinancials } from './accounting'
 import { resolveMarket } from './market'
 import { getAircraftType } from '../data/aircraft'
+import { getProject, type ProjectId } from '../data/projects'
+import { projectStage } from './projects'
 import { LEASE_BP_PER_QUARTER } from '../data/constants'
 import { currentLoanRateBp, resaleValue } from './queries'
 import { pairKey } from '../data/cities'
@@ -57,6 +59,15 @@ function evaluateQuarter(
     routes: airline.routes,
     errors: planned.events.filter((event) => event.type === 'command_rejected'),
   }
+}
+
+// The quarter this network would have flown with one more stage of a project
+// already open: what the projects page shows as its worth.
+export function forecastProject(previous: GameState, seat: number, id: ProjectId): number {
+  const airline = previous.airlines[seat]!
+  const built = { ...airline.projects?.built, [id]: projectStage(airline, id) + 1 }
+  if (built[id]! > getProject(id).stages.length) return evaluateQuarter(previous, seat).profit
+  return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a === airline ? { ...a, projects: { ...a.projects, built } } : a) }, seat).profit
 }
 
 const localRouteCommand = (c: Command) => ['set_fare', 'set_service', 'set_frequency', 'open_route', 'close_route'].includes(c.type)

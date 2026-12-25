@@ -17,7 +17,8 @@ import { RIVAL_COLORS, rivalColor } from './mapStyle'
 import { RaceChart, Sparkline } from './Sparkline'
 import { TakeoverLegend } from './legends'
 import { viewSeat, dispatch, getChallengeTarget } from './session'
-import { copyTsv, leaderTone, money, objectiveValue, pct, signedMoney, tone } from './format'
+import { getProject, PROJECTS } from '../data/projects'
+import { copyTsv, joinParts, leaderTone, money, objectiveValue, pct, signedMoney, tone } from './format'
 
 const PERSONALITY_BLURBS: Record<string, string> = {
   player: '',
@@ -36,6 +37,13 @@ function fleetSummary(airline: Airline): string {
       .map(([type, n]) => `${n}× ${getAircraftType(type).name}`)
       .join(', ') || 'no aircraft'
   )
+}
+
+// What a rival has built, by the name of its latest stage in each programme.
+function projectLine(airline: Airline): string {
+  const built = PROJECTS.filter((p) => airline.projects?.built[p.id]).map((p) => p.stages[airline.projects!.built[p.id]! - 1]!.name.toLowerCase())
+  const work = airline.projects?.building
+  return joinParts([built.length > 0 && `Built: ${built.join(', ')}`, work && `building ${getProject(work.id).stages[work.stage - 1]!.name.toLowerCase()}`])
 }
 
 // Total weekly seats an airline fields across its whole network — the
@@ -381,6 +389,7 @@ export function RivalsPanel({ state }: { state: GameState }) {
                     })()}</dd></div>
                   </dl>
                   {contested > 0 && <p className="neg">⚔ {contested} pair{contested === 1 ? '' : 's'} contested with you</p>}
+                  {projectLine(rival) && <p className="dim" data-testid={`rival-projects-${rival.id}`}>{projectLine(rival)}</p>}
                   {rival.customerPreference && <CustomerIdentity airline={rival} compact />}
                   <p className="dim">{fleetSummary(rival)}{rival.marketing > 0 && ` · ${['', 'low', 'mid', 'high'][rival.marketing]} brand spend`}</p>
                   {(() => {

@@ -1,3 +1,5 @@
+import { isProject } from '../data/projects'
+import { projectBlocked, startProject } from './projects'
 import { aircraftOperations, enableOperations, maintenanceQuote, modernOperations, QUARTER_MINUTES, WEEK_MINUTES } from './operations'
 import { exclusiveHolder, strikeDeal } from './offers'
 // Planning-phase command validation and application, used identically by the
@@ -662,6 +664,15 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       const funded = fundTerminal(state, airlineIdx, command.city)
       if (typeof funded === 'string') return reject(airlineIdx, command, funded)
       return { events: [funded] }
+    }
+
+    // Rules 8: build something that is neither an aircraft nor a route.
+    case 'start_project': {
+      if ((state.rulesVersion ?? 1) < 8) return reject(airlineIdx, command, 'company projects require rules 8')
+      if (!isProject(command.project)) return reject(airlineIdx, command, 'unknown project')
+      const blocked = projectBlocked(state, airline, command.project)
+      if (blocked) return reject(airlineIdx, command, blocked)
+      return { events: [startProject(state, airline, command.project)] }
     }
 
     case 'request_slots': {

@@ -17,6 +17,7 @@ import {
   refitCommands,
   renewalCommands,
   scheduleCommands,
+  projectCommands,
   takeoverCommands,
   treasuryCommands,
   yieldCommands,
@@ -42,6 +43,7 @@ export interface Genome {
   contestDiscountBp: number // how heavily fielded seats discount a pair [6000..14000]
   marketing: number // brand level held while liquid [0..3]
   hedges: number // 1 = hedge cheap fuel
+  projects: number // 1 = build company projects out of idle cash
   takeovers: number // 1 = reach for the acquisition lever (4x clause included)
 }
 
@@ -59,6 +61,7 @@ export const GENOME_RANGES: Record<keyof Genome, readonly [number, number]> = {
   contestDiscountBp: [6000, 14000],
   marketing: [0, 3],
   hedges: [0, 1],
+  projects: [0, 1],
   takeovers: [0, 1],
 }
 
@@ -102,6 +105,7 @@ export function genomeCommands(state: GameState, g: Genome): Command[] {
   )
   commands.push(...slotReleaseCommands(state, 0))
   commands.push(...slotRequestCommands(state, 0, dials))
+  if (g.projects === 1) commands.push(...projectCommands(state, 0))
   commands.push(...yieldCommands(state, 0, g.fareFloor, g.fareBias))
   const skip = launch.usedAircraft !== null ? new Set([launch.usedAircraft]) : undefined
   return [...commands, ...assignmentCommands(state, 0, skip)]

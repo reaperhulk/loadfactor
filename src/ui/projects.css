@@ -1,0 +1,27 @@
+.campus { border-radius: 12px; overflow: hidden; border: 1px solid var(--rule); background: #1d3b4d; }
+.campus svg { display: block; width: 100%; height: clamp(150px, 22vw, 290px); }
+.campus-jet { transform: translate(840px, 214px) scaleX(-1); animation: campus-taxi 34s linear infinite; }
+@keyframes campus-taxi { 0%, 20% { transform: translate(-90px, 214px); } 75%, 100% { transform: translate(890px, 214px); } }
+.campus-load { animation: campus-hoist 5s ease-in-out infinite alternate; }
+@keyframes campus-hoist { to { transform: translateY(20px); } }
+.campus-beacon { animation: campus-blink 2.4s steps(1) infinite; }
+@keyframes campus-blink { 50% { opacity: .15; } }
+[data-motion=reduced] :is(.campus-jet, .campus-load, .campus-beacon) { animation: none; }
+[data-motion=reduced] .campus-jet { transform: translate(150px, 214px); }
+.workspace-page[hidden] .campus * { animation: none; }
+.projects-status { margin: 14px 0; }
+.project-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.project-card { display: flex; flex-direction: column; gap: 10px; padding: 16px; border: 1px solid var(--rule); border-radius: 10px; background: var(--panel); }
+.project-card.building { border-color: #f0b44d; }
+.project-card header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.project-card h3 { margin: 0; font-size: 1.05rem; }
+.project-card p { margin: 0; }
+.project-pips { display: flex; gap: 4px; }
+.project-pips i { width: 18px; height: 6px; border-radius: 3px; background: #ffffff24; }
+.project-pips i.on { background: var(--pos); } .project-pips i.busy { background: #f0b44d; }
+.project-now, .project-next { display: grid; gap: 2px; }
+.project-now span, .project-next span { color: var(--dim); }
+.project-now strong { color: var(--pos); }
+.project-worth { font-size: .92rem; }
+.project-action { display: flex; align-items: center; gap: 12px; margin-top: auto; flex-wrap: wrap; }
+.project-action button { min-height: 44px; }

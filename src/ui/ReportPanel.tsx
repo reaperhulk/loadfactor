@@ -1,3 +1,4 @@
+import { getProject } from '../data/projects'
 import { PlanReview } from './PlanReview'
 import { approvedPlan } from './session'
 import { OperationsSummary } from './OperationsSummary'
@@ -43,6 +44,10 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return `Forecast: ${EVENT_NAMES[e.eventId] ?? e.eventId}${eventWhere(e)} lands next quarter (${eventImpact(e.eventId)})`
     case 'terminal_funded':
       return `${name(e.airline)} paid ${money(e.cost)} to open ${e.slots} slots at ${e.city} next quarter`
+    case 'project_started':
+      return e.airline === viewSeat() ? `Work began on the ${getProject(e.project).stages[e.stage - 1]!.name} (${money(e.cost)})` : null
+    case 'project_opened':
+      return `${name(e.airline)} opened its ${getProject(e.project).stages[e.stage - 1]!.name}`
     case 'airlift_flown':
       return e.airline === viewSeat() ? `Airlift from ${e.city}: ${e.trips} round trips flown for the government` : null
     case 'fuel_hedged':

@@ -20,6 +20,7 @@ import {
   scheduleCommands,
   takeoverCommands,
   terminalCommands,
+  projectCommands,
   serviceCommands,
   treasuryCommands,
   yieldCommands,
@@ -139,6 +140,7 @@ function greedyCommands(state: GameState, doctrine?: ReturnType<typeof dialsFor>
   commands.push(...slotReleaseCommands(state, 0))
   commands.push(...slotRequestCommands(state, 0, dials))
   commands.push(...terminalCommands(state, 0, dials))
+  commands.push(...projectCommands(state, 0))
   commands.push(...yieldCommands(state, 0, dials.fareFloor, dials.fareLevel))
   commands.push(...serviceCommands(state, 0, dials.serviceLevel))
   const skip = launch.usedAircraft !== null ? new Set([launch.usedAircraft]) : undefined
@@ -156,6 +158,6 @@ export function botCommands(state: GameState, bot: BotName): Command[] {
   const airline = state.airlines[0]!
   const buffer = Math.max(12000, (airline.history.at(-1)?.costs ?? 0) * 2)
   return commands.filter((command) => command.type !== 'acquire_rival' &&
-    !(airline.cash < buffer && (command.type === 'order_aircraft' || command.type === 'request_slots' || command.type === 'fund_terminal')))
+    !(airline.cash < buffer && (command.type === 'order_aircraft' || command.type === 'request_slots' || command.type === 'start_project' || command.type === 'fund_terminal')))
 
 }
