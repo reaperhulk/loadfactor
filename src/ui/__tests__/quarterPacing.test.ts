@@ -29,7 +29,11 @@ it('flies on through quiet quarters and says why it came back', () => {
   expect(whyStop(state,[{type:'world_event_started',eventId:'hit_film',city:'SYD',region:null}],0)).toBeNull()
   expect(whyStop(state,[{type:'world_event_started',eventId:'hit_film',city:'MIA',region:null}],0)).toContain('news')
   expect(whyStop(state,[{type:'aircraft_delivered',airline:1,aircraftId:1,aircraftType:'dc8_62'}],0)).toBeNull()
-  expect(whyStop(state,[{type:'aircraft_delivered',airline:0,aircraftId:1,aircraftType:'dc8_62'}],0)).toContain('DC-8')
+  // A replacement already at work needs nobody. A parked aircraft does.
+  const flying=me().fleet.find(a=>a.routeId!==null)!, parked={...flying,id:900,routeId:null}
+  me().fleet.push(parked)
+  expect(whyStop(state,[{type:'aircraft_delivered',airline:0,aircraftId:flying.id,aircraftType:'dc8_62'}],0)).toBeNull()
+  expect(whyStop(state,[{type:'aircraft_delivered',airline:0,aircraftId:parked.id,aircraftType:'dc8_62'}],0)).toContain('DC-8')
   expect(whyStop(state,[{type:'route_opened',airline:1,routeId:9,from:'JFK',to:'MIA'}] as never,0)).toContain('against you')
   me().history[1]!.profit=700
   expect(whyStop(state,[],0)).toBeNull()

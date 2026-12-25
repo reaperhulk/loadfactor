@@ -47,7 +47,9 @@ export function whyStop(state: GameState, events: readonly GameEvent[], seat: nu
     if (e.type === 'world_event_started' || e.type === 'world_event_announced') {
       if ((!e.city && !e.region) || (e.city && cities.has(e.city)) || (e.region && regions.has(e.region))) return `the news changed: ${(EVENT_NAMES[e.eventId] ?? e.eventId).toLowerCase()}`
     }
-    if (e.type === 'aircraft_delivered' && mine(e)) return `a ${getAircraftType(e.aircraftType).name} arrived`
+    // A replacement flies its predecessor's route from the first day. Only an
+    // aircraft with nowhere to go needs the player.
+    if (e.type === 'aircraft_delivered' && mine(e) && me.fleet.some((a) => a.id === e.aircraftId && a.routeId === null)) return `a ${getAircraftType(e.aircraftType).name} arrived`
     if (e.type === 'slots_granted' && mine(e)) return `${getCity(e.city).name} granted your slots`
     if (e.type === 'project_opened' && mine(e)) return `the ${getProject(e.project).stages[e.stage - 1]!.name.toLowerCase()} opened`
     if (e.type === 'charter_done' && mine(e)) return `the charter to ${getCity(e.charter.to).name} is finished`
