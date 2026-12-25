@@ -87,6 +87,7 @@ const CapitalOutlook = lazy(loadCapitalOutlook)
 const CareerEnding = lazy(() => import('./CareerEnding').then((m) => ({ default: m.CareerEnding })))
 const loadPostcardsPanel = () => import('./PostcardsPanel').then(m=>({default:m.PostcardsPanel}))
 const PostcardsPanel = lazy(loadPostcardsPanel)
+const DeskWindow = lazy(() => import('./DeskWindow').then(m=>({default:m.DeskWindow})))
 const loadPaintShop = () => import('./PaintShop').then(m=>({default:m.PaintShop}))
 const PaintShop = lazy(loadPaintShop)
 const loadProjectsPanel = () => import('./ProjectsPanel').then(m=>({default:m.ProjectsPanel}))
@@ -453,6 +454,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
       <div className="workspace-pages" id="workspace-content" tabIndex={-1}>
         <section className="workspace-page desk-page" hidden={tab !== 'desk'} data-testid="page-desk">
           <div className="page-heading"><div><span className="eyebrow">{yearOf(state)} Q{quarterOf(state)}</span><h2 id="desk-heading" tabIndex={-1}>Operations desk</h2></div><span className="dim">{scenario.name}</span></div>
+          {player.history.length > 0 && <Suspense fallback={<div className="desk-window desk-window-wait" />}><DeskWindow state={state} onRead={() => { setQuietTurn(null); setShowReport(true) }} /></Suspense>}
         {(() => {
           // The duel, always on screen: a challenge career shows the number
           // to beat in the HUD, not just on a chart two tabs away.

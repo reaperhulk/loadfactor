@@ -12,3 +12,11 @@
 :root[data-motion=reduced] .gazette { animation: none; }
 .game-shell .report-books { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--rule); } .report-books > summary { cursor: pointer; font-weight: 600; }
 .report-card .plan-review .decision-metrics { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); }
+/* The desk: the view, with last quarter's paper left on the sill. */
+.desk-window { position: relative; margin-bottom: 20px; }
+.game-shell .desk-window .campus svg { height: clamp(130px, 15vw, 190px); }
+.game-shell .desk-paper { position: absolute; right: 20px; bottom: -10px; display: grid; gap: 3px; max-width: 290px; padding: 10px 16px 11px; border: 0; border-radius: 1px; background: #efe8d8; color: #1a1813; font-family: Georgia, 'Times New Roman', serif; text-align: left; box-shadow: 0 6px 18px #0009; transform: rotate(-1.6deg); transition: transform .2s; }
+.game-shell .desk-paper:hover { background: #f6f0e2; color: #1a1813; transform: rotate(0) translateY(-3px); }
+.desk-paper small { padding-bottom: 4px; border-bottom: 1px solid #26231d66; font-size: .68rem; color: #4c463a; } .desk-paper strong { font-size: 1.08rem; line-height: 1.2; } .desk-paper span { font-size: .72rem; font-style: italic; color: #4c463a; text-decoration: underline; }
+@media (max-width: 700px) { .game-shell .desk-paper { position: relative; right: auto; bottom: auto; max-width: none; width: calc(100% - 20px); margin: -14px 10px 0; transform: none; } .game-shell .desk-window .campus svg { height: 110px; } }
+:root[data-motion=reduced] .desk-paper { transition: none; }

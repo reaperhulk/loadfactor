@@ -150,7 +150,7 @@
 .objective-bar i { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--ink); }
 .objective-met { position: absolute; right: 0; top: 0; color: var(--pos); font-size: .72rem; font-weight: 600; }
 .status-bar .hud-objective { position: relative; }
-@media (max-width: 430px) { .status-bar .hud-objective { position: static; } .status-bar .objective-bar { position: absolute; } .objective-met { display: none; } }
+@media (max-width: 430px) { .status-bar .hud-objective { position: static; } .status-bar [data-testid=cash] { flex: none; } .status-bar .objective-bar { position: absolute; } .objective-met { display: none; } }
 /* A single odd week is one narrow cell: number over note. */
 .fleet-calendar tr:not(.calendar-open) td button.week-one { flex-direction: column; align-items: center; justify-content: center; gap: 1px; padding: 3px 2px; }
 .game-shell .desk-offers > h2 { font-size: 1.05rem; }
@@ -169,3 +169,4 @@
 .launch-seats i { width: 9px; height: 13px; border: 1px solid var(--dim); border-radius: 4px 4px 2px 2px; } .launch-seats i:nth-child(4n):not(:nth-child(24)) { margin-right: 6px; } .launch-seats i.taken { background: var(--accent); border-color: var(--accent); }
 .launch-seats span { flex-basis: 100%; margin-top: 3px; font-size: .84rem; color: var(--dim); }
 .game-shell [data-testid=route-setup-estimate] .hint { margin: 0; font-size: .82rem; }
+.desk-window-wait { height: clamp(130px, 15vw, 190px); }

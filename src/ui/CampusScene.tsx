@@ -2,7 +2,7 @@
 // plots are pegged out, a project under construction stands under a crane,
 // and every finished stage changes the skyline. Decoration for the cards
 // below it, which say all of this in words.
-import type { ReactElement } from 'react'
+import { useId, type ReactElement } from 'react'
 import type { ProjectId } from '../data/projects'
 import type { CompanyProjects } from '../engine/types'
 
@@ -67,14 +67,14 @@ function Crane({ x, w }: { x: number; w: number }) {
 }
 
 export function CampusScene({ projects, livery, quarter, year }: { projects: CompanyProjects | undefined; livery: string; quarter: number; year: number }) {
-  const sky = SKIES[quarter - 1]!, lit = quarter === 4 ? '#ffd98f' : '#4d7f8f'
+  const id = useId(), sky = SKIES[quarter - 1]!, lit = quarter === 4 ? '#ffd98f' : '#4d7f8f'
   const era = Math.min(3, Math.max(0, Math.floor((year - 1960) / 12)))
   const top = G - 74 - era * 14
   return (
     <div className="campus" aria-hidden="true">
       <svg viewBox="0 48 800 192" preserveAspectRatio="xMidYMax slice" focusable="false">
-        <defs><linearGradient id="campus-sky" x2="0" y2="1"><stop stopColor={sky[0]} /><stop offset=".62" stopColor={sky[1]} /><stop offset=".9" stopColor={sky[2]} /></linearGradient></defs>
-        <path d="M0 0H800V240H0z" fill="url(#campus-sky)" />
+        <defs><linearGradient id={`${id}-sky`} x2="0" y2="1"><stop stopColor={sky[0]} /><stop offset=".62" stopColor={sky[1]} /><stop offset=".9" stopColor={sky[2]} /></linearGradient></defs>
+        <path d="M0 0H800V240H0z" fill={`url(#${id}-sky)`} />
         <path d="M30 84l150-4 60 4zM470 70l170-4 50 4zM360 104l110-3 40 3z" fill="#fff" opacity=".18" />
         <path d={`M0 ${G}v-22l90-14 110 10 120-18 100 16 130-14 110 12 140-10v40z`} fill={sky[0]} opacity=".45" />
         <path d={`M0 ${G}H800V240H0z`} fill="#31454a" /><path d={`M0 ${G}H800v4H0z`} fill="#6f8a72" />
