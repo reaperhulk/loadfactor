@@ -1,5 +1,6 @@
 import type { Region } from '../data/cities'
 import type { ProjectId } from '../data/projects'
+import type { Rivalry } from '../data/rivalry'
 import type { ExecRole, ExecSkill } from '../data/executives'
 import type { PactKind } from '../data/pacts'
 import type { Rng } from './rng'
@@ -378,6 +379,7 @@ export interface FundedTerminal {
 }
 
 export interface GameState {
+  rivalry?: Rivalry // rules 13: chosen on the start screen
   winnerSeat?: number
   rulesVersion?: number
   contentVersion?: number

@@ -40,6 +40,7 @@ import {
 } from '../data/constants'
 import { fnv1a, nextInt } from './rng'
 import { getScenario, objectiveOf } from '../data/scenarios'
+import { RIVALRY } from '../data/rivalry'
 import { inflationBp, resolveMarket } from './market'
 import { passengerKmM, resaleValue, totalDebt } from './queries'
 import { expansionEvents, openFundedTerminals, resolveSlotRequests, slotsRemaining } from './slots'
@@ -184,7 +185,8 @@ function admitEntrant(state: GameState, events: GameEvent[]): void {
   const { leader, second } = fieldLeaders(state)
   const backed = modernRace && second > 0 && leader * 10000 >= second * DOMINANT_LEAD_MULT_BP
   const stake = Math.floor((scenario.player.cash * 12) / 10)
-  const capital = modernRace ? Math.max(stake, Math.floor((leader * (backed ? ENTRANT_BACKED_CAPITAL_BP : ENTRANT_CAPITAL_LEADER_BP)) / 10000)) : stake
+  const era = modernRace ? Math.max(stake, Math.floor((leader * (backed ? ENTRANT_BACKED_CAPITAL_BP : ENTRANT_CAPITAL_LEADER_BP)) / 10000)) : stake
+  const capital = state.rivalry ? Math.floor((era * RIVALRY[state.rivalry].rivalCashBp) / 10000) : era
   let frames = 2
   if (modernRace) {
     // Proven metal, not the biggest: the era's median-seat type (a 727 in
@@ -573,11 +575,11 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
         result: 'lost',
         reason: `missed the ${obj.label} target${(state.rulesVersion ?? 1) >= 2 ? ' or required operating scale' : ''}`,
       })
-    } else if (bestRival !== null && !objectiveBeats(myScore, bestRivalScore, obj.higherIsBetter) && !(scenario.short && (state.rulesVersion ?? 1) >= 5)) {
+    } else if (bestRival !== null && !objectiveBeats(myScore, bestRivalScore, obj.higherIsBetter) && !(scenario.short && (state.rulesVersion ?? 1) >= 5) && state.rivalry !== 'gentle') {
       // Rules 5: a short mandate is a challenge against its own bar ("earn
       // $20M and carry 300,000 passengers"), not a race against a field that
       // starts healthy while you start with old metal and debt. The long
-      // eras remain races.
+      // eras remain races, unless the player asked for gentle rivals.
       state.phase = 'lost'
       events.push({ type: 'game_over', result: 'lost', reason: `outscored by ${bestRival.name} on ${obj.label}` })
     } else {

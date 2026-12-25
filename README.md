@@ -127,6 +127,9 @@ npm run dev     # http://localhost:5173
   computer, a flyers' club) turn idle cash into lower bills, more travellers or
   new income. One is under construction at a time, each opens for good, and the
   home airfield on the Projects page grows with them. Rivals build as well.
+- **Pick your fight.** Rivals come standard, gentle or fierce. Gentle ones are
+  poorer, and reaching the target is enough to win, for a bronze medal. Fierce
+  ones are richer and fly fuller, and beating them marks the medal.
 - **Own the airport.** Once you fly somewhere, its city will sell you up to half
   of the airport, a tenth at a time. Shares pay from what every airline and
   passenger spends there, rise and fall with the traffic, and put your slot

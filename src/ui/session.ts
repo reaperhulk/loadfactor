@@ -1,5 +1,6 @@
 import { recordDaily } from './daily'
-import { MEDALS, medalFor, type Medal } from '../data/medals'
+import { MEDALS, medalWon, type Medal } from '../data/medals'
+import { isRivalry, type Rivalry } from '../data/rivalry'
 import { readLivery, type Livery } from './livery'
 import { collectPostcards, type Racks } from './postcards'
 import { clearPlanningDraft } from './planningDrafts'
@@ -357,8 +358,8 @@ export function startGame(
   clearPlanningDraft()
   undoGroups = []
   const player: PlayerSetup | null =
-    custom && (custom.name !== undefined || custom.hq !== undefined)
-      ? { name: custom.name, hq: custom.hq }
+    custom && (custom.name !== undefined || custom.hq !== undefined || custom.rivals !== undefined)
+      ? { name: custom.name, hq: custom.hq, ...(custom.rivals ? { rivals: custom.rivals } : {}) }
       : null
   sessionPlayer = player
   playerColor = custom?.color ?? null
@@ -397,6 +398,7 @@ export interface FameEntry {
   netWorth: number
   score?: number
   years: number
+  rivals?: Rivalry
 }
 
 // Export/import: a save is plain JSON, so a career can travel between
@@ -431,6 +433,7 @@ export function clearAllData(): void {
   try {
     localStorage.removeItem(FAME_KEY)
     localStorage.removeItem(MEDALS_KEY)
+    localStorage.removeItem(FIERCE_KEY)
     localStorage.removeItem(MP_KEY)
     for (const key of Object.keys(localStorage)) {
       if (key.startsWith('loadfactor:coach:')) localStorage.removeItem(key)
@@ -467,8 +470,17 @@ export function loadMedals(): Partial<Record<string, Medal>> {
     if (raw && typeof raw === 'object') for (const [k, v] of Object.entries(raw)) keep(k, MEDALS.find((m) => m === v) ?? null)
   } catch { /* no storage, no medals */ }
   // Wins from before there were medals.
-  for (const f of loadFame()) if (f.won) { try { keep(f.scenario, f.score === undefined ? 'bronze' : medalFor(f.scenario, objectiveOf(f.scenario, RULES_VERSION).target, f.score) ?? 'bronze') } catch { /* a scenario this build no longer has */ } }
+  for (const f of loadFame()) if (f.won) { try { keep(f.scenario, f.score === undefined ? 'bronze' : medalWon(f.scenario, objectiveOf(f.scenario, RULES_VERSION).target, f.score, f.rivals)) } catch { /* a scenario this build no longer has */ } }
   return best
+}
+
+// Scenarios won against fierce rivals, whatever the medal.
+const FIERCE_KEY = 'loadfactor:fierce:v1'
+export function loadFierce(): string[] {
+  try {
+    const raw: unknown = JSON.parse(localStorage.getItem(FIERCE_KEY) ?? '[]')
+    return Array.isArray(raw) ? raw.filter((id): id is string => typeof id === 'string') : []
+  } catch { return [] }
 }
 
 function recordFame(state: GameState): void {
@@ -481,10 +493,12 @@ function recordFame(state: GameState): void {
     netWorth: me.history[me.history.length - 1]?.netWorth ?? 0,
     score: objectiveScore(me, getScenario(state.scenario).objective.kind),
     years: Math.floor(state.turn / 4),
+    ...(isRivalry(state.rivalry) ? { rivals: state.rivalry } : {}),
   }
   try {
     localStorage.setItem(FAME_KEY, JSON.stringify([entry, ...loadFame()].slice(0, 10)))
     localStorage.setItem(MEDALS_KEY, JSON.stringify(loadMedals()))
+    if (entry.won && entry.rivals === 'fierce') localStorage.setItem(FIERCE_KEY, JSON.stringify([...new Set([...loadFierce(), entry.scenario])]))
     recordDaily(entry.scenario, entry.seed, { score: entry.score!, won: entry.won })
   } catch {
     // no storage, no fame

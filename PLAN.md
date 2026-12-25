@@ -1306,3 +1306,15 @@ worth up 5%. Shares were 2 to 3% of its net worth and 3 to 5% of its profit at
 the end. Single careers swing much further, both ways, for the usual reason.
 
 Tests: `rulesV13.test.ts`, `e2e/airports.spec.ts`.
+
+**Rivalry** (`src/data/rivalry.ts`, part of rules 13). A career can be started
+against gentle or fierce rivals. The choice is in `PlayerSetup`, so saves,
+replays and challenge links carry it, and `state.rivalry` is absent on standard.
+It scales what rivals open with, adds to or takes from their ticket revenue and
+the demand on routes only they fly. Fierce leaves the player's economics alone,
+so scores compare. Gentle adds 6% demand to the player's routes and wins on the
+target alone; its wins are worth bronze (`medalWon`). The daily flight is always
+standard. Two bots over eight seeds won 15 or 16 of 16 gentle careers in most
+eras (14 in the two hardest). On fierce they won 10 in the Jet Age and the Oil
+Crisis, against 13 on standard, and 1 against 6 in Deregulation; Low-Cost
+Wars stayed at 3 of 16, because load factor rewards poor rivals as much as rich ones.

@@ -8,6 +8,7 @@ import { checkInvariants } from '../invariants'
 import { standingOf } from '../pacts'
 import { netWorth, stakeValue } from '../queries'
 import { slotQueue } from '../slots'
+import { RIVALRY } from '../../data/rivalry'
 import type { Command, GameState } from '../types'
 
 function career(quarters: number, rules = 13): GameState {
@@ -100,5 +101,47 @@ describe('airport shares (rules 13)', () => {
   it('leaves careers that buy none flying exactly as under rules 12', () => {
     const [now, before] = [career(20), career(20, 12)].map((s) => { const next = { ...s, rulesVersion: 0, world: { ...s.world } }; delete next.world.airports; return next })
     expect(now).toEqual(before)
+  })
+})
+
+describe('how hard rivals push (rules 13)', () => {
+  const start = (rivals?: 'gentle' | 'fierce', rules = 13) => newGame('jet_age', 'rivalry', rivals ? { rivals } : undefined, undefined, rules)
+
+  it('changes what rivals open with, never what the player opens with', () => {
+    const plain = newGame('jet_age', 'rivalry', undefined, undefined, 4), rich = start('fierce'), poor = start('gentle')
+    expect(rich.airlines[0]!.cash).toBe(plain.airlines[0]!.cash)
+    expect(poor.airlines[0]!.cash).toBe(plain.airlines[0]!.cash)
+    // Rivals have already made their first moves, so compare whole books.
+    const worth = (s: GameState) => netWorth(s.airlines[1]!)
+    expect(worth(rich)).toBeGreaterThan(worth(start()))
+    expect(worth(poor)).toBeLessThan(worth(start()))
+    checkInvariants(rich)
+  })
+
+  it('is ignored by earlier rules and by nonsense', () => {
+    expect(start('fierce', 12)).toEqual(start(undefined, 12))
+    expect(newGame('jet_age', 'rivalry', { rivals: 'brutal' as never })).toEqual(start())
+  })
+
+  it('adds only to rivals’ tickets, and gentle fills the player’s planes', () => {
+    const base = career(12), fierce = { ...base, rivalry: 'fierce' as const }, gentle = { ...base, rivalry: 'gentle' as const }
+    expect(forecastQuarter(fierce, 0).revenue).toBe(forecastQuarter(base, 0).revenue)
+    expect(forecastQuarter(gentle, 0).revenue).toBeGreaterThan(forecastQuarter(base, 0).revenue)
+    expect(forecastQuarter(fierce, 1).revenue).toBeGreaterThan(forecastQuarter(base, 1).revenue)
+    expect(forecastQuarter(gentle, 1).revenue).toBeLessThan(forecastQuarter(base, 1).revenue)
+    expect(RIVALRY.fierce.playerDemandBp).toBe(0)
+  })
+
+  it('lets a gentle career win on the target alone', () => {
+    const last = (rivalry?: 'gentle') => {
+      const state = career(4)
+      state.turn = 79
+      state.airlines[0]!.cash = 900_000
+      state.airlines[1]!.cash = 5_000_000
+      if (rivalry) state.rivalry = rivalry
+      return endQuarter(state).state.phase
+    }
+    expect(last()).toBe('lost')
+    expect(last('gentle')).toBe('won')
   })
 })

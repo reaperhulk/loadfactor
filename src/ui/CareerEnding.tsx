@@ -4,7 +4,7 @@ import { lazy, Suspense, useMemo } from 'react'
 import { ACHIEVEMENTS } from './achievements'
 import { getAircraftType } from '../data/aircraft'
 import { SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
-import { medalFor, nextMark } from '../data/medals'
+import { medalWon, nextMark } from '../data/medals'
 import { MedalArt } from './MedalArt'
 import type { GameState, Replay } from '../engine'
 import { netWorth, objectiveQualified, objectiveScore, objectiveScoreAt } from '../engine/queries'
@@ -45,16 +45,17 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
   const headline = won ? `${me.name} wins ${scenario.name}` : broke ? `${me.name} runs out of money` : best ? `${best.name} wins ${scenario.name}` : `${me.name} falls short`
   const gap = best ? Math.abs(score(me) - score(best)) : 0
   const verdict = broke ? `The last quarter was ${date(state.turn - 1)}. Two quarters in the red closed the books.`
+    : won && ranked[0]?.id !== seat ? `Past the ${objectiveValue(obj.target, obj.unit)} on ${obj.label} it took. ${ranked[0]!.name} did better still, but nobody asked you to finish first.`
     : won ? (best ? `First on ${obj.label}, ${objectiveValue(gap, obj.unit)} clear of ${best.name}.` : `Nobody else was left standing.`)
     : ranked[0]?.id === seat ? `First on ${obj.label}, but short of the ${objectiveValue(obj.target, obj.unit)} the era asked for.`
     : `${objectiveValue(gap, obj.unit)} short on ${obj.label}.`
-  const medal = won ? medalFor(state.scenario, obj.target, score(me)) ?? 'bronze' : null, higher = won ? nextMark(state.scenario, obj.target, score(me)) : null
+  const medal = won ? medalWon(state.scenario, obj.target, score(me), state.rivalry) : null, higher = won && state.rivalry !== 'gentle' ? nextMark(state.scenario, obj.target, score(me)) : null
   const span = Math.max(...state.airlines.map((a) => a.history.length), 0)
   const top = Math.max(1, ...ranked.map(score))
   const duel = getChallengeTarget()
   const next = won ? SCENARIOS[SCENARIOS.findIndex((s) => s.id === state.scenario) + 1] : undefined
   const unlocked = next && SCENARIOS.some((s) => s.id === state.scenario) ? next : undefined
-  const again = () => { const color = getPlayerColor() ?? undefined, livery = getLivery() ? { ...getLivery()!, given: {} } : undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color, livery }) }
+  const again = () => { const color = getPlayerColor() ?? undefined, livery = getLivery() ? { ...getLivery()!, given: {} } : undefined; reset(); startGame(state.scenario, randomSeed(), { name: me.name, hq: me.hq, color, livery, rivals: state.rivalry }) }
   return (
     <Dialog label="Career results" className="gameover-overlay" testId="gameover-overlay" onClose={() => {}}>
       {won && (
@@ -71,7 +72,7 @@ export function CareerEnding({ state, earned, onWatchReplay }: { state: GameStat
           <span className="eyebrow">{scenario.name}, {date(0)} to {date(Math.max(0, state.turn - 1))}</span>
           <h2 data-testid="ending-headline" className={won ? 'pos' : ''}>{headline}</h2>
           <p>{verdict}</p>
-          {medal && <p className="ending-medal" data-testid="ending-medal"><MedalArt medal={medal} size={52} /><span><strong>{medal[0]!.toUpperCase() + medal.slice(1)} medal</strong>{higher ? `${higher.medal[0]!.toUpperCase() + higher.medal.slice(1)} was ${objectiveValue(higher.at - score(me), obj.unit)} away.` : 'There is nothing higher to win here.'}</span></p>}
+          {medal && <p className="ending-medal" data-testid="ending-medal"><MedalArt medal={medal} size={52} /><span><strong>{medal[0]!.toUpperCase() + medal.slice(1)} medal{state.rivalry === 'fierce' ? ', against fierce rivals' : ''}</strong>{state.rivalry === 'gentle' ? 'Gentle rivals. Silver and gold wait on the standard setting.' : higher ? `${higher.medal[0]!.toUpperCase() + higher.medal.slice(1)} was ${objectiveValue(higher.at - score(me), obj.unit)} away.` : 'There is nothing higher to win here.'}</span></p>}
           {duel && (() => {
             const mine = objectiveScore(me, duel.kind ?? 'netWorth')
             const value = (n: number) => objectiveValue(n, duel.kind ? obj.unit : 'money')

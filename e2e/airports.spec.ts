@@ -32,3 +32,21 @@ for (const width of [1440, 390]) test(`airport shares ${width}px: buy, see it on
   await sell.click()
   await expect(page.getByTestId(`shares-${hq}`)).toContainText('You own 10%')
 })
+
+test('gentle and fierce rivals are chosen on the start screen, and a link carries them', async ({ page }) => {
+  await page.goto('/')
+  await page.getByTestId('rivals-select').selectOption('fierce')
+  await expect(page.getByTestId('rivals-note')).toContainText('Richer rivals')
+  await page.getByTestId('start-jet_age').click()
+  await expect(page.getByTestId('page-desk')).toContainText('fierce rivals')
+  expect(await page.evaluate(() => window.__harness.getState()!.rivalry)).toBe('fierce')
+  // It belongs to the career: a reload keeps it.
+  await page.reload()
+  await page.getByTestId('hero-continue').click()
+  await expect(page.getByTestId('end-quarter')).toBeVisible()
+  expect(await page.evaluate(() => window.__harness.getState()!.rivalry)).toBe('fierce')
+  await page.goto('/?scenario=jet_age&seed=link&rules=13&rivals=gentle')
+  await expect(page.getByTestId('challenge-card')).toContainText('gentle rivals')
+  await page.getByTestId('start-challenge').click()
+  expect(await page.evaluate(() => window.__harness.getState()!.rivalry)).toBe('gentle')
+})

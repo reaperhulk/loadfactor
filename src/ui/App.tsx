@@ -127,10 +127,10 @@ function MuteToggle() {
 // Final standings, ranked — the scenario is a race, show the podium.
 // The objective as a bar, not just two numbers: how far along the era's own
 // scoring you are, read in one glance from the HUD.
-function ObjectiveBar({ scenario, value, target, unit, qualified }: { scenario: string; value: number; target: number; unit: 'money' | 'count' | 'rate'; qualified: boolean }) {
+function ObjectiveBar({ scenario, value, target, unit, qualified, gentle }: { gentle: boolean; scenario: string; value: number; target: number; unit: 'money' | 'count' | 'rate'; qualified: boolean }) {
   // Past the target the bar aims at the next medal, so a lead still has
   // somewhere to go.
-  const met = target > 0 && value >= target, next = met ? nextMark(scenario, target, value) : null
+  const met = target > 0 && value >= target, next = met && !gentle ? nextMark(scenario, target, value) : null
   const goal = next?.at ?? target
   const pct = goal > 0 ? Math.max(0, Math.min(100, Math.floor((value * 100) / goal))) : 0
   return (<>
@@ -138,7 +138,7 @@ function ObjectiveBar({ scenario, value, target, unit, qualified }: { scenario: 
       <span className={`objective-fill${met ? ' met' : ''}`} style={{ width: `${pct}%` }} />
       {next && <i style={{ left: `${Math.round((target * 100) / goal)}%` }} />}
     </span>
-    {met && qualified && <span className="objective-met" data-testid="objective-met" title="medals are for winning careers: finish first to take one home">✓ met · {next ? `${next.medal} at ${objectiveValue(next.at, unit)}` : 'gold standard'}</span>}
+    {met && qualified && <span className="objective-met" data-testid="objective-met" title={gentle ? 'against gentle rivals, passing the target is enough' : 'medals are for winning careers: finish first to take one home'}>✓ met · {next ? `${next.medal} at ${objectiveValue(next.at, unit)}` : gentle ? 'a win takes bronze' : 'gold standard'}</span>}
   </>)
 }
 
@@ -404,7 +404,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
           {scenario.objective.kind === 'netWorth' ? (
             <>
               <AnimatedMoney value={netWorth(player)} /> <span className="hud-target">/ {money(objectiveOf(scenario.id, state.rulesVersion).target)}</span>
-              <ObjectiveBar scenario={scenario.id} unit="money" value={netWorth(player)} target={objectiveOf(scenario.id, state.rulesVersion).target} qualified={objectiveQualified(state, player)} />
+              <ObjectiveBar gentle={state.rivalry === 'gentle'} scenario={scenario.id} unit="money" value={netWorth(player)} target={objectiveOf(scenario.id, state.rulesVersion).target} qualified={objectiveQualified(state, player)} />
             </>
           ) : (
             <>
@@ -416,6 +416,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
                 </span>
               </span>
               <ObjectiveBar
+                gentle={state.rivalry === 'gentle'}
                 scenario={scenario.id}
                 unit={scenario.objective.unit}
                 value={objectiveScore(player, scenario.objective.kind)}
@@ -464,7 +465,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
       </nav>
       <div className="workspace-pages" id="workspace-content" tabIndex={-1}>
         <section className="workspace-page desk-page" hidden={tab !== 'desk'} data-testid="page-desk">
-          <div className="page-heading"><div><span className="eyebrow">{yearOf(state)} Q{quarterOf(state)}</span><h2 id="desk-heading" tabIndex={-1}>Operations desk</h2></div><span className="dim">{scenario.name}</span></div>
+          <div className="page-heading"><div><span className="eyebrow">{yearOf(state)} Q{quarterOf(state)}</span><h2 id="desk-heading" tabIndex={-1}>Operations desk</h2></div><span className="dim">{scenario.name}{state.rivalry && `, ${state.rivalry} rivals`}</span></div>
           {player.history.length > 0 && <Suspense fallback={<div className="desk-window desk-window-wait" />}><DeskWindow state={state} onRead={() => { setQuietTurn(null); setShowReport(true) }} /></Suspense>}
         {(() => {
           // The duel, always on screen: a challenge career shows the number
@@ -629,7 +630,7 @@ function GameScreen({ onWatchReplay }: { onWatchReplay: (r: Replay) => void }) {
               `${window.location.origin}${window.location.pathname}?scenario=${encodeURIComponent(
                 state.scenario,
               )}&seed=${encodeURIComponent(state.seed)}` +
-              `&target=${objectiveScore(me, scenario.objective.kind)}&metric=${scenario.objective.kind}&rules=${identityOf(state).rulesVersion}&by=${encodeURIComponent(me.name)}`
+              `&target=${objectiveScore(me, scenario.objective.kind)}&metric=${scenario.objective.kind}&rules=${identityOf(state).rulesVersion}&by=${encodeURIComponent(me.name)}${state.rivalry ? `&rivals=${state.rivalry}` : ''}`
             copyText(url, 'Challenge link')
           }}
         >

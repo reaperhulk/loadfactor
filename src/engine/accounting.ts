@@ -22,6 +22,7 @@ import { inflationBp } from './market'
 import { routeWeeklyCapacity } from './queries'
 import { slotRentTotal } from './slots'
 import { dealIncome, dealUpkeep } from './offers'
+import { RIVALRY } from '../data/rivalry'
 import { airportIncome } from './airports'
 import { execSaving, teamPay } from './executives'
 import { projectIncome, projectSaving } from './projects'
@@ -151,8 +152,10 @@ export function recurringFinancials(state: GameState, airline: Airline, t: {
   // Rules 6: airlift contracts pay a fixed charter fee on top of ticket sales.
   const projects = projectIncome(state, airline, t.revenue, t.capacity ?? 0)
   const airports = t.airports ?? airportIncome(state, airline)
+  // Rules 13: gentle or fierce rivals earn less or more from the same tickets.
+  const push = state.rivalry && airline.controller === 'rival' ? Math.floor((t.revenue * RIVALRY[state.rivalry].rivalRevenueBp) / 10000) : 0
   // Sold seats at better prices: the head of fares works on tickets alone.
-  const revenue = t.revenue + execSaving(airline, 'fares', t.revenue) + ((state.rulesVersion ?? 1) >= 6 ? dealIncome(state, airline) : 0) + projects + airports
+  const revenue = t.revenue + execSaving(airline, 'fares', t.revenue) + ((state.rulesVersion ?? 1) >= 6 ? dealIncome(state, airline) : 0) + projects + airports + push
   const costs =
     t.cost - fuelSaved - feesSaved + recovery + salaries + ownership + maintenance + admin + slotRent + overhead + marketing + interest
   const profit = revenue - costs

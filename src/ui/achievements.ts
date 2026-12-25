@@ -138,6 +138,13 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     test: (_s, events) => events.some((e) => e.type === 'base_opened' && e.airline === 0),
   },
   {
+    id: 'hard_way',
+    icon: '🔥',
+    name: 'The hard way',
+    desc: 'Win a career against fierce rivals',
+    test: (s) => s.phase === 'won' && s.rivalry === 'fierce',
+  },
+  {
     id: 'landlord',
     icon: '🛂',
     name: 'Landlord',

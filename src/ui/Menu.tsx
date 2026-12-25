@@ -5,6 +5,7 @@ import { useEffect, useReducer, useRef, useState } from 'react'
 import { CITIES } from '../data/cities'
 import { SCENARIOS, SHORT_SCENARIOS, getScenario, objectiveOf } from '../data/scenarios'
 import type { Replay } from '../engine'
+import { isRivalry, RIVALRY, type Rivalry } from '../data/rivalry'
 import { RULES_VERSION, rulesOf } from '../engine/version'
 import { ACHIEVEMENTS, loadAchievements } from './achievements'
 import { AircraftArt } from './AircraftArt'
@@ -18,7 +19,7 @@ import { Icon } from './Icon'
 import { randomSeed } from './seeds'
 import {
   clearAllData, clearSaveAt, exportSave, importSave, listMpGames, listSaves, loadFame,
-  loadMedals, nextFreeSlot,
+  loadFierce, loadMedals, nextFreeSlot,
   resumeMpGame, resumeSave, startGame, startLinkGame, type AnySave,
 } from './session'
 import { LIVERY_COLORS } from './livery'
@@ -55,6 +56,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
   const [airlineName, setAirlineName] = useState('')
   const [color, setColor] = useState<string>(LIVERY_COLORS[0])
   const [hq, setHq] = useState('') // '' = the scenario's authored HQ
+  const [rivals, setRivals] = useState<Rivalry | ''>('') // '' = as each era was written
   const [, bumpSaves] = useReducer((n: number) => n + 1, 0)
   const [importText, setImportText] = useState('')
   const saves = listSaves()
@@ -62,12 +64,13 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
   const { overwrites } = nextFreeSlot()
   // The career to offer first: the most recently played one still in the air.
   const latest = savedRows.filter((r) => !r.save!.finished).sort((a, b) => (b.save!.savedAt ?? 0) - (a.save!.savedAt ?? 0))[0]
-  const fame = loadFame(), medals = loadMedals()
+  const fame = loadFame(), medals = loadMedals(), fierce = loadFierce()
   const seedOrRandom = () => seed.trim() || randomSeed()
   const custom = () => ({
     name: airlineName.trim() !== '' ? airlineName.trim() : undefined,
     hq: hq !== '' ? hq : undefined,
     color: color !== LIVERY_COLORS[0] ? color : undefined,
+    rivals: rivals !== '' ? rivals : undefined,
   })
   // A challenge link carries (scenario, seed) in the URL — determinism makes
   // the same seed the same world for everyone who opens it. `target`/`by`
@@ -85,6 +88,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         scenario: getScenario(scenario),
         seed: chSeed,
         rulesVersion: rulesOf({ rulesVersion }),
+        rivals: isRivalry(params.get('rivals')) ? params.get('rivals') as Rivalry : undefined,
         duel: Number.isFinite(rawTarget) && (rawTarget > 0 || params.has('metric')) ? { worth: rawTarget, by, ...(params.get('metric') === getScenario(scenario).objective.kind ? { kind: getScenario(scenario).objective.kind } : {}) } : null,
       }
     } catch {
@@ -143,7 +147,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         <div className="scenario-card continue-card" data-testid="challenge-card">
           <h2>⚔ Challenge accepted?</h2>
           <p className="dim">
-            {challenge.scenario.name} · seed “{challenge.seed}” — same seed, same world.{' '}
+            {challenge.scenario.name} · seed “{challenge.seed}” — same seed, same world{challenge.rivals ? `, ${challenge.rivals} rivals` : ''}.{' '}
             {challenge.duel ? (
               <span data-testid="duel-target">
                 Beat {challenge.duel.by ? <strong>{challenge.duel.by}</strong> : 'their'}{' '}
@@ -157,7 +161,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
             data-testid="start-challenge"
             onClick={() => {
               window.history.replaceState(null, '', window.location.pathname)
-              startGame(challenge.scenario.id, challenge.seed, custom(), challenge.duel ?? undefined, 1, challenge.rulesVersion)
+              startGame(challenge.scenario.id, challenge.seed, { ...custom(), rivals: challenge.rivals }, challenge.duel ?? undefined, 1, challenge.rulesVersion)
             }}
           >
             ▶ Fly the challenge
@@ -276,6 +280,13 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
             World seed
             <input value={seed} placeholder="surprise me" onChange={(e) => setSeed(e.target.value)} data-testid="seed-input" />
           </label>
+          <label>
+            Rivals
+            <select data-testid="rivals-select" value={rivals} onChange={(e) => setRivals(e.target.value as Rivalry | '')}>
+              <option value="">Standard</option>
+              {(['gentle', 'fierce'] as const).map((r) => <option key={r} value={r}>{RIVALRY[r].name}</option>)}
+            </select>
+          </label>
           <label title="more than one: hot-seat — each quarter, every player plans in turn at this device">
             Players on this device
             <select data-testid="players-select" value={players} onChange={(e) => setPlayers(Number(e.target.value))}>
@@ -299,6 +310,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
             />
           ))}
         </div>
+        {rivals !== '' && <p role="status" data-testid="rivals-note">{RIVALRY[rivals].blurb} The daily flight is always standard.</p>}
         <p className="dim">
           A custom HQ starts you with slots there plus footholds at the strongest nearby cities.
         </p>
@@ -323,6 +335,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
           <h2>
             {s.name}
             {medals[s.id] && <MedalArt medal={medals[s.id]!} size={30} title={`${medals[s.id]} medal won`} />}
+            {fierce.includes(s.id) && <span className="fierce-mark" data-testid={`fierce-${s.id}`}>fierce</span>}
             {locked && (
               <span className="dim" data-testid={`locked-${s.id}`} title={`unlocks when you win ${prev!.name}`}>
                 {' '}
@@ -384,7 +397,7 @@ export function ScenarioSelect({ onWatchReplay }: { onWatchReplay: (replay: Repl
         )
       })}
       </section>
-      <DailyCard full={overwrites !== null} onFly={(scenario, day) => startGame(scenario, dailySeed(day), custom())} />
+      <DailyCard full={overwrites !== null} onFly={(scenario, day) => startGame(scenario, dailySeed(day), { ...custom(), rivals: undefined })} />
       <section className="short-scenarios"><h2>Short-haul sessions</h2><p className="dim">Focused challenges in 16–24 quarters. Every mandate uses the full simulation.</p>
         <div className="short-rail">
         {SHORT_SCENARIOS.map((s) => <article className="scenario-card" key={s.id} data-testid={`scenario-${s.id}`}>

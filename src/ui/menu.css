@@ -80,3 +80,4 @@
 .mark-bronze { background: #b87443; } .mark-silver { background: #c3ced5; } .mark-gold { background: #e9bb46; }
 .scenario-card .medal { vertical-align: -9px; margin-left: 10px; }
 .menu .short-scenarios .scenario-card > h3 { margin: 0 0 4px; } .menu .short-scenarios .scenario-card > p { margin: 4px 0 6px; }
+.fierce-mark { margin-left: 8px; padding: 2px 8px; border-radius: 99px; background: #d8574766; border: 1px solid #ef8a78; color: #ffe4dd; font-family: Inter, system-ui, sans-serif; font-size: .7rem; font-weight: 600; line-height: 1.5; vertical-align: middle; letter-spacing: .03em; }

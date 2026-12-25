@@ -1,6 +1,8 @@
 // What a win is worth. The target alone is bronze; silver and gold are scores
 // to come back for, set from the balance report so that silver is a good win
 // and gold is a rare one (medals.test.ts keeps them there).
+import type { Rivalry } from './rivalry'
+
 export type Medal = 'bronze' | 'silver' | 'gold'
 export const MEDALS: readonly Medal[] = ['bronze', 'silver', 'gold']
 
@@ -28,6 +30,10 @@ export function marksOf(scenario: string, target: number): Record<Medal, number>
 export function medalFor(scenario: string, target: number, score: number): Medal | null {
   const marks = marksOf(scenario, target)
   return score >= marks.gold ? 'gold' : score >= marks.silver ? 'silver' : score >= marks.bronze ? 'bronze' : null
+}
+// Against gentle rivals (rules 13) every win is worth bronze.
+export function medalWon(scenario: string, target: number, score: number, rivalry?: Rivalry): Medal {
+  return rivalry === 'gentle' ? 'bronze' : medalFor(scenario, target, score) ?? 'bronze'
 }
 export function nextMark(scenario: string, target: number, score: number): { medal: Medal; at: number } | null {
   const marks = marksOf(scenario, target), medal = MEDALS.find((m) => score < marks[m])
