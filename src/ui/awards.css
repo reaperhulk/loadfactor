@@ -5,6 +5,7 @@
 .year-awards ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 8px; }
 .year-awards li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 8px; background: #0002; }
 .year-awards li.won { background: #ffd36b1f; box-shadow: inset 0 0 0 1px #ffd36b66; }
+.year-awards li.won :is(small, span) { color: color-mix(in srgb, var(--ink) 82%, transparent); }
 .year-awards li > div { display: grid; flex: 1; min-width: 0; } .year-awards small, .year-awards li span { color: var(--dim); font-size: .86rem; }
 .year-awards li.won .trophy { animation: trophy-pop .6s .25s cubic-bezier(.2, .9, .3, 1.6) backwards; }
 @keyframes trophy-pop { from { transform: scale(.2) rotate(-25deg); opacity: 0; } }
