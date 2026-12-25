@@ -1,7 +1,8 @@
+import { crewName } from './crewName'
 import { useMemo, useState } from 'react'
 import { applyCommandBatchFor, type Command, type GameState } from '../engine'
 import { operationsBoard } from '../engine/operationsBoard'
-import { aircraftBase, crewFamily } from '../engine/operations'
+import { aircraftBase } from '../engine/operations'
 import { getAircraftType } from '../data/aircraft'
 import { planningEvaluator } from './forecast'
 import { getLivery, viewSeat } from './session'
@@ -50,7 +51,7 @@ function WeeklyOperationsBoard({state,active=true}:{state:GameState;active?:bool
     <div className="operations-board-summary"><strong>{result.summary.completedTrips}/{result.summary.scheduledTrips} trips completed</strong><span>{result.summary.coveredTrips} covered</span><span className={result.summary.cancelledTrips?'neg':'pos'}>{result.summary.cancelledTrips} cancelled</span></div>
     <div className="table-scroll calendar-scroll"><table className="fleet-calendar"><thead><tr><th>Aircraft / base</th>{Array.from({length:13},(_,i)=><th key={i}>W{i+1}</th>)}</tr></thead><tbody>{airline.fleet.map(a=>{
       const weeks=byAircraft.get(a.id)??[], open=a.id===aircraftId
-      return <tr key={a.id} className={open?'calendar-open':undefined} data-testid={`calendar-row-${a.id}`}><th><button aria-expanded={open} onClick={()=>{setAircraftId(a.id);setPreview(false)}}>#{a.id} {getAircraftType(a.type).name}</button><small title={`Crew family ${crewFamily(a.type)}`}>{[shipName(getLivery(),a.id),aircraftBase(airline,a)].filter(Boolean).join(' · ')}</small></th>{open
+      return <tr key={a.id} className={open?'calendar-open':undefined} data-testid={`calendar-row-${a.id}`}><th><button aria-expanded={open} onClick={()=>{setAircraftId(a.id);setPreview(false)}}>#{a.id} {getAircraftType(a.type).name}</button><small title={`Flown by ${crewName(a.type)} crews`}>{[shipName(getLivery(),a.id),aircraftBase(airline,a)].filter(Boolean).join(' · ')}</small></th>{open
         ? weeks.map(w=><td key={w.week}><button className={cellClass(w)} aria-label={cellLabel(a,w.week,w.week,w)} onClick={()=>{setWeek(w.week);setAction('check');setPreview(true)}}><strong>{w.completed}</strong><small>{w.unavailableMinutes ? `${Math.ceil(w.unavailableMinutes/60)}h off` : `${Math.floor(w.flightMinutes/60)}h flying`}</small>{w.covered>0 && <small>{w.covered} cover</small>}{w.cancelled>0 && <small>{w.cancelled} gaps</small>}</button></td>)
         : spansFor(weeks).map(sp=><td key={sp.from} colSpan={sp.to-sp.from+1}><button className={`week-span ${sp.to-sp.from<2 ? 'week-one' : ''} ${cellClass(sp.week)}`} aria-label={cellLabel(a,sp.from,sp.to,sp.week)} onClick={()=>{setAircraftId(a.id);setWeek(sp.from);setAction('check');setPreview(true)}}>{a.routeId===null && sp.week.completed===0 ? <strong>{a.charter ? 'On charter' : a.reserve ? 'Standby' : 'Parked'}</strong> : <strong>{sp.week.completed}</strong>}<small>{sp.to===sp.from+1 ? `W${sp.from+1}–W${sp.to+1}` : sp.to>sp.from ? `each week · W${sp.from+1}–W${sp.to+1}` : `W${sp.from+1}`}</small>{sp.week.cancelled>0 && <small>{sp.week.cancelled} gaps</small>}</button></td>)}</tr>
     })}</tbody></table></div>

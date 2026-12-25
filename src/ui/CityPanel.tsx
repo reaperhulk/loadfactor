@@ -21,7 +21,7 @@ import { AirportCompany } from './AirportShares'
 import { PosterBand } from './PosterBand'
 import { ConfirmButton } from './ConfirmButton'
 import { viewSeat, dispatch } from './session'
-import { kmText, inQuarters, money, signed, tone } from './format'
+import { count, inQuarters, money, signed, tone } from './format'
 
 function Rating({ label, value }: { label: string; value: number }) {
   return (
@@ -151,7 +151,7 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
             const pct = ((def.demandModBp ?? 10000) - 10000) / 100
             return (
               <span key={e.id} className={tone(pct)}>
-                {def.name}: demand {signed(pct)}% ({e.quartersLeft}q left)
+                {def.name}: demand {signed(pct)}% ({e.quartersLeft === 1 ? 'one quarter' : `${e.quartersLeft} quarters`} left)
               </span>
             )
           })}
@@ -297,6 +297,7 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
             <th>pax/wk</th>
             <th title="weekly demand × base fare">market</th>
             <th>status</th>
+            <th><span className="visually-hidden">Plan</span></th>
           </tr>
         </thead>
         <tbody>
@@ -305,8 +306,8 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
               <td>
                 {cityId}–{p.to}
               </td>
-              <td>{kmText(p.km)}</td>
-              <td>{p.demand}</td>
+              <td>{count(p.km)}</td>
+              <td>{count(p.demand)}</td>
               <td>{money(p.marketK)}</td>
               <td className="dim">
                 {p.mine
@@ -320,7 +321,7 @@ export function CityPanel({ state, cityId, routeFrom, onPlanRoute, onPlanPair, o
               <td>
                 {onPlanPair && p.openable && !p.mine && (
                   <button data-testid={`city-plan-${p.to}`} onClick={() => onPlanPair(cityId, p.to)}>
-                    plan ✈
+                    Plan
                   </button>
                 )}
               </td>

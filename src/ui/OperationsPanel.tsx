@@ -1,8 +1,8 @@
+import { crewName } from './crewName'
 import {
   aircraftBase,
   aircraftOperations,
   checkDueIn,
-  crewFamily,
   maintenanceQuote,
   QUARTER_MINUTES,
   tripMinutes,
@@ -89,7 +89,7 @@ export function OperationsPanel({
   const pools = new Map<string, { aircraft: number; standby: number; hours: number }>()
   for (const a of airline.fleet) {
     if (a.charter) continue
-    const key = `${aircraftBase(airline, a)} · ${crewFamily(a.type)}`
+    const key = `${aircraftBase(airline, a)} · ${crewName(a.type)}`
     const pool = pools.get(key) ?? { aircraft: 0, standby: 0, hours: 0 }
     pool.aircraft++
     if (a.reserve) pool.standby++
@@ -245,7 +245,7 @@ export function OperationsPanel({
                         ? 'Check due this quarter'
                         : `Check due in ${due} quarters`}
                 </strong>{' '}
-                · {crewFamily(ac.type)} crew family
+                · flown by {crewName(ac.type)} crews
               </p>
               <p className="dim">
                 {Math.floor(o.flightMinutes / 60).toLocaleString('en-US')} lifetime block hours ·{' '}
@@ -305,7 +305,7 @@ export function OperationsPanel({
                     <p>
                       Planned availability{' '}
                       {(100 - (info.unavailableMinutes * 100) / QUARTER_MINUTES).toFixed(1)}% ·{' '}
-                      {Math.floor(info.flightMinutes / 60)} block hours this quarter ·{' '}
+                      {Math.floor(info.flightMinutes / 60).toLocaleString('en-US')} block hours this quarter ·{' '}
                       {Math.floor(info.spareMinutes / 60)} spare hours.
                     </p>
                   ) : null

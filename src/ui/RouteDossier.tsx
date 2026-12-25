@@ -88,7 +88,7 @@ export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlig
             {route.from}–{route.to}
           </h2>
           <span className="dim">
-            {kmText(km)} · demand {demand}/wk · fare ${fareFor(km, route.fareLevel)}
+            {kmText(km)} · {demand.toLocaleString('en-US')} travellers a week · fare ${fareFor(km, route.fareLevel)}
             {routeSpoolBp(player, route, state.turn) < 10000 && (
               <span className="neg" data-testid="route-ramping">
                 {' '}
@@ -161,7 +161,7 @@ export function RouteDossier({ state, routeId, onClose, onSelectRoute, onHighlig
         <p className="dim">Passengers choose among direct flights and every viable one-stop. One connecting journey uses a seat on each leg; reported passengers count boardings.</p>
       </section>}
       <Suspense fallback={null}><PassengerFlows state={state} routeId={routeId} onHighlight={onHighlight} /></Suspense>
-      <h3>Trend (last {route.history.length}q)</h3>
+      <h3>The last {route.history.length} quarters</h3>
       <div className="trend-row">
         <span className="dim">load</span>
         <Sparkline points={lfTrend} min={0} max={10000} className="sparkline spark-lf" format={(v) => pct(v)} label="Load factor" />
