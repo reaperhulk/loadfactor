@@ -21,6 +21,7 @@ import {
   takeoverCommands,
   terminalCommands,
   projectCommands,
+  pactCommands,
   serviceCommands,
   treasuryCommands,
   yieldCommands,
@@ -141,6 +142,7 @@ function greedyCommands(state: GameState, doctrine?: ReturnType<typeof dialsFor>
   commands.push(...slotRequestCommands(state, 0, dials))
   commands.push(...terminalCommands(state, 0, dials))
   commands.push(...projectCommands(state, 0))
+  commands.push(...pactCommands(state, 0))
   commands.push(...yieldCommands(state, 0, dials.fareFloor, dials.fareLevel))
   commands.push(...serviceCommands(state, 0, dials.serviceLevel))
   const skip = launch.usedAircraft !== null ? new Set([launch.usedAircraft]) : undefined

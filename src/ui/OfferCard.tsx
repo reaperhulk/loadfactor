@@ -5,6 +5,10 @@
 import type { GameState, WorldOffer } from '../engine'
 import { viewSeat, dispatch } from './session'
 import { money } from './format'
+import { BossPortrait } from './BossPortrait'
+import { bossLine, bossOf } from './bosses'
+import { rivalColor } from './mapStyle'
+import './diplomacy.css'
 import { decideWithin } from './toasts'
 
 // Rules 6 can put more than one question on the table at once (the regular
@@ -29,14 +33,17 @@ function OfferItem({ state, offer }: { state: GameState; offer: WorldOffer }) {
   const affordable = player.cash >= offer.costK
   return (
     <div className="scenario-card offer-card" data-testid={`offer-card-${offer.id}`}>
-      <h2>
-        📨 {offer.headline}
-      </h2>
+      {(() => {
+        const rival = offer.kind === 'pact' ? state.airlines[offer.rival!] : undefined
+        if (!rival) return <h2>📨 {offer.headline}</h2>
+        const boss = bossOf(state, rival), word = bossLine(state, rival, 'asking')
+        return <div className="offer-from"><BossPortrait look={boss.look} ring={rivalColor(rival.id)} mood={word.mood} size={64} /><div><h2>{offer.headline}</h2><blockquote>“{word.text}” <small className="dim">{boss.name}</small></blockquote></div></div>
+      })()}
       <p className="dim" data-testid="offer-detail">
         {offer.detail}
       </p>
       <p>
-        {offer.incomeK ? (
+        {offer.kind === 'pact' ? <strong>Nothing up front</strong> : offer.incomeK ? (
           <><strong className="pos" data-testid="offer-income">+{money(offer.incomeK)}/quarter</strong> while it runs · nothing up front</>
         ) : (
           <><strong className={affordable ? '' : 'neg'}>{money(offer.costK)}</strong> up front</>
@@ -58,10 +65,10 @@ function OfferItem({ state, offer }: { state: GameState; offer: WorldOffer }) {
         title={affordable ? undefined : 'not enough cash for the up-front payment'}
         onClick={() => dispatch({ type: 'accept_offer', offerId: offer.id })}
       >
-        ✔ Take the deal
+        ✔ {offer.kind === 'pact' ? 'Agree' : 'Take the deal'}
       </button>{' '}
       <button data-testid={`offer-decline-${offer.id}`} onClick={() => dispatch({ type: 'decline_offer', offerId: offer.id })}>
-        ✕ Pass
+        ✕ {offer.kind === 'pact' ? 'Not today' : 'Pass'}
       </button>
     </div>
   )

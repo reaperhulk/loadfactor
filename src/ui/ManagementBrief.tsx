@@ -16,6 +16,7 @@ import { PosterBand } from './PosterBand'
 import { getProject } from '../data/projects'
 import { projectCommands } from '../engine/policy'
 import { projectCost, projectStage } from '../engine/projects'
+import { pactQuote } from '../engine/pacts'
 import { getEventDef } from '../data/events'
 import { eventImpact } from './toasts'
 
@@ -84,6 +85,8 @@ export function ManagementBrief({ state, onTab, onInspect, onPlan, onAircraft }:
   const raid = state.airlines.find((a) => a.id !== seat && !a.bankrupt && a.campaign?.kind === 'raid' && a.campaign.target === seat && state.turn < a.campaign.untilTurn)
   if (raid) items.push({ priority: 75, title: `${raid.name} is coming for ${raid.campaign!.pair!.replace('-', '–')}`, detail: `A raid on your market, announced ${raid.campaign!.fromTurn > state.turn ? 'for next quarter' : campaignLeft(raid.campaign!.untilTurn - state.turn)}. Compare fare, service and frequency on the pair before their first flight.`, action: 'Read rival plans', run: () => onTab('rivals') })
   if (campaign && campaign !== raid) items.push({ priority: 40, title: `${campaign.name} has a plan`, detail: `${campaignTitle(campaign.campaign!)} · ${campaignLeft(campaign.campaign!.untilTurn - state.turn)}.`, action: 'Read rival plans', run: () => onTab('rivals') })
+  const partner = state.airlines.find((a) => { const q = a.controller === 'rival' && !a.bankrupt ? pactQuote(state, seat, a.id, 'codeshare') : null; return q?.ok && q.priceK === 0 })
+  if (partner && !state.world.offers.some((o) => o.kind === 'pact' && o.rival === partner.id)) items.push({ priority: 55, title: `${partner.name} would codeshare`, detail: 'They like you well enough to sell each other’s flights, at no charge. Both networks gain travellers, and neither of you enters the other’s routes.', action: 'Call them', run: () => onTab('rivals') })
   // Rules 6: announced events are the quarter's decision window.
   // Global news always matters; a city or region only if the network touches it.
   const touches = (city: string) => (news: { city: string | null; region: string | null }) => news.city === city || (news.region !== null && getCity(city).region === news.region)

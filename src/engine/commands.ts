@@ -1,5 +1,7 @@
 import { isProject } from '../data/projects'
 import { projectBlocked, startProject } from './projects'
+import { isPact, STANDING_ACCEPT, STANDING_DECLINE, STANDING_INVADE, STANDING_SLOTS, STANDING_WITHDRAW } from '../data/pacts'
+import { activePact, barredBy, breakPact, pactQuote, shiftStanding, signPact, slotSale } from './pacts'
 import { aircraftOperations, enableOperations, maintenanceQuote, modernOperations, QUARTER_MINUTES, WEEK_MINUTES } from './operations'
 import { exclusiveHolder, strikeDeal } from './offers'
 // Planning-phase command validation and application, used identically by the
@@ -200,6 +202,10 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
         const holder = exclusiveHolder(state, a, b)
         if (holder && holder.id !== airlineIdx) return reject(airlineIdx, command, `${holder.name} holds exclusive bilateral rights on ${a}–${b}`)
       }
+      if ((state.rulesVersion ?? 1) >= 9) {
+        const partner = barredBy(state, airlineIdx, a, b)
+        if (partner) return reject(airlineIdx, command, `your agreement with ${partner.name} keeps you off ${a}–${b}`)
+      }
       // A route launches with a real schedule: one idle aircraft and a weekly
       // frequency that aircraft can actually fly at this distance.
       const aircraft = airline.fleet.find((ac) => ac.id === command.aircraftId)
@@ -237,6 +243,7 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       if (airline.operationsPolicy) route.frequency = Math.max(1, Math.min(route.frequency, maxRouteFrequency(airline, route)))
       delete aircraft.secondaryRouteId
       delete aircraft.reserve
+      regard(state, airline, a, b, -STANDING_INVADE)
       return {
         events: [
           { type: 'route_opened', airline: airlineIdx, routeId: route.id, from: a, to: b },
@@ -265,6 +272,7 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
         if (ac.secondaryRouteId === route.id) delete ac.secondaryRouteId
       }
       airline.routes = airline.routes.filter((r) => r.id !== route.id)
+      if (route.history.length > 0) regard(state, airline, route.from, route.to, STANDING_WITHDRAW)
       // Market memory: a flown pair stays known for a while — re-entry
       // within the window skips the spool-up.
       if (route.history.length > 0) {
@@ -491,7 +499,12 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
         { type: 'offer_accepted', offerId: offer.id, kind: offer.kind, costK: offer.costK },
       ]
       // Immediate transactions leave no running deal behind.
-      if (offer.kind === 'early_delivery' && offer.aircraftType) {
+      if (offer.kind === 'pact') {
+        const other = state.airlines[offer.rival!]!
+        if (other.bankrupt || activePact(state, airlineIdx, other.id, offer.pact)) return reject(airlineIdx, command, 'that offer is no longer on the table')
+        events.push(signPact(state, airlineIdx, other.id, offer.pact!, 0))
+        shiftStanding(other, airlineIdx, STANDING_ACCEPT)
+      } else if (offer.kind === 'early_delivery' && offer.aircraftType) {
         const orderId = airline.nextId++
         airline.orders.push({ id: orderId, type: offer.aircraftType, quartersLeft: 1, leased: false, ...((state.rulesVersion ?? 1) >= 7 ? { early: true as const } : {}) })
         events.push({ type: 'aircraft_ordered', airline: airlineIdx, orderId, aircraftType: offer.aircraftType, price: offer.costK })
@@ -550,6 +563,7 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       if ((state.rulesVersion ?? 1) >= 2 && airlineIdx !== (offer.airline ?? 0)) return reject(airlineIdx, command, 'this offer belongs to another airline')
       state.world.offers = state.world.offers.filter((o) => o.id !== offer.id)
       // Refusing the ballot IS the strike: it starts with the quarter flown next.
+      if (offer.kind === 'pact') shiftStanding(state.airlines[offer.rival!]!, airlineIdx, -STANDING_DECLINE)
       if (offer.kind === 'hub_strike') airline.deals = [...(airline.deals ?? []), strikeDeal(offer, state.turn)]
       return { events: [{ type: 'offer_declined', offerId: offer.id }] }
     }
@@ -666,6 +680,31 @@ export function applyPlanningCommand(state: GameState, airlineIdx: number, comma
       return { events: [funded] }
     }
 
+    // Rules 9: the airline across the table.
+    case 'propose_pact': {
+      if (!isPact(command.pact)) return reject(airlineIdx, command, 'unknown agreement')
+      const quote = pactQuote(state, airlineIdx, command.rival, command.pact)
+      if (!quote.ok) return reject(airlineIdx, command, quote.reason!)
+      return { events: [signPact(state, airlineIdx, command.rival, command.pact, quote.priceK)] }
+    }
+    case 'end_pact': {
+      if (!activePact(state, airlineIdx, command.rival, command.pact)) return reject(airlineIdx, command, 'no such agreement')
+      return { events: [breakPact(state, airlineIdx, command.rival, command.pact)] }
+    }
+    case 'buy_slots': {
+      if (!isCity(command.city)) return reject(airlineIdx, command, 'unknown city')
+      const sale = slotSale(state, airlineIdx, command.rival, command.city)
+      if (!sale.ok) return reject(airlineIdx, command, sale.reason!)
+      const seller = state.airlines[command.rival]!
+      airline.cash -= sale.priceK
+      seller.cash += sale.priceK
+      seller.slots[command.city] = seller.slots[command.city]! - sale.slots
+      if (seller.slots[command.city] === 0) delete seller.slots[command.city]
+      airline.slots[command.city] = (airline.slots[command.city] ?? 0) + sale.slots
+      shiftStanding(seller, airlineIdx, STANDING_SLOTS)
+      return { events: [{ type: 'slots_bought', airline: airlineIdx, rival: seller.id, city: command.city, slots: sale.slots, priceK: sale.priceK }] }
+    }
+
     // Rules 8: build something that is neither an aircraft nor a route.
     case 'start_project': {
       if ((state.rulesVersion ?? 1) < 8) return reject(airlineIdx, command, 'company projects require rules 8')
@@ -777,4 +816,10 @@ export function airlineOf(state: GameState, idx: number): Airline {
   const a = state.airlines[idx]
   if (!a) throw new Error(`no airline ${idx}`)
   return a
+}
+
+// Rules 9: every rival flying this pair notices you arrive, or leave.
+function regard(state: GameState, airline: Airline, from: string, to: string, by: number): void {
+  if ((state.rulesVersion ?? 1) < 9 || airline.controller !== 'player') return
+  for (const rival of state.airlines) if (rival.controller === 'rival' && !rival.bankrupt && rival.routes.some((r) => r.from === from && r.to === to)) shiftStanding(rival, airline.id, by)
 }

@@ -8,6 +8,7 @@ import { recurringFinancials } from './accounting'
 import { resolveMarket } from './market'
 import { getAircraftType } from '../data/aircraft'
 import { getProject, type ProjectId } from '../data/projects'
+import type { PactKind } from '../data/pacts'
 import { projectStage } from './projects'
 import { LEASE_BP_PER_QUARTER } from '../data/constants'
 import { currentLoanRateBp, resaleValue } from './queries'
@@ -68,6 +69,12 @@ export function forecastProject(previous: GameState, seat: number, id: ProjectId
   const built = { ...airline.projects?.built, [id]: projectStage(airline, id) + 1 }
   if (built[id]! > getProject(id).stages.length) return evaluateQuarter(previous, seat).profit
   return evaluateQuarter({ ...previous, airlines: previous.airlines.map((a) => a === airline ? { ...a, projects: { ...a.projects, built } } : a) }, seat).profit
+}
+
+// The quarter as it would have gone with one more agreement in force.
+export function forecastPact(previous: GameState, seat: number, rival: number, kind: PactKind): number {
+  const pact = { kind, seat, rival, fromTurn: previous.turn, untilTurn: previous.turn + 1 }
+  return evaluateQuarter({ ...previous, world: { ...previous.world, pacts: [...(previous.world.pacts ?? []), pact] } }, seat).profit
 }
 
 const localRouteCommand = (c: Command) => ['set_fare', 'set_service', 'set_frequency', 'open_route', 'close_route'].includes(c.type)

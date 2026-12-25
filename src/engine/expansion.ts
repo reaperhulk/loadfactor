@@ -6,6 +6,7 @@ import { baseFare, estimateAircraftQuarterCost, pairWeeklyDemand, seasonalBp } f
 import { cabinSeats, isGrounded, networkCities, roundTripsPerWeek, slotsFree } from './queries'
 import { nextExpansion, slotsRemaining } from './slots'
 import { createForecastPlanner } from './forecast'
+import { barredBy } from './pacts'
 import type { Command, GameState } from './types'
 
 export interface ExpansionOption {
@@ -34,7 +35,7 @@ export function expansionOptions(state: GameState, seat: number) {
   // shortlist six feasible markets before any full-network comparison.
   for (const from of network) for (const city of CITIES) {
     const to = city.id, key = pairKey(from, to)
-    if (from === to || served.has(key) || seen.has(key)) continue
+    if (from === to || served.has(key) || seen.has(key) || barredBy(state, seat, from, to)) continue
     seen.add(key)
     const km = distanceKm(from, to)
     if (km < MIN_ROUTE_KM) continue

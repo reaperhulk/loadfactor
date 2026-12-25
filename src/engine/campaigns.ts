@@ -5,6 +5,8 @@ import { fnv1a } from './rng'
 import { cashBufferFor } from './policy'
 import { netWorth, networkCities, slotsFree, yearOf } from './queries'
 import { slotsRemaining } from './slots'
+import { offerMoney } from './offers'
+import { peaceBetween } from './pacts'
 import type { GameState, RivalCampaign } from './types'
 
 // Rules 5: a raid takes the initiative. The rival picks the leader's most
@@ -16,7 +18,7 @@ export function raidTarget(state: GameState, seat: number): { pair: string; from
   if (airline.cash < Math.floor(cashBufferFor(airline) * RAID_CASH_BUFFER_MULT_BP / 10000)) return null
   let leader = null as GameState['airlines'][number] | null
   for (const other of state.airlines) {
-    if (other.id === seat || other.bankrupt) continue
+    if (other.id === seat || other.bankrupt || peaceBetween(state, seat, other.id)) continue
     if (leader === null || netWorth(other) > netWorth(leader)) leader = other
   }
   if (!leader || netWorth(leader) <= netWorth(airline)) return null
@@ -49,7 +51,7 @@ export function raidTarget(state: GameState, seat: number): { pair: string; from
   if (!pick) return null
   const { route, missing } = pick
   return { pair: pairKey(route.from, route.to), from: route.from, to: route.to, target: leader.id, city: missing ?? route.from,
-    evidence: `${leader.name} earned $${pick.profit.toLocaleString('en-US')}k on ${route.from}–${route.to} last quarter with ${route.lastPax.toLocaleString('en-US')} boardings.` }
+    evidence: `${leader.name} earned ${(state.rulesVersion ?? 1) >= 9 ? offerMoney(state, pick.profit) : `$${pick.profit.toLocaleString('en-US')}k`} on ${route.from}–${route.to} last quarter with ${route.lastPax.toLocaleString('en-US')} boardings.` }
 }
 
 // All evidence comes from public cash, flown routes and completed quarters.
@@ -61,9 +63,11 @@ export function chooseCampaign(state: GameState, seat: number): RivalCampaign {
   if (airline.cash < cashBufferFor(airline) || losses) return { ...clock, kind:'recover', city:airline.hq,
     evidence: losses ? 'Two consecutive quarters of losses.' : 'Cash is below the operating buffer.',
     response:'Pause new aircraft and slot expansion; protect the remaining network and reduce marketing.' }
+  // Rules 9 writes numbers the way the rest of the game does.
+  const count = (n: number) => (state.rulesVersion ?? 1) >= 9 ? n.toLocaleString('en-US') : `${n}`
   const contested = airline.routes.map(route => {
     let rivalPax=0
-    for (const other of state.airlines) if (other.id !== seat && !other.bankrupt)
+    for (const other of state.airlines) if (other.id !== seat && !other.bankrupt && !peaceBetween(state, seat, other.id))
       for (const theirs of other.routes) if(pairKey(theirs.from,theirs.to) === pairKey(route.from,route.to)) rivalPax+=theirs.lastPax
     return { route, rivalPax, gap:rivalPax-route.lastPax }
   }).filter(r=>r.rivalPax>0).sort((a,b)=>b.gap-a.gap || a.route.id-b.route.id)
@@ -75,7 +79,7 @@ export function chooseCampaign(state: GameState, seat: number): RivalCampaign {
     // route the rival flies at the city.
     const pair = (state.rulesVersion ?? 1) >= 6 && kind === 'price' ? { pair: pairKey(fight.route.from, fight.route.to) } : {}
     return { ...clock, kind, city:fight.route.from, ...pair,
-      evidence:`${fight.route.from}–${fight.route.to}: ${fight.route.lastPax} boardings versus competitors' ${fight.rivalPax}${retreat ? '; route lost money' : ''}.`,
+      evidence:`${fight.route.from}–${fight.route.to}: ${count(fight.route.lastPax)} boardings versus competitors' ${count(fight.rivalPax)}${retreat ? '; route lost money' : ''}.`,
       response:retreat ? 'Protect the core with marketing; avoid a deeper price war.' : kind==='premium' ? 'Compete through full service at this city.' : 'Offer discount fares at this city.' }
   }
   const recentFailures=airline.routes.filter(r=>r.history.length>=4 && r.lastRevenue<r.lastCost).length

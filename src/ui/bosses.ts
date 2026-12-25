@@ -12,7 +12,7 @@ import type { RivalCampaign } from '../engine/types'
 import { objectiveScoreAt } from '../engine/queries'
 import { fnv1a } from '../engine/rng'
 
-export type Mood = 'calm' | 'smug' | 'cross'
+export type Mood = 'calm' | 'smug' | 'cross' | 'warm'
 
 export interface Look {
   skin: string
@@ -105,7 +105,7 @@ export function bossOf(state: Pick<GameState, 'seed'>, airline: Pick<Airline, 'n
 
 export interface BossWord { airline: number; text: string; mood: Mood }
 
-type Topic = 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built'
+export type Topic = 'agreed' | 'betrayed' | 'sold' | 'caught' | 'asking' | 'raid' | 'moved_in' | 'price' | 'invaded' | 'overtook' | 'overtaken' | 'restructured' | 'entered' | 'bought' | 'recover' | 'built'
 
 const LINES: Record<Topic, Record<string, readonly string[]>> = {
   raid: {
@@ -168,6 +168,36 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     premium: ['Our {pair} opened this morning. There was a string quartet.'],
     fortress: ['Our {pair} is finished. One more reason not to try us at home.'],
   },
+  agreed: {
+    balanced: ['Good. I will have it typed up before you change your mind.', 'Agreed. It is a pleasure when the sums work for both of us.'],
+    price_war: ['Done. Do not tell my drivers I was reasonable.', 'You have a deal. I am as surprised as you are.'],
+    premium: ['Agreed. I shall have someone send flowers.', 'Splendid. We must do this over dinner next time.'],
+    fortress: ['Very well. The gate is open, for you.', 'Agreed. My word is as good as my walls.'],
+  },
+  betrayed: {
+    balanced: ['I see. I will remember this, and so will my board.'],
+    price_war: ['Ha! And they call me ruthless. You will pay for that one.'],
+    premium: ['How very disappointing. Do not call again for a while.'],
+    fortress: ['You gave your word. We do not forget that here.'],
+  },
+  sold: {
+    balanced: ['They are yours from today. We were not using them well.'],
+    price_war: ['Sold. That is a lot of cheap seats you just paid for.'],
+    premium: ['Take them, with our compliments. And your cheque, naturally.'],
+    fortress: ['A long way from home, those. You are welcome to them.'],
+  },
+  caught: {
+    balanced: ['My lawyers advise me never to have met you.'],
+    price_war: ['Who kept the minutes? Who keeps MINUTES?'],
+    premium: ['We shall say it was a wine tasting. Are you writing this down? Do not write this down.'],
+    fortress: ['I told you to talk outside. Walls I trust. Yours have ears.'],
+  },
+  asking: {
+    balanced: ['I have a proposal, and the arithmetic to go with it.', 'Hear me out. This is good for both of us.'],
+    price_war: ['Do not laugh. I am here to make peace, or something like it.', 'You and me, five minutes, no lawyers.'],
+    premium: ['I thought we might come to a civilised arrangement.', 'I was just saying what a shame it is that we never talk.'],
+    fortress: ['I do not often leave home. Let us make it worth the trip.', 'You have been a decent neighbour. Let us put it in writing.'],
+  },
   recover: {
     balanced: ['We are tightening belts. It will not last.'],
     price_war: ['Fine. Perhaps some of those fares were a little low.'],
@@ -175,7 +205,7 @@ const LINES: Record<Topic, Record<string, readonly string[]>> = {
     fortress: ['Drawbridge up. We will wait this out.'],
   },
 }
-const MOODS: Record<Topic, Mood> = { raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug' }
+const MOODS: Record<Topic, Mood> = { agreed: 'warm', betrayed: 'cross', sold: 'calm', caught: 'cross', asking: 'calm', raid: 'smug', moved_in: 'smug', price: 'cross', invaded: 'cross', overtook: 'smug', overtaken: 'cross', restructured: 'cross', entered: 'calm', bought: 'cross', recover: 'cross', built: 'smug' }
 
 export function bossLine(state: Pick<GameState, 'seed' | 'turn'>, airline: Pick<Airline, 'id' | 'name' | 'personality'>, topic: Topic, pair = ''): BossWord {
   const lines = LINES[topic][airline.personality] ?? LINES[topic]['balanced']!
@@ -196,6 +226,10 @@ export function wordOfTheQuarter(state: GameState, events: readonly GameEvent[],
   }
   for (const e of events) if (e.type === 'rival_acquired' && e.airline === seat) {
     const word = say(e.target, 'bought')
+    if (word) return word
+  }
+  for (const e of events) if (e.type === 'cartel_fined' && e.airline === seat) {
+    const word = say(e.rival, 'caught')
     if (word) return word
   }
   for (const e of events) if (e.type === 'route_opened' && mine.has(pairKey(e.from, e.to))) {
@@ -240,6 +274,33 @@ export function wordOfTheQuarter(state: GameState, events: readonly GameEvent[],
     if (word) return word
   }
   return null
+}
+
+// How they pick up the phone, by how they feel about you.
+const HELLOS: Record<'cold' | 'polite' | 'warm', Record<string, readonly string[]>> = {
+  cold: {
+    balanced: ['You have two minutes. The meeting is about you.'],
+    price_war: ['Calling to surrender? No? Then be quick.'],
+    premium: ['Ah. You. I had hoped it was the florist.'],
+    fortress: ['We have nothing to discuss while you are on our routes.'],
+  },
+  polite: {
+    balanced: ['Good morning. What can we do for each other?', 'I have your numbers in front of me. Go on.'],
+    price_war: ['Talk fast, long distance is expensive.', 'You again. What is it going to cost me?'],
+    premium: ['How good of you to call. Tea is on its way.', 'I can give you until the soup.'],
+    fortress: ['This is unusual. Speak plainly and we will get along.', 'You found our number. That took some doing.'],
+  },
+  warm: {
+    balanced: ['Always glad when it is you. What are we building today?'],
+    price_war: ['My favourite competitor! What do you need?'],
+    premium: ['I was hoping you would ring. How is the family?'],
+    fortress: ['For you, the door is open. What is on your mind?'],
+  },
+}
+export function callLine(state: Pick<GameState, 'seed' | 'turn'>, airline: Airline, seat: number): BossWord {
+  const standing = airline.standing?.[seat] ?? 0, key = standing < -8 ? 'cold' : standing < 25 ? 'polite' : 'warm'
+  const lines = HELLOS[key]
+  return { airline: airline.id, text: pick(lines[airline.personality] ?? lines['balanced']!, fnv1a(`${state.seed}|call|${state.turn}|${airline.name}`)), mood: key === 'cold' ? 'cross' : key === 'warm' ? 'warm' : 'calm' }
 }
 
 // The last word of a career, from the best of the rivals: gracious or not.

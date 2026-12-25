@@ -44,6 +44,7 @@ import { isGrounded, netWorth, objectiveQualified, objectiveBeats, objectiveMet,
 import { eventOffers, expireOffersAndDeals, maybeOfferDeal } from './offers'
 import { deriveFootholds } from './newGame'
 import { openProjects } from './projects'
+import { resolvePacts, rivalProposals } from './pacts'
 import { runRivalTurn } from './rivals'
 import type { Airline, EngineResult, GameEvent, GameState, OwnedAircraft } from './types'
 import { updateWorld } from './worldEvents'
@@ -75,6 +76,7 @@ function liquidate(airline: Airline): void {
   airline.loans = []
   airline.slots = {}
   delete airline.projects
+  delete airline.standing
   airline.cash = 0
 }
 
@@ -490,6 +492,8 @@ function resolveQuarter(prev: GameState, outlook: boolean): EngineResult {
   expireOffersAndDeals(state, events)
   if (!outlook) maybeOfferDeal(state, events)
   if (!outlook) eventOffers(state, events)
+  resolvePacts(state, events, outlook)
+  if (!outlook) rivalProposals(state, events)
 
   // 11. New entrants: an empty seat draws fresh capital on a fixed cadence, so
   // the map never becomes a one-airline world. Capped at the scenario's

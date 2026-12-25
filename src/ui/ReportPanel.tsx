@@ -46,6 +46,10 @@ function describeEvent(state: GameState, e: GameEvent): string | null {
       return `${name(e.airline)} paid ${money(e.cost)} to open ${e.slots} slots at ${e.city} next quarter`
     case 'project_started':
       return e.airline === viewSeat() ? `Work began on the ${getProject(e.project).stages[e.stage - 1]!.name} (${money(e.cost)})` : null
+    case 'pact_ended':
+      return e.airline !== viewSeat() ? null : e.how === 'gone' ? `Your agreement with ${name(e.rival)} ended with the airline` : e.how === 'expired' ? `Your ${e.pact === 'fares' ? 'understanding on fares' : e.pact} with ${name(e.rival)} ran its course` : null
+    case 'cartel_fined':
+      return e.airline === viewSeat() ? `Investigators found your understanding with ${name(e.rival)}: fined ${money(e.fineK)}` : null
     case 'project_opened':
       return `${name(e.airline)} opened its ${getProject(e.project).stages[e.stage - 1]!.name}`
     case 'airlift_flown':

@@ -22,6 +22,7 @@ export function checkInvariants(state: GameState): void {
     if (airline.operationsPolicy) {
       assertInv([0,500,1000,1500].includes(airline.operationsPolicy.reserveBp) && typeof airline.operationsPolicy.recovery === 'boolean', 'valid operations policy')
     }
+    if (airline.standing) assertInv(airline.controller === 'rival' && airline.standing.every((n) => Number.isInteger(n) && n >= -100 && n <= 100), 'standing in range')
     if (airline.projects) {
       for (const [id, stage] of Object.entries(airline.projects.built)) assertInv(isProject(id) && Number.isInteger(stage) && stage >= 1 && stage <= getProject(id).stages.length, 'project stage in range')
       const b = airline.projects.building

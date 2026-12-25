@@ -9,7 +9,7 @@ through fuel shocks, recessions and changing aviation eras.
 The simulation is deterministic and runs without a browser. A career records its
 scenario, seed, rules/content versions and commands. Saves, replays, multiplayer
 turn links, bot playtesting and golden tests all use that same record. Existing
-unversioned careers keep their original rules; new careers use rules 8. Rules 1 to 7 retain their original deterministic behavior. Rules-2 solo careers can opt into improved operations in Fleet policy.
+unversioned careers keep their original rules; new careers use rules 9. Rules 1 to 8 retain their original deterministic behavior. Rules-2 solo careers can opt into improved operations in Fleet policy.
 
 ## Playing
 
@@ -95,6 +95,9 @@ npm run dev     # http://localhost:5173
   and loses the business and leisure travellers who notice; a premium fit wins
   them and, under rules 7, their fares. Dense pays on budget routes, premium on
   business routes.
+- **Talk to your rivals.** Every rival boss has an opinion of you. Call one to
+  agree a truce, a codeshare or a risky understanding on fares, or to buy
+  airport slots it does not use. Break your word and they remember.
 - **Build the company.** Six projects of three stages each (an engineering
   base, a crew academy, a home terminal, a cargo division, a reservations
   computer, a flyers' club) turn idle cash into lower bills, more travellers or
@@ -202,8 +205,9 @@ npx vite-node tools/profile-decisions.ts
 npx vite-node tools/balance-report.ts experiment 6 /tmp/balance.json
 ```
 
-The rules-8 release matrix is in
-[fixtures/balance-v8-report.json](fixtures/balance-v8-report.json) (earlier:
+The rules-9 release matrix is in
+[fixtures/balance-v9-report.json](fixtures/balance-v9-report.json) (earlier:
+[rules 8](fixtures/balance-v8-report.json),
 [rules 7](fixtures/balance-v7-report.json),
 [rules 6](fixtures/balance-v6-report.json)): nine
 scenarios, four held-out seeds and six policies. Independent CI seeds guard

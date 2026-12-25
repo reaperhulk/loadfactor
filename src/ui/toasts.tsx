@@ -174,6 +174,18 @@ export function toastsFor(events: GameEvent[], state?: GameState, celebrated?: R
       case 'project_opened':
         if (e.airline === viewSeat()) out.push({ kind: 'victory', icon: '🎀', text: `${getProject(e.project).stages[e.stage - 1]!.name} is open` })
         break
+      case 'pact_signed':
+        if (e.airline === viewSeat()) out.push({ kind: 'victory', icon: '🤝', text: `${e.pact === 'truce' ? 'Truce' : e.pact === 'codeshare' ? 'Codeshare' : 'Understanding'} with ${state?.airlines[e.rival]?.name ?? 'a rival'}` })
+        break
+      case 'pact_ended':
+        if (e.airline === viewSeat() && e.how === 'expired') out.push({ kind: 'event', icon: '🤝', text: `Your ${e.pact === 'fares' ? 'understanding' : e.pact} with ${state?.airlines[e.rival]?.name ?? 'a rival'} has run its course` })
+        break
+      case 'cartel_fined':
+        if (e.airline === viewSeat()) out.push({ kind: 'error', icon: '⚖️', text: `Price fixing discovered: fined ${money(e.fineK)}` })
+        break
+      case 'slots_bought':
+        if (e.airline === viewSeat()) out.push({ kind: 'slots', icon: '🛬', text: `${e.slots} slots at ${e.city} bought for ${money(e.priceK)}` })
+        break
       case 'airlift_flown':
         if (e.airline === viewSeat()) out.push({ kind: 'event', icon: '🛩️', text: `Airlift from ${e.city}: ${e.trips} round trips flown for the government` })
         break

@@ -1,0 +1,30 @@
+/* Calls to rival bosses: standing, agreements and slot sales. */
+.standing { display: grid; grid-template-columns: auto minmax(70px, 1fr) auto; align-items: center; gap: 10px; margin: 10px 0; font-size: .82rem; }
+.standing > span:first-child { color: var(--dim); }
+.standing-track { position: relative; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--neg), var(--rule) 45% 55%, var(--pos)); }
+.standing-track i { position: absolute; top: -4px; width: 14px; height: 14px; margin-left: -7px; border: 3px solid var(--panel); border-radius: 50%; background: var(--ink); transition: left .5s; }
+.standing small { font-weight: 400; color: var(--dim); }
+.game-shell .standing-why { margin: 0 0 14px; font-size: .8rem; }
+.agreements { display: flex; flex-wrap: wrap; gap: 6px; }
+.agreements span { padding: 3px 9px; border: 1px solid var(--pos); border-radius: 12px; color: var(--pos); font-size: .76rem; }
+.game-shell .diplomacy.review-layout { width: min(620px, calc(100vw - 28px)); }
+.call-head { display: flex; align-items: center; gap: 18px; }
+.call-head blockquote { margin: 0 0 6px; font: italic 1.2rem/1.4 Georgia, 'Times New Roman', serif; }
+.call-head small { color: var(--dim); }
+.deal-list, .slot-sales ul { margin: 0; padding: 0; list-style: none; }
+.deal-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 18px; padding: 13px 0; border-top: 1px solid var(--rule); }
+.deal-list h3 { margin: 0 0 3px; font-size: .98rem; }
+.deal-list h3 span { font-size: .8rem; font-weight: 400; }
+.game-shell .deal-list p { margin: 0; color: var(--dim); font-size: .84rem; line-height: 1.45; }
+.game-shell .deal-list .deal-worth { margin-top: 4px; }
+.deal-no { max-width: 150px; text-align: right; font-size: .8rem; line-height: 1.35; }
+.slot-sales { padding: 13px 0; border-top: 1px solid var(--rule); }
+.slot-sales summary { cursor: pointer; font-weight: 600; } .slot-sales summary span { margin-left: 6px; font-weight: 400; font-size: .84rem; }
+.slot-sales li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 5px 0; }
+.offer-from { display: flex; align-items: center; gap: 12px; }
+.offer-from h2 { margin: 0; } .offer-from blockquote { margin: 3px 0 0; font: italic .95rem/1.35 Georgia, 'Times New Roman', serif; }
+@media (prefers-reduced-motion: reduce) { .standing-track i { transition: none; } }
+@media (max-width: 520px) {
+  .call-head { gap: 12px; } .call-head .boss-portrait { width: 76px; height: 76px; } .call-head blockquote { font-size: 1.02rem; }
+  .deal-list li { grid-template-columns: 1fr; } .deal-list li > button { justify-self: stretch; } .deal-no { max-width: none; text-align: left; }
+}

@@ -2,7 +2,7 @@ import { memo, useId } from 'react'
 import type { Look, Mood } from './bosses'
 
 // A boss in flat poster shapes, like the aircraft and skyline art: one face,
-// eight hairstyles, three moods. `ring` is the airline's map color.
+// eight hairstyles, four moods. `ring` is the airline's map color.
 const HAIR_BACK: Record<number, string> = {
   5: 'M25 40C22 14 74 12 73 42L77 70C70 76 62 74 62 60H36C36 74 28 76 21 70Z', // long
   6: 'M26 44C24 15 74 15 72 44C78 50 74 60 67 56H31C24 60 20 50 26 44Z', // bob
@@ -24,8 +24,8 @@ export const BossPortrait = memo(function BossPortrait({ look, ring, mood = 'cal
 }) {
   const id = useId()
   const dark = '#00000030'
-  const brow = mood === 'cross' ? ['M35 39L45 42', 'M63 39L53 42'] : mood === 'smug' ? ['M35 40Q40 37 45 39', 'M53 38Q58 34 63 37'] : ['M35 39Q40 36 45 38', 'M53 38Q58 36 63 39']
-  const mouth = mood === 'cross' ? 'M42 62Q49 58 56 62' : mood === 'smug' ? 'M41 60Q50 65 58 57' : 'M42 60Q49 64 56 60'
+  const brow = mood === 'cross' ? ['M35 39L45 42', 'M63 39L53 42'] : mood === 'smug' ? ['M35 40Q40 37 45 39', 'M53 38Q58 34 63 37'] : mood === 'warm' ? ['M35 38Q40 34 45 37', 'M53 37Q58 34 63 38'] : ['M35 39Q40 36 45 38', 'M53 38Q58 36 63 39']
+  const mouth = mood === 'cross' ? 'M42 62Q49 58 56 62' : mood === 'smug' ? 'M41 60Q50 65 58 57' : mood === 'warm' ? 'M40 58Q49 69 58 58' : 'M42 60Q49 64 56 60'
   return (
     <svg className="boss-portrait" width={size} height={size} viewBox="0 0 98 98" role={label ? 'img' : undefined} aria-label={label} aria-hidden={label ? undefined : true} focusable="false">
       <defs><clipPath id={`${id}-c`}><circle cx="49" cy="49" r="45" /></clipPath></defs>

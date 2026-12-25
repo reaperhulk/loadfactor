@@ -7,6 +7,7 @@ import { getScenario } from '../data/scenarios'
 import { fareFor, inflationBp, pairWeeklyDemand, routeSpoolBp, segmentServiceYieldBp, serviceYieldBp, type RouteAcc } from './market'
 import { reputationAppealBp } from './queries'
 import { projectDemandBp } from './projects'
+import { codeshareDemandBp, pactYieldBp } from './pacts'
 import { dealAppealBp, promotionDemandBp } from './offers'
 import type { GameState } from './types'
 
@@ -79,7 +80,10 @@ export function resolveItineraries(state: GameState, legs: RouteAcc[], periodWee
   // the product earns on board (upgrades, fewer discounted seats), so it
   // bills revenue only.
   const ticket=(leg:RouteAcc)=>fareFor(leg.km,leg.route.fareLevel)
+  const v9 = (state.rulesVersion ?? 1) >= 9
   const legFare=(leg:RouteAcc)=>Math.floor(ticket(leg)*serviceYieldBp(state,leg.route.serviceLevel)/10000)
+  // Rules 9: an understanding on fares pays on the pairs both parties fly.
+  const understood=new Map(v9 && state.world.pacts?.length ? legs.map(leg=>[leg,pactYieldBp(state,leg.airlineIdx,leg.route.from,leg.route.to)] as const).filter(([,bp])=>bp!==10000) : [])
   const fares=legs.map(leg=>Math.floor(ticket(leg)*leg.yieldBp/10000))
   const v6 = (state.rulesVersion ?? 1) >= 6
   const v7 = (state.rulesVersion ?? 1) >= 7
@@ -102,7 +106,9 @@ export function resolveItineraries(state: GameState, legs: RouteAcc[], periodWee
     }
     if(!choices.length) continue
     const journeys = trace ? Array<number>(choices.length).fill(0) : undefined
-    const drawBp = v8 ? projectDemandBp(state, choices.map(it => it.airline), from, to) : 10000
+    const sellers = choices.map(it => it.airline)
+    const ownBp = v8 ? projectDemandBp(state, sellers, from, to) : 10000
+    const drawBp = v9 ? Math.floor(ownBp * codeshareDemandBp(state, sellers, from, to) / 10000) : ownBp
     const demand = Math.floor(Math.floor(pairWeeklyDemand(state, from, to) * promotionDemandBp(state, from, to) / 10000) * drawBp / 10000) * periodWeeks
     const directFare = fareFor(directKm, 0)
     // Segment-independent attributes are evaluated once per itinerary.
@@ -192,7 +198,8 @@ export function resolveItineraries(state: GameState, legs: RouteAcc[], periodWee
           if (journeys) journeys[i]! += take
           if (it.legs.length === 2) { segmentConnections += take; connecting += take }
           for (const leg of it.legs) {
-            const fare = v7 ? Math.floor(ticket(leg) * segmentServiceYieldBp(state, segment, leg.route.serviceLevel) / 10000) : legFare(leg)
+            const listed = v7 ? Math.floor(ticket(leg) * segmentServiceYieldBp(state, segment, leg.route.serviceLevel) / 10000) : legFare(leg)
+            const fare = understood.size ? Math.floor(listed * (understood.get(leg) ?? 10000) / 10000) : listed
             // Rules 7: the cabin's yield as this segment values it.
             const cabinYieldBp = leg.cabinYield ? leg.cabinYield[segment] : leg.yieldBp
             const revenue = Math.floor(take * fare * cabinYieldBp / 10000 * (it.legs.length === 2 ? CONNECT_FARE_DISCOUNT_BP / 10000 : 1))

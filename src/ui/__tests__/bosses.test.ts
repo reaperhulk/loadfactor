@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { applyCommand, newGame, type GameEvent } from '../../engine'
 import { botCommands } from '../../harness/bots'
-import { bossOf, standingWord, wordOfTheQuarter } from '../bosses'
+import { bossLine, bossOf, callLine, standingWord, wordOfTheQuarter } from '../bosses'
 
 describe('rival bosses', () => {
   const state = newGame('jet_age', 'bosses')
@@ -33,6 +33,16 @@ describe('rival bosses', () => {
     expect(standingWord(s, s.airlines[2]!, 0)?.text).toContain('JFK–MIA')
     s.turn = 9
     expect(wordOfTheQuarter(s, report, 0)).toBeNull()
+  })
+
+  it('picks up the phone in the mood its standing deserves, and answers every topic', () => {
+    const s = structuredClone(state)
+    for (const rival of s.airlines.slice(1)) {
+      const mood = (standing: number) => { rival.standing = [standing]; return callLine(s, rival, 0).mood }
+      expect([mood(-40), mood(0), mood(40)]).toEqual(['cross', 'calm', 'warm'])
+      for (const topic of ['agreed', 'betrayed', 'sold', 'caught', 'asking'] as const) expect(bossLine(s, rival, topic).text).not.toMatch(/[{}]/)
+    }
+    expect(wordOfTheQuarter(s, [{ type: 'cartel_fined', airline: 0, rival: 2, fineK: 5 }], 0)).toMatchObject({ airline: 2, mood: 'cross' })
   })
 
   it('never calls every quarter, never leaves a template hole, and never throws over a career', () => {

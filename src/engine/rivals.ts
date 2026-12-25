@@ -30,6 +30,7 @@ import {
   yieldCommands,
   type PolicyDials,
 } from './policy'
+import { barredBy } from './pacts'
 import { chanceBp } from './rng'
 import { getAircraftType, typesOnSale } from '../data/aircraft'
 import { distanceKm, pairKey } from '../data/cities'
@@ -261,7 +262,7 @@ function raidCommands(state: GameState, idx: number, personality: Personality, c
   if (!campaign.pair) return []
   const [from, to] = campaign.pair.split('-') as [string, string]
   if (airline.routes.some((r) => pairKey(r.from, r.to) === campaign.pair)) return []
-  if (slotsFree(airline, from) < 1 || slotsFree(airline, to) < 1) return []
+  if (slotsFree(airline, from) < 1 || slotsFree(airline, to) < 1 || barredBy(state, idx, from, to)) return []
   const km = distanceKm(from, to)
   const fareLevel = personality.fareLevel === 1 ? 0 : Math.max(-2, personality.fareLevel - 1)
   const launch = airline.fleet.find((ac) => ac.routeId === null && !(airline.operationsPolicy && ac.reserve) && getAircraftType(ac.type).rangeKm >= km)

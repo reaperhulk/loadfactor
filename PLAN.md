@@ -1119,3 +1119,34 @@ budget 3, and final net worth rose by a fifth to two fifths for the whole
 field. The full matrix is `fixtures/balance-v8-report.json`.
 
 Tests: `rulesV8.test.ts`; `e2e/projects.spec.ts` covers the page.
+
+### Rules 9: agreements with rivals (December 2026)
+
+Rules 8 is frozen (`fixtures/legacy-v8-goldens.json`), and new careers use
+rules 9. Until now a rival could only be fought or bought. Rules 9 lets the
+player, and the bots, talk to them.
+
+- Every rival has a standing toward each seat, from -100 to 100
+  (`Airline.standing`). Shared pairs lower it to a floor set by how many there
+  are; keeping apart raises it to 20 and no more; opening on its pair,
+  leaving one, answering its proposals and keeping an agreement move it too.
+- Three agreements (`src/data/pacts.ts`), each asking a standing that depends
+  on temperament: a truce, a codeshare (more travellers for both on pairs
+  touching a shared city, and a truce) and an understanding on fares (9% more
+  revenue on shared pairs, with a 12% chance a quarter of a fine). Money can
+  cover the last 20 points of standing.
+- A truce binds both sides: `open_route` rejects, and rival planning skips,
+  pairs the partner already flies. An existing raid is called off.
+- Rivals sell slots they do not use, at three times the authority's fee,
+  without the wait.
+- Rivals propose agreements themselves, through the ordinary offers inbox.
+- The page shows the forecast difference an agreement would make
+  (`forecastPact`), with the same model that resolves the quarter.
+- Not changed: rivals do not sign with one another, and nobody shares cash or
+  aircraft.
+
+**Balance.** Over 216 careers the result is the same as rules 8 within one or
+two wins per policy. Agreements change who you fight, not how much the game
+pays. The full matrix is `fixtures/balance-v9-report.json`.
+
+Tests: `rulesV9.test.ts`; `e2e/pacts.spec.ts` covers the call.

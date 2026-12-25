@@ -9,6 +9,7 @@
 // Every function is pure: (state, airlineIdx, dials) → Command[] computed
 // against the given snapshot. Callers decide when to apply and in what order.
 
+import { barredBy, pactQuote } from './pacts'
 import { PROJECTS, type ProjectId } from '../data/projects'
 import { projectBlocked, projectCost, projectStage, projectWorth } from './projects'
 import { getAircraftType, typesOnSale } from '../data/aircraft'
@@ -464,6 +465,7 @@ export function bestUnservedPair(
       const a = cities[i]!
       const b = cities[j]!
       if (served.has(pairKey(a, b))) continue
+      if (barredBy(state, idx, a, b)) continue
       if (!network.has(a) && !network.has(b)) continue // routes must touch the network
       if (slotsFree(airline, a) < 1 || slotsFree(airline, b) < 1) continue
       const km = distanceKm(a, b)
@@ -718,6 +720,23 @@ export function projectCommands(state: GameState, idx: number, bufferMult = 2): 
   return best === null ? [] : [{ type: 'start_project', project: best }]
 }
 const PROJECT_MAX_PAYBACK = 24
+
+// Rules 9: sell seats with any rival willing to, when the price of the
+// conversation is small change.
+export function pactCommands(state: GameState, idx: number): Command[] {
+  if ((state.rulesVersion ?? 1) < 9) return []
+  const airline = state.airlines[idx]!
+  let spare = Math.floor((airline.cash - cashBufferFor(airline)) / 10)
+  const commands: Command[] = []
+  for (const rival of state.airlines) {
+    if (rival.controller !== 'rival' || rival.bankrupt) continue
+    const quote = pactQuote(state, idx, rival.id, 'codeshare')
+    if (!quote.ok || (quote.priceK > 0 && quote.priceK > spare)) continue
+    spare -= quote.priceK
+    commands.push({ type: 'propose_pact', rival: rival.id, pact: 'codeshare' })
+  }
+  return commands
+}
 
 // Rent discipline: hand back capacity that is not carrying anything. Slots
 // bill every quarter, so a position at a city no route touches is a standing

@@ -42,6 +42,7 @@ import {
   HEDGE_PREMIUM_BP_OF_FUEL_V6,
 } from '../data/constants'
 
+import { STANDING_BREAK, SWEETENER_MAX } from '../data/pacts'
 import { PROJECTS } from '../data/projects'
 import { LENS_COLORS, LENS_DASH, LENS_LABELS, type LensBucket, type MapLens } from './mapStyle'
 
@@ -63,6 +64,20 @@ export function ProjectsLegend() {
         You pay for a stage up front, it opens a few quarters later, and it works for the rest of the
         career. The builders take one job at a time, so order matters: savings pay best on a big fleet,
         and nothing pays back if the career ends first. Rivals build too.
+      </p>
+    </details>
+  )
+}
+
+export function PactsLegend() {
+  return (
+    <details className="game-legend" data-testid="pacts-legend">
+      <summary className="dim">How do agreements with rivals work?</summary>
+      <p className="dim">
+        Every boss has an opinion of you. Flying their routes sours it, up to a point; keeping your distance, leaving
+        a shared route and keeping an agreement all improve it. Each kind of agreement takes a certain opinion, more
+        from some bosses than others, and money can cover the last {SWEETENER_MAX} points. If you are worth twice as much as they
+        are, they ask for more. Breaking your word costs {STANDING_BREAK} points at once.
       </p>
     </details>
   )

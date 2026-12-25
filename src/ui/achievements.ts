@@ -98,6 +98,20 @@ export const ACHIEVEMENTS: readonly AchievementDef[] = [
     test: (s) => Object.values(s.airlines[0]!.projects?.built ?? {}).includes(3),
   },
   {
+    id: 'handshake',
+    icon: '🤝',
+    name: 'Shake on it',
+    desc: 'Codeshare with a rival',
+    test: (s) => (s.world.pacts ?? []).some((p) => p.seat === 0 && p.kind === 'codeshare'),
+  },
+  {
+    id: 'smoke_filled',
+    icon: '⚖️',
+    name: 'We never met',
+    desc: 'Get fined for fixing fares',
+    test: (_s, events) => events.some((e) => e.type === 'cartel_fined' && e.airline === 0),
+  },
+  {
     id: 'ten_million',
     icon: '💐',
     name: 'Passenger ten million',

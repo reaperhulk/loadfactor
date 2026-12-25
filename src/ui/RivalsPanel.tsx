@@ -11,12 +11,13 @@ import { ENTRANT_GRACE_QUARTERS, TAKEOVER_BASE_K, TAKEOVER_PREMIUM_BP } from '..
 import { getScenario, objectiveOf } from '../data/scenarios'
 import { ConfirmButton } from './ConfirmButton'
 import { AwardsHistory } from './Awards'
+import { Agreements, DiplomacyCall, Standing } from './Diplomacy'
 import { BossPortrait } from './BossPortrait'
 import { campaignLeft } from './ManagementBrief'
 import { bossOf, campaignTitle, standingWord } from './bosses'
 import { RIVAL_COLORS, rivalColor } from './mapStyle'
 import { RaceChart, Sparkline } from './Sparkline'
-import { TakeoverLegend } from './legends'
+import { PactsLegend, TakeoverLegend } from './legends'
 import { viewSeat, dispatch, getChallengeTarget } from './session'
 import { getProject, PROJECTS } from '../data/projects'
 import { copyTsv, joinParts, leaderTone, money, objectiveValue, pct, signedMoney, tone } from './format'
@@ -265,6 +266,8 @@ function HeadToHead({ state }: { state: GameState }) {
 }
 
 export function RivalsPanel({ state }: { state: GameState }) {
+  const [calling, setCalling] = useState<number | null>(null)
+  const modern = (state.rulesVersion ?? 1) >= 9
   const [metric, setMetric] = useState<(typeof RACE_METRICS)[number]['key']>(() => { const duel = getChallengeTarget(); return duel && (!duel.kind || duel.kind === 'netWorth') ? 'netWorth' : 'objective' })
   // Late entrants have shorter histories than the founders. The chart spaces
   // points by index, so pad on the left with zeros — every series then shares
@@ -372,6 +375,11 @@ export function RivalsPanel({ state }: { state: GameState }) {
                   </>
                 )
               })()}
+              {modern && !rival.bankrupt && rival.controller === 'rival' && <>
+                <Standing rival={rival} seat={viewSeat()} />
+                <Agreements state={state} rival={rival} seat={viewSeat()} />
+                <p><button data-testid={`call-${rival.id}`} disabled={state.phase !== 'planning'} onClick={() => setCalling(rival.id)}>📞 Call {bossOf(state, rival).name.split(' ')[0]}</button></p>
+              </>}
               <p className="dim">{PERSONALITY_BLURBS[rival.personality] ?? rival.personality}</p>
               {rival.campaign && <p className="campaign" data-testid={`campaign-${rival.id}`}><strong>{campaignTitle(rival.campaign)}{rival.campaign.kind === 'raid' && rival.campaign.target === viewSeat() ? ' (your market)' : ''}</strong> · {campaignLeft(rival.campaign.untilTurn - state.turn)}{rival.campaign.fromTurn > state.turn ? ' · starts next quarter' : ''}</p>}
               {rival.campaign?.evidence && <div className="campaign-evidence"><p><strong>Why:</strong> {rival.campaign.evidence}</p><p><strong>Plan:</strong> {rival.campaign.response}</p></div>}
@@ -452,7 +460,9 @@ export function RivalsPanel({ state }: { state: GameState }) {
       <AwardsHistory state={state} seat={viewSeat()} />
       <StandingsTable state={state} />
       <HeadToHead state={state} />
+      {modern && <PactsLegend />}
       <TakeoverLegend />
+      {calling !== null && state.airlines[calling] && !state.airlines[calling]!.bankrupt && <DiplomacyCall state={state} rivalId={calling} onClose={() => setCalling(null)} />}
     </div>
   )
 }

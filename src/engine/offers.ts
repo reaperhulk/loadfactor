@@ -22,6 +22,8 @@ import {
   OFFER_GAMES_LEAD_QUARTERS,
   OFFER_SLOTS_GRANTED,
 } from '../data/constants'
+import { STANDING_DECLINE } from '../data/pacts'
+import { shiftStanding } from './pacts'
 import { chanceBp, fnv1a, nextInt } from './rng'
 import { netWorth, resaleValue, slotCities, yearOf } from './queries'
 import { effFuelBp } from './worldEvents'
@@ -323,6 +325,7 @@ export function expireOffersAndDeals(state: GameState, events: GameEvent[]): voi
       events.push({ type: 'offer_expired', offerId: offer.id, headline: offer.headline, airline: offer.airline ?? 0 })
       const owner = state.airlines[offer.airline ?? 0]
       if (offer.kind === 'hub_strike' && owner && !owner.bankrupt) owner.deals = [...(owner.deals ?? []), strikeDeal(offer, state.turn + 1)]
+      if (offer.kind === 'pact') shiftStanding(state.airlines[offer.rival!]!, offer.airline ?? 0, -STANDING_DECLINE)
       if (offer.kind === 'fleet_sale') rivalBuysLot(state, offer, events)
     } else {
       live.push(offer)

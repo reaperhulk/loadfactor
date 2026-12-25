@@ -1,5 +1,6 @@
 import type { Region } from '../data/cities'
 import type { ProjectId } from '../data/projects'
+import type { PactKind } from '../data/pacts'
 import type { Rng } from './rng'
 
 // GameState is the entire simulation. It must stay plain JSON data: no classes,
@@ -204,6 +205,7 @@ export interface CompanyProjects {
 }
 export interface Airline {
   projects?: CompanyProjects
+  standing?: number[] // rules 9, rivals only: regard for each airline by id, -100..100
   customerPreference?: { business: number; leisure: number; budget: number }
   passengerHistory?: PassengerHistory
   operationsPolicy?: OperationsPolicy
@@ -272,6 +274,8 @@ export type OfferKind =
   // through a regional crisis at the cost of your own schedule there.
   | 'official_carrier'
   | 'airlift_contract'
+  // Rules 9 (engine/pacts.ts): a rival proposes an agreement.
+  | 'pact'
 
 export interface WorldOffer {
   airline?: number
@@ -286,6 +290,8 @@ export interface WorldOffer {
   eventId?: string // rules 6 event offers: the announced event behind it
   incomeK?: number // airlift_contract: paid each quarter the deal runs
   capacityBp?: number // airlift_contract: share of trips in the region still flying your schedule
+  rival?: number // pact: who is asking
+  pact?: PactKind // pact: for what
   expiresTurn: number // decide before this turn resolves
   costK: number // paid on acceptance
   upkeepK: number // charged each quarter until untilTurn
@@ -313,7 +319,17 @@ export interface ActiveDeal {
   demandBp?: number // official_carrier: extra demand on pairs touching the host
 }
 
+// Rules 9: an agreement between a human airline and a rival.
+export interface Pact {
+  kind: PactKind
+  seat: number
+  rival: number
+  fromTurn: number
+  untilTurn: number // the first turn it no longer covers
+}
+
 export interface WorldState {
+  pacts?: Pact[]
   economyBp: number // random-walk index, 10000 = neutral
   fuelBp: number // random-walk fuel price index, 10000 = baseline
   events: ActiveEvent[]
@@ -395,6 +411,9 @@ export type Command =
   | { type: 'request_slots'; city: string }
   | { type: 'fund_terminal'; city: string }
   | { type: 'start_project'; project: ProjectId }
+  | { type: 'propose_pact'; rival: number; pact: PactKind }
+  | { type: 'end_pact'; rival: number; pact: PactKind }
+  | { type: 'buy_slots'; rival: number; city: string }
   | { type: 'cancel_slot_request'; city: string }
   | { type: 'release_slots'; city: string; count: number }
   | { type: 'take_loan'; amount: number }
@@ -427,6 +446,10 @@ export type GameEvent =
   | { type: 'terminal_funded'; airline: number; city: string; cost: number; slots: number; opensTurn: number }
   | { type: 'project_started'; airline: number; project: ProjectId; stage: number; cost: number; opensTurn: number }
   | { type: 'project_opened'; airline: number; project: ProjectId; stage: number }
+  | { type: 'pact_signed'; airline: number; rival: number; pact: PactKind; untilTurn: number; priceK: number }
+  | { type: 'pact_ended'; airline: number; rival: number; pact: PactKind; how: 'expired' | 'broken' | 'caught' | 'gone' }
+  | { type: 'cartel_fined'; airline: number; rival: number; fineK: number }
+  | { type: 'slots_bought'; airline: number; rival: number; city: string; slots: number; priceK: number }
   | { type: 'rival_acquired'; airline: number; target: number; price: number; aircraft: number; routes: number }
   | { type: 'slot_request_cancelled'; airline: number; city: string; refund: number }
   | { type: 'slots_released'; airline: number; city: string; slots: number }
